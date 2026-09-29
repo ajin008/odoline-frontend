@@ -138,5 +138,21 @@ export const endpoints = {
     documentFile: (id: string, docId: string) => `/bookings/${id}/documents/${docId}/file`,
     documentDelete: (id: string, docId: string) => `/bookings/${id}/documents/${docId}`,
   },
+
+  /**
+   * Platform-admin API. Paths are relative to platformApiClient's baseURL
+   * (<backend origin>/platform) — NEVER call these with the tenant apiClient.
+   */
+  platform: {
+    auth: {
+      login: "/auth/login",
+      totpSetup: "/auth/totp/setup",
+      totpConfirm: "/auth/totp/confirm",
+      totpVerify: "/auth/totp/verify",
+      refresh: "/auth/refresh",
+      logout: "/auth/logout",
+      me: "/auth/me",
+    },
+  },
 } as const;
 

@@ -91,9 +91,12 @@ apiClient.interceptors.response.use(
       // "is anyone logged in?" from the login page itself will 401 + fail
       // to refresh perfectly normally. Redirecting-to-login-from-login is
       // what caused the reload loop; let the caller just see the rejection.
+      // Never redirect platform-admin pages (/platform/*) to the TENANT login —
+      // they have their own session and login (platformApiClient).
       if (
         typeof window !== "undefined" &&
-        window.location.pathname !== "/login"
+        window.location.pathname !== "/login" &&
+        !window.location.pathname.startsWith("/platform")
       ) {
         window.location.href = "/login";
       }

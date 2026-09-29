@@ -25,6 +25,10 @@ This repository (`odoline-web`) is the public marketing landing page for **Odoli
 
 ## Design System & Visual Identity
 
+> **Before building or changing any UI, read [`docs/design-system.md`](docs/design-system.md).**
+> It defines the tokens, type scale, layout rhythm, component patterns, motion and gotchas
+> that every page must follow. Reuse its patterns rather than inventing new ones.
+
 - **Fonts**:
   - Headings, Display, & Prices: **Cabinet Grotesk** (Medium 500, Bold 700, Extrabold 800)
   - Body, UI, & Buttons: **Satoshi** (Regular 400, Medium 500, Bold 700)

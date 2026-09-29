@@ -1,6 +1,6 @@
 import { defaultCache } from "@serwist/next/worker";
-import { Serwist } from "serwist";
-import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
+import { NetworkOnly, Serwist } from "serwist";
+import type { PrecacheEntry, RuntimeCaching, SerwistGlobalConfig } from "serwist";
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -46,12 +46,31 @@ const customRuntimeCaching = defaultCache.map((entry) => {
   return entry;
 });
 
+// Platform admin (/platform/*) is NEVER cached — neither the pages/RSC
+// payloads on this origin nor the platform API on the backend origin
+// (e.g. :5001/platform/auth/totp/setup returns the authenticator secret).
+// Checked by pathname so it covers same-origin and cross-origin requests.
+// Must come FIRST: Serwist uses the first matching rule.
+const isPlatformPath = (url: URL) =>
+  url.pathname === "/platform" || url.pathname.startsWith("/platform/");
+
+const platformNetworkOnly: RuntimeCaching = {
+  matcher: ({ url }) => isPlatformPath(url),
+  handler: new NetworkOnly(),
+};
+
+const precacheEntries = self.__SW_MANIFEST?.filter((entry) => {
+  const url = typeof entry === "string" ? entry : entry.url;
+  // Manifest URLs are relative ("icons/x.png"); normalise to one leading slash.
+  return !`/${url.replace(/^\/+/, "")}`.startsWith("/platform");
+});
+
 const serwist = new Serwist({
-  precacheEntries: self.__SW_MANIFEST,
+  precacheEntries,
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: true,
-  runtimeCaching: customRuntimeCaching,
+  runtimeCaching: [platformNetworkOnly, ...customRuntimeCaching],
 });
 
 serwist.addEventListeners();

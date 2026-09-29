@@ -119,5 +119,11 @@ export const queryKeys = {
     detail: (id: string) => ["bookings", "detail", id] as const,
     order: (id: string) => ["bookings", id, "order"] as const,
   },
+
+  /** Platform-admin keys — a separate namespace from the tenant `me`. */
+  platform: {
+    all: ["platform"] as const,
+    me: ["platform", "me"] as const,
+  },
 } as const;
 
