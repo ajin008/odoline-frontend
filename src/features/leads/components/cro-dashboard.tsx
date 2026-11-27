@@ -26,22 +26,19 @@ export function CroDashboard() {
   const totalAtRisk = overdueCount + coldCount + hotNoFuCount;
 
   return (
-    <div className="w-full space-y-4 sm:space-y-6 font-sans select-none px-0.5 sm:px-0">
-      {/* 1. Header Section */}
-      <div className="flex flex-row items-center justify-between gap-3 border-b border-line/60 pb-3 sm:pb-4">
-        <div className="space-y-0.5 sm:space-y-1 min-w-0">
-          <div className="flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-wider bg-accent/15 border border-accent/30 text-accent">
-              <ShieldCheck className="h-3 w-3 stroke-[2.5px] shrink-0" />
-              <span className="truncate">Follow-up Dashboard</span>
-            </span>
-          </div>
-          <h1 className="font-heading text-lg sm:text-2xl font-bold tracking-tight text-ink truncate">
-            Leads That Need Attention
+    <div className="w-full space-y-6 font-sans select-none">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+        <div className="min-w-0 space-y-1">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-light px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">
+            <ShieldCheck className="size-3 shrink-0" strokeWidth={2.25} />
+            <span>Follow-up overview</span>
+          </span>
+          <h1 className="truncate font-heading text-xl font-extrabold tracking-[-0.025em] text-ink sm:text-2xl">
+            Leads needing attention
           </h1>
-          <p className="text-[11px] sm:text-xs text-ink-muted font-medium line-clamp-1 sm:line-clamp-none">
-            Leads across all salespeople that haven&lsquo;t been followed up —
-            so customers don&lsquo;t get forgotten.
+          <p className="text-xs text-ink-muted">
+            Monitor overdue and unattended leads across all salespeople so no customer is missed.
           </p>
         </div>
 
@@ -49,202 +46,223 @@ export function CroDashboard() {
           type="button"
           onClick={() => refetch()}
           disabled={isLoading || isRefetching}
-          className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-card border border-line hover:border-line/80 text-ink-subtle hover:text-ink text-xs font-semibold shadow-xs active:scale-95 transition-all cursor-pointer shrink-0 disabled:opacity-50"
+          className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-line bg-canvas px-3.5 py-2 text-xs font-semibold text-ink-muted transition-colors hover:bg-inset hover:text-ink active:scale-95 disabled:opacity-50"
           aria-label="Refresh status"
         >
           <RefreshCw
-            className={`h-3.5 w-3.5 ${
-              isRefetching ? "animate-spin text-accent" : ""
-            }`}
+            className={`size-3.5 ${isRefetching ? "animate-spin text-accent" : ""}`}
           />
           <span className="hidden sm:inline">
-            {isRefetching ? "Refreshing…" : "Refresh Status"}
+            {isRefetching ? "Refreshing…" : "Refresh"}
           </span>
         </button>
       </div>
 
-      {/* 2. Main Dashboard Layout (Golden 2:1 Split Ratio) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
-        {/* Left Column: 2x2 Matrix of At-Risk KPI Cards */}
-        <div className="lg:col-span-2 space-y-4 sm:space-y-6">
+      {/* Main 2:1 Workspace Grid */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        {/* Left Column: 2x2 At-Risk Matrix */}
+        <div className="space-y-5 lg:col-span-2">
           {isLoading ? (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4.5 animate-pulse">
+            <div className="grid grid-cols-1 gap-3.5 animate-pulse sm:grid-cols-2">
               {[1, 2, 3, 4].map((i) => (
                 <div
                   key={i}
-                  className="h-36 sm:h-40 rounded-xl sm:rounded-2xl border border-line bg-card/60 p-4 sm:p-5 space-y-3"
+                  className="h-36 rounded-2xl border border-line bg-canvas p-5 space-y-3"
                 >
-                  <div className="h-3 sm:h-4 w-16 sm:w-24 bg-inset rounded" />
-                  <div className="h-6 sm:h-8 w-12 sm:w-16 bg-inset rounded" />
-                  <div className="h-2.5 sm:h-3 w-24 sm:w-32 bg-inset rounded" />
+                  <div className="h-3 w-24 rounded bg-inset" />
+                  <div className="h-8 w-14 rounded bg-inset" />
+                  <div className="h-3 w-32 rounded bg-inset" />
                 </div>
               ))}
             </div>
           ) : isError ? (
-            /* Error Banner */
-            <div className="rounded-xl sm:rounded-2xl border border-rose-500/20 bg-rose-500/5 p-4 sm:p-5 text-rose-600 space-y-3 font-sans">
-              <div className="flex items-center gap-2 font-bold text-xs sm:text-sm">
-                <AlertCircle className="h-4.5 w-4.5 shrink-0" />
+            <div className="space-y-3 rounded-2xl border border-danger/25 bg-danger-light p-5 text-danger">
+              <div className="flex items-center gap-2 text-sm font-bold">
+                <AlertCircle className="size-4.5 shrink-0" />
                 <span>Failed to load lead status</span>
               </div>
-              <p className="text-xs text-rose-600/80">
-                An error occurred while loading lead data. Check your connection
-                and try again.
+              <p className="text-xs text-ink-muted">
+                Could not load follow-up metrics. Check your connection and try again.
               </p>
               <button
                 type="button"
                 onClick={() => refetch()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 active:scale-95 transition-all cursor-pointer"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-danger px-4 py-1.5 text-xs font-semibold text-inverse transition-opacity hover:opacity-90 active:scale-95"
               >
-                <RefreshCw className="h-3.5 w-3.5" />
+                <RefreshCw className="size-3.5" />
                 <span>Retry</span>
               </button>
             </div>
           ) : (
-            /* At-Risk KPI Cards Grid (Perfect 2x2 Matrix inside col-span-2) */
-            <div className="space-y-4 sm:space-y-6">
-              <div className="grid grid-cols-2 gap-3 sm:gap-4.5">
-                {/* Row 1, Card 1: Overdue Follow-ups */}
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                {/* Overdue Follow-ups */}
                 <Link
                   href="/staff/follow-ups?bucket=overdue"
-                  className="group relative flex flex-col justify-between rounded-xl sm:rounded-2xl border-0 p-3.5 sm:p-5 transition-all cursor-pointer min-h-[130px] sm:min-h-[155px] hover:opacity-95 active:scale-[0.98]"
-                  style={{ backgroundColor: "#f2b5ba" }}
+                  className={[
+                    "group flex min-h-[148px] flex-col justify-between rounded-2xl border p-5 transition-all active:scale-[0.98]",
+                    overdueCount > 0
+                      ? "border-danger/25 bg-danger-light hover:border-danger/45"
+                      : "border-line bg-canvas hover:border-ink/25",
+                  ].join(" ")}
                 >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-[10px] sm:text-xs font-mono font-bold tracking-wider uppercase text-rose-950/80 truncate">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={[
+                        "font-mono text-[10px] font-semibold uppercase tracking-[0.14em]",
+                        overdueCount > 0 ? "text-danger" : "text-ink-subtle",
+                      ].join(" ")}
+                    >
                       Overdue
                     </span>
-                    <div className="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-lg sm:rounded-xl bg-rose-950/10 text-rose-900 shrink-0">
-                      <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 stroke-[2.25px]" />
-                    </div>
+                    <span
+                      className={[
+                        "grid size-8 shrink-0 place-items-center rounded-xl",
+                        overdueCount > 0
+                          ? "bg-danger/15 text-danger"
+                          : "border border-line bg-card text-ink-subtle",
+                      ].join(" ")}
+                    >
+                      <AlertTriangle className="size-4" strokeWidth={2} />
+                    </span>
                   </div>
 
-                  <div className="my-1 sm:my-2">
-                    <span className="font-heading text-2xl sm:text-4xl font-extrabold tracking-tight text-rose-950 block leading-none">
+                  <div className="my-2">
+                    <span
+                      className={[
+                        "block font-heading text-3xl font-extrabold leading-none tracking-tight tabular-nums",
+                        overdueCount > 0 ? "text-danger" : "text-ink",
+                      ].join(" ")}
+                    >
                       {overdueCount}
                     </span>
-                    <p className="text-[10px] sm:text-xs text-rose-900/70 mt-1 sm:mt-2 leading-tight sm:leading-relaxed line-clamp-1 sm:line-clamp-none font-medium">
-                      Follow-ups missed today or earlier.
+                    <p className="mt-1.5 text-xs text-ink-muted">
+                      Follow-ups missed today or earlier
                     </p>
                   </div>
 
-                  <div className="pt-1.5 sm:pt-2.5 border-t border-rose-950/15 flex items-center justify-between text-[10px] sm:text-xs font-bold text-rose-950 group-hover:translate-x-0.5 transition-transform">
-                    <span className="truncate">View Overdue</span>
-                    <ArrowRight className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />
+                  <div
+                    className={[
+                      "flex items-center justify-between border-t pt-2.5 text-xs font-semibold transition-transform group-hover:translate-x-0.5",
+                      overdueCount > 0
+                        ? "border-danger/15 text-danger"
+                        : "border-line text-ink-muted group-hover:text-ink",
+                    ].join(" ")}
+                  >
+                    <span>View overdue</span>
+                    <ArrowRight className="size-3.5 shrink-0" />
                   </div>
                 </Link>
 
-                {/* Row 1, Card 2: Going Cold (14+ Days) */}
+                {/* Going Cold (14+ Days) */}
                 <Link
                   href="/staff/leads?status=active"
-                  className="group relative flex flex-col justify-between rounded-xl sm:rounded-2xl border-0 p-3.5 sm:p-5 transition-all cursor-pointer min-h-[130px] sm:min-h-[155px] hover:opacity-95 active:scale-[0.98]"
-                  style={{ backgroundColor: "#fae9cf" }}
+                  className="group flex min-h-[148px] flex-col justify-between rounded-2xl border border-warning/25 bg-warning-light p-5 transition-all hover:border-warning/45 active:scale-[0.98]"
                 >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-[10px] sm:text-xs font-mono font-bold tracking-wider uppercase text-amber-950/80 truncate">
-                      Going Cold (14d+)
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-warning">
+                      Going cold (14d+)
                     </span>
-                    <div className="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-lg sm:rounded-xl bg-amber-950/10 text-amber-900 shrink-0">
-                      <Snowflake className="h-3.5 w-3.5 sm:h-4 sm:w-4 stroke-[2.25px]" />
-                    </div>
+                    <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-warning/15 text-warning">
+                      <Snowflake className="size-4" strokeWidth={2} />
+                    </span>
                   </div>
 
-                  <div className="my-1 sm:my-2">
-                    <span className="font-heading text-2xl sm:text-4xl font-extrabold tracking-tight text-amber-950 block leading-none">
+                  <div className="my-2">
+                    <span className="block font-heading text-3xl font-extrabold leading-none tracking-tight text-ink tabular-nums">
                       {coldCount}
                     </span>
-                    <p className="text-[10px] sm:text-xs text-amber-900/70 mt-1 sm:mt-2 leading-tight sm:leading-relaxed line-clamp-1 sm:line-clamp-none font-medium">
-                      No calls logged in 14+ days.
+                    <p className="mt-1.5 text-xs text-ink-muted">
+                      No calls logged in 14+ days
                     </p>
                   </div>
 
-                  <div className="pt-1.5 sm:pt-2.5 border-t border-amber-950/15 flex items-center justify-between text-[10px] sm:text-xs font-bold text-amber-950 group-hover:translate-x-0.5 transition-transform">
-                    <span className="truncate">View Active</span>
-                    <ArrowRight className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />
+                  <div className="flex items-center justify-between border-t border-warning/20 pt-2.5 text-xs font-semibold text-warning transition-transform group-hover:translate-x-0.5">
+                    <span>View active leads</span>
+                    <ArrowRight className="size-3.5 shrink-0" />
                   </div>
                 </Link>
 
-                {/* Row 2, Card 3: Hot Leads w/ No Follow-up */}
+                {/* Hot Leads w/ No Follow-up */}
                 <Link
                   href="/staff/leads?status=active&priority=hot"
-                  className="group relative flex flex-col justify-between rounded-xl sm:rounded-2xl border-0 p-3.5 sm:p-5 transition-all cursor-pointer min-h-[130px] sm:min-h-[155px] hover:opacity-95 active:scale-[0.98]"
-                  style={{ backgroundColor: "#fae9cf" }}
+                  className="group flex min-h-[148px] flex-col justify-between rounded-2xl border border-accent/20 bg-accent-light p-5 transition-all hover:border-accent/40 active:scale-[0.98]"
                 >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-[10px] sm:text-xs font-mono font-bold tracking-wider uppercase text-amber-950/80 truncate">
-                      Hot w/ No FU
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">
+                      Hot · no follow-up
                     </span>
-                    <div className="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-lg sm:rounded-xl bg-amber-950/10 text-amber-900 shrink-0">
-                      <Flame className="h-3.5 w-3.5 sm:h-4 sm:w-4 stroke-[2.25px]" />
-                    </div>
+                    <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent">
+                      <Flame className="size-4" strokeWidth={2} />
+                    </span>
                   </div>
 
-                  <div className="my-1 sm:my-2">
-                    <span className="font-heading text-2xl sm:text-4xl font-extrabold tracking-tight text-amber-950 block leading-none">
+                  <div className="my-2">
+                    <span className="block font-heading text-3xl font-extrabold leading-none tracking-tight text-ink tabular-nums">
                       {hotNoFuCount}
                     </span>
-                    <p className="text-[10px] sm:text-xs text-amber-900/70 mt-1 sm:mt-2 leading-tight sm:leading-relaxed line-clamp-1 sm:line-clamp-none font-medium">
-                      Hot leads with no next date set.
+                    <p className="mt-1.5 text-xs text-ink-muted">
+                      Hot leads with no next date scheduled
                     </p>
                   </div>
 
-                  <div className="pt-1.5 sm:pt-2.5 border-t border-amber-950/15 flex items-center justify-between text-[10px] sm:text-xs font-bold text-amber-950 group-hover:translate-x-0.5 transition-transform">
-                    <span className="truncate">View Hot</span>
-                    <ArrowRight className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />
+                  <div className="flex items-center justify-between border-t border-accent/15 pt-2.5 text-xs font-semibold text-accent transition-transform group-hover:translate-x-0.5">
+                    <span>View hot leads</span>
+                    <ArrowRight className="size-3.5 shrink-0" />
                   </div>
                 </Link>
 
-                {/* Row 2, Card 4: Active Leads */}
+                {/* Active Leads */}
                 <Link
                   href="/staff/leads?status=active"
-                  className="group relative flex flex-col justify-between rounded-xl sm:rounded-2xl border-0 p-3.5 sm:p-5 transition-all cursor-pointer min-h-[130px] sm:min-h-[155px] hover:opacity-95 active:scale-[0.98]"
-                  style={{ backgroundColor: "#97d8d0" }}
+                  className="group flex min-h-[148px] flex-col justify-between rounded-2xl border border-line bg-canvas p-5 transition-all hover:border-ink/25 active:scale-[0.98]"
                 >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-[10px] sm:text-xs font-mono font-bold tracking-wider uppercase text-teal-950/80 truncate">
-                      Active Leads
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+                      Active leads
                     </span>
-                    <div className="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-lg sm:rounded-xl bg-teal-950/10 text-teal-950 shrink-0">
-                      <FolderOpen className="h-3.5 w-3.5 sm:h-4 sm:w-4 stroke-[2.25px]" />
-                    </div>
+                    <span className="grid size-8 shrink-0 place-items-center rounded-xl border border-line bg-card text-ink-muted transition-colors group-hover:text-ink">
+                      <FolderOpen className="size-4" strokeWidth={1.75} />
+                    </span>
                   </div>
 
-                  <div className="my-1 sm:my-2">
-                    <span className="font-heading text-2xl sm:text-4xl font-extrabold tracking-tight text-teal-950 block leading-none">
+                  <div className="my-2">
+                    <span className="block font-heading text-3xl font-extrabold leading-none tracking-tight text-ink tabular-nums">
                       {totalActiveCount}
                     </span>
-                    <p className="text-[10px] sm:text-xs text-teal-900/70 mt-1 sm:mt-2 leading-tight sm:leading-relaxed line-clamp-1 sm:line-clamp-none font-medium">
-                      All active showroom leads.
+                    <p className="mt-1.5 text-xs text-ink-muted">
+                      All active showroom leads
                     </p>
                   </div>
 
-                  <div className="pt-1.5 sm:pt-2.5 border-t border-teal-950/15 flex items-center justify-between text-[10px] sm:text-xs font-bold text-teal-950 group-hover:translate-x-0.5 transition-transform">
-                    <span className="truncate">View All</span>
-                    <ArrowRight className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />
+                  <div className="flex items-center justify-between border-t border-line pt-2.5 text-xs font-semibold text-ink-muted transition-all group-hover:translate-x-0.5 group-hover:text-ink">
+                    <span>View all leads</span>
+                    <ArrowRight className="size-3.5 shrink-0" />
                   </div>
                 </Link>
               </div>
 
-              {/* Zero At-Risk Banner / Celebration State */}
+              {/* Zero At-Risk Celebration Banner */}
               {totalAtRisk === 0 && (
-                <div className="rounded-xl sm:rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-4 sm:p-6 text-center space-y-2 select-none">
-                  <div className="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 mx-auto border border-emerald-500/30">
-                    <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5 stroke-[2.25px]" />
+                <div className="flex items-center gap-3.5 rounded-2xl border border-success/25 bg-success-light p-4">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-success text-inverse">
+                    <CheckCircle2 className="size-4.5" strokeWidth={2.25} />
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="font-heading text-sm font-bold text-ink">
+                      All leads are up to date
+                    </h3>
+                    <p className="mt-0.5 text-xs text-ink-muted">
+                      Every active lead across the team has a recent follow-up logged.
+                    </p>
                   </div>
-                  <h3 className="text-xs sm:text-sm font-bold text-ink">
-                    All Leads Up to Date 🎉
-                  </h3>
-                  <p className="text-[11px] sm:text-xs text-ink-subtle max-w-sm mx-auto leading-relaxed">
-                    Great job! All active leads have recent follow-ups and calls
-                    logged across the team.
-                  </p>
                 </div>
               )}
             </div>
           )}
         </div>
 
-        {/* Right Side Column (Shift Attendance Clock-In Widget) */}
+        {/* Right Column: Shift Attendance */}
         <div className="lg:col-span-1">
           <ClockInWidget />
         </div>

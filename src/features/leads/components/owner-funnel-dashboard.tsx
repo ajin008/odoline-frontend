@@ -1,18 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Trophy,
-  XCircle,
-  Percent,
-  FolderOpen,
-  UserPlus,
-  Filter,
-  RefreshCw,
-  AlertCircle,
-  Calendar,
-  BarChart3,
-} from "lucide-react";
+import { Filter, RefreshCw, AlertCircle, Calendar } from "lucide-react";
 import {
   ResponsiveContainer,
   BarChart,
@@ -26,21 +15,12 @@ import {
 import { CustomSelect } from "@/src/components/ui/custom-select";
 import { useDashboardFunnel } from "../hooks/use-dashboard-funnel";
 
-const ACCENT_SHADES = [
-  "#60a5fa", // blue-400
-  "#3b82f6", // blue-500
-  "#2c7aff", // blue base accent (#2c7aff)
-  "#1d4ed8", // blue-700
-  "#1e40af", // blue-800
-  "#1e3a8a", // blue-900
-];
-
 const PERIOD_OPTIONS = [
-  { key: "this_month", label: "This Month" },
-  { key: "last_month", label: "Last Month" },
-  { key: "last_3_months", label: "Last 3 Months" },
-  { key: "this_year", label: "This Year" },
-  { key: "all_time", label: "All Time" },
+  { key: "this_month", label: "This month" },
+  { key: "last_month", label: "Last month" },
+  { key: "last_3_months", label: "Last 3 months" },
+  { key: "this_year", label: "This year" },
+  { key: "all_time", label: "All time" },
 ] as const;
 
 type PeriodKey = (typeof PERIOD_OPTIONS)[number]["key"];
@@ -50,6 +30,7 @@ interface ChartDataItem {
   fullLabel: string;
   count: number;
   share: number;
+  fill: string;
 }
 
 interface CustomTooltipProps {
@@ -70,14 +51,14 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
   if (active && payload && payload.length) {
     const data = payload[0].payload;
     return (
-      <div className="rounded-xl border border-line bg-card/95 backdrop-blur-md px-3.5 py-2.5 shadow-xl text-xs font-sans space-y-1">
-        <p className="font-bold text-ink text-xs">{data.fullLabel}</p>
-        <div className="flex items-center gap-3 text-[11px] font-mono text-ink-subtle">
+      <div className="space-y-1 rounded-xl border border-line bg-elevated px-3.5 py-2.5 font-sans text-xs shadow-float">
+        <p className="font-semibold text-ink">{data.fullLabel}</p>
+        <div className="flex items-center gap-3 font-mono text-[11px] text-ink-subtle">
           <span>
-            Leads: <strong className="text-ink font-bold">{data.count}</strong>
+            Leads: <strong className="font-bold text-ink">{data.count}</strong>
           </span>
           <span>
-            Share: <strong className="text-ink font-bold">{data.share}%</strong>
+            Share: <strong className="font-bold text-ink">{data.share}%</strong>
           </span>
         </div>
       </div>
@@ -96,17 +77,16 @@ interface CustomXAxisTickProps {
 
 function CustomXAxisTick({ x = 0, y = 0, payload }: CustomXAxisTickProps) {
   if (!payload) return null;
-  const val = payload.value;
   return (
     <g transform={`translate(${x},${y})`}>
       <text
         x={0}
         y={0}
-        dy={10}
+        dy={12}
         textAnchor="middle"
-        className="text-[9px] min-[390px]:text-[10px] sm:text-[11px] font-semibold font-sans fill-current text-ink-muted"
+        className="fill-current font-sans text-[10px] font-medium text-ink-muted sm:text-[11px]"
       >
-        {val}
+        {payload.value}
       </text>
     </g>
   );
@@ -125,7 +105,7 @@ function CustomBarLabel({
       y={y - 8}
       fill="currentColor"
       textAnchor="middle"
-      className="font-mono text-xs font-bold text-ink fill-current"
+      className="fill-current font-mono text-[11px] font-bold text-ink"
     >
       {value}
     </text>
@@ -138,7 +118,7 @@ export function OwnerFunnelDashboard() {
 
   const formatPeriodDateLabel = () => {
     if (!data?.period) return "";
-    if (data.period.period === "all_time") return "All Time";
+    if (data.period.period === "all_time") return "All time";
     if (!data.period.from || !data.period.to) return "";
 
     const fromDate = new Date(data.period.from);
@@ -149,7 +129,6 @@ export function OwnerFunnelDashboard() {
       month: "short",
       year: "numeric",
     });
-
     const toStr = toDate.toLocaleDateString("en-IN", {
       day: "numeric",
       month: "short",
@@ -165,33 +144,31 @@ export function OwnerFunnelDashboard() {
     period === "this_month"
       ? "this month"
       : period === "last_month"
-      ? "last month"
-      : period === "last_3_months"
-      ? "last 3 months"
-      : period === "this_year"
-      ? "this year"
-      : "all time";
+        ? "last month"
+        : period === "last_3_months"
+          ? "last 3 months"
+          : period === "this_year"
+            ? "this year"
+            : "all time";
 
   if (isLoading) {
     return (
-      <div className="space-y-4 font-sans select-none animate-pulse">
-        <div className="h-9 w-full max-w-sm rounded-lg bg-inset" />
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div className="animate-pulse space-y-4 font-sans select-none">
+        <div className="h-12 w-full rounded-2xl bg-inset" />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {Array.from({ length: 5 }).map((_, i) => (
             <div
               key={i}
-              className="h-20 rounded-xl border border-line/50 bg-card p-3 space-y-2"
+              className="h-24 space-y-2.5 rounded-2xl border border-line bg-canvas p-4"
             >
-              <div className="h-3 w-16 rounded bg-inset" />
-              <div className="h-6 w-10 rounded bg-inset" />
+              <div className="h-3 w-20 rounded bg-inset" />
+              <div className="h-7 w-12 rounded bg-inset" />
             </div>
           ))}
         </div>
-
-        <div className="rounded-xl border border-line/50 bg-card p-4 space-y-3">
+        <div className="space-y-3 rounded-2xl border border-line bg-canvas p-5">
           <div className="h-5 w-44 rounded bg-inset" />
-          <div className="h-64 rounded-md bg-inset w-full" />
+          <div className="h-64 w-full rounded-xl bg-inset" />
         </div>
       </div>
     );
@@ -199,23 +176,20 @@ export function OwnerFunnelDashboard() {
 
   if (isError) {
     return (
-      <div className="rounded-xl border border-rose-500/20 bg-rose-500/5 p-4 sm:p-5 font-sans select-none text-rose-600 space-y-3">
+      <div className="space-y-3 rounded-2xl border border-danger/25 bg-danger-light p-5 font-sans text-danger select-none">
         <div className="flex items-center gap-2">
-          <AlertCircle className="h-4.5 w-4.5 shrink-0" />
-          <h3 className="text-xs sm:text-sm font-bold">
-            Failed to load CRM Funnel data
-          </h3>
+          <AlertCircle className="size-4.5 shrink-0" />
+          <h3 className="text-sm font-bold">Couldn&apos;t load CRM funnel</h3>
         </div>
-        <p className="text-xs text-rose-600/80">
-          An error occurred while fetching funnel stats. Please check your
-          connection and try again.
+        <p className="text-xs opacity-90">
+          Something went wrong while loading conversion metrics. Please try again.
         </p>
         <button
           type="button"
           onClick={() => refetch()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition-colors cursor-pointer"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-cta px-3.5 py-1.5 text-xs font-semibold text-cta-ink transition-colors hover:bg-cta-hover"
         >
-          <RefreshCw className="h-3.5 w-3.5" />
+          <RefreshCw className="size-3.5" />
           <span>Retry</span>
         </button>
       </div>
@@ -244,117 +218,101 @@ export function OwnerFunnelDashboard() {
       ? `${(metrics.conversion_rate * 100).toFixed(0)}%`
       : "0%";
 
-  const chartData = [
+  const shareOf = (n: number) =>
+    metrics.new_in_period > 0 ? Math.round((n / metrics.new_in_period) * 100) : 0;
+
+  const chartData: ChartDataItem[] = [
     {
       name: "New",
-      fullLabel: "New Enquiries",
+      fullLabel: "New enquiries",
       count: funnel.new,
-      share:
-        metrics.new_in_period > 0
-          ? Math.round((funnel.new / metrics.new_in_period) * 100)
-          : 0,
+      share: shareOf(funnel.new),
+      fill: "var(--ink-primary)",
     },
     {
       name: "Contacted",
-      fullLabel: "Contacted & Qualified",
+      fullLabel: "Contacted & qualified",
       count: funnel.contacted,
-      share:
-        metrics.new_in_period > 0
-          ? Math.round((funnel.contacted / metrics.new_in_period) * 100)
-          : 0,
+      share: shareOf(funnel.contacted),
+      fill: "var(--ink-primary)",
     },
     {
-      name: "Test Drive",
-      fullLabel: "Test Drive Scheduled",
+      name: "Test drive",
+      fullLabel: "Test drive scheduled",
       count: funnel.test_drive,
-      share:
-        metrics.new_in_period > 0
-          ? Math.round((funnel.test_drive / metrics.new_in_period) * 100)
-          : 0,
+      share: shareOf(funnel.test_drive),
+      fill: "var(--brand-accent)",
     },
     {
       name: "Discussion",
-      fullLabel: "Price Discussion / Offer",
+      fullLabel: "Price discussion / offer",
       count: funnel.discussion,
-      share:
-        metrics.new_in_period > 0
-          ? Math.round((funnel.discussion / metrics.new_in_period) * 100)
-          : 0,
+      share: shareOf(funnel.discussion),
+      fill: "var(--brand-accent)",
     },
     {
       name: "Won",
-      fullLabel: "Won (Closed Deal)",
+      fullLabel: "Won (closed deal)",
       count: funnel.won,
-      share:
-        metrics.new_in_period > 0
-          ? Math.round((funnel.won / metrics.new_in_period) * 100)
-          : 0,
+      share: shareOf(funnel.won),
+      fill: "var(--state-success)",
     },
     {
       name: "Lost",
-      fullLabel: "Lost / Closed",
+      fullLabel: "Lost / closed",
       count: funnel.lost,
-      share:
-        metrics.new_in_period > 0
-          ? Math.round((funnel.lost / metrics.new_in_period) * 100)
-          : 0,
+      share: shareOf(funnel.lost),
+      fill: "var(--ink-muted)",
     },
   ];
 
   const conversionCards = [
     {
-      label: "New Leads",
-      value: metrics.new_in_period,
-      icon: UserPlus,
-      color:
-        "text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 border-indigo-500/20",
-      subtitle: `Created in ${periodTitleSuffix}`,
-      isLive: false,
-    },
-    {
-      label: "Won Deals",
-      value: metrics.won_in_period,
-      icon: Trophy,
-      color:
-        "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
-      subtitle: `Closed won in ${periodTitleSuffix}`,
-      isLive: false,
-    },
-    {
-      label: "Lost Leads",
-      value: metrics.lost_in_period,
-      icon: XCircle,
-      color:
-        "text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/20",
-      subtitle: `Closed lost in ${periodTitleSuffix}`,
-      isLive: false,
-    },
-    {
-      label: "Conversion Rate",
-      value: conversionPct,
-      icon: Percent,
-      color:
-        "text-purple-600 dark:text-purple-400 bg-purple-500/10 border-purple-500/20",
-      subtitle: "Won / (Won + Lost)",
-      isLive: false,
-    },
-    {
-      label: "Total Open Leads",
+      label: "Total open leads",
       value: metrics.total_open,
-      icon: FolderOpen,
-      color: "text-accent bg-accent/10 border-accent/20",
-      subtitle: "Active pipeline right now",
+      subtitle: "Active pipeline now",
+      featured: true,
       isLive: true,
+      valueClass: "text-ink",
+    },
+    {
+      label: "New leads",
+      value: metrics.new_in_period,
+      subtitle: `Created ${periodTitleSuffix}`,
+      featured: false,
+      isLive: false,
+      valueClass: "text-ink",
+    },
+    {
+      label: "Won deals",
+      value: metrics.won_in_period,
+      subtitle: `Closed ${periodTitleSuffix}`,
+      featured: false,
+      isLive: false,
+      valueClass: metrics.won_in_period > 0 ? "text-success" : "text-ink",
+    },
+    {
+      label: "Lost leads",
+      value: metrics.lost_in_period,
+      subtitle: `Closed ${periodTitleSuffix}`,
+      featured: false,
+      isLive: false,
+      valueClass: metrics.lost_in_period > 0 ? "text-danger" : "text-ink",
+    },
+    {
+      label: "Conversion rate",
+      value: conversionPct,
+      subtitle: "Won / (Won + Lost)",
+      featured: false,
+      isLive: false,
+      valueClass: "text-ink",
     },
   ];
 
   return (
-    <div className="space-y-4 font-sans select-none">
-      {/* ------------------------------------------------------------- */}
-      {/* PERIOD SELECTOR DROPDOWN & DATE RANGE HEADER BAR              */}
-      {/* ------------------------------------------------------------- */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-card p-2.5 sm:p-3 rounded-xl border border-line/60">
-        {/* Custom Period Dropdown Selector */}
+    <div className="space-y-5 font-sans select-none">
+      {/* Period Selector & Date Range Bar */}
+      <div className="flex flex-col justify-between gap-2.5 rounded-2xl border border-line bg-canvas p-3 sm:flex-row sm:items-center sm:px-4">
         <CustomSelect
           options={PERIOD_OPTIONS.map((opt) => ({
             value: opt.key,
@@ -362,187 +320,134 @@ export function OwnerFunnelDashboard() {
           }))}
           value={period}
           onChange={(val) => setPeriod(val as PeriodKey)}
-          icon={<Filter className="h-3.5 w-3.5 text-accent" />}
-          labelPrefix="Period Filter:"
+          icon={<Filter className="size-3.5 text-ink-muted" />}
+          labelPrefix="Period:"
         />
 
-        {/* Resolved Date Range Badge */}
         {resolvedDateLabel && (
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-inset border border-line/50 text-[11px] font-mono font-medium text-ink-subtle shrink-0">
-            <Calendar className="h-3 w-3 text-accent" />
+          <div className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 font-mono text-[11px] font-medium text-ink-muted">
+            <Calendar className="size-3 text-ink-subtle" />
             <span>{resolvedDateLabel}</span>
           </div>
         )}
       </div>
 
-      {/* ------------------------------------------------------------- */}
-      {/* 1. MINIMALIST BENTO METRIC CARDS GRID (RESPONSIVE 2/3/5 COLS) */}
-      {/* ------------------------------------------------------------- */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
-        {conversionCards.map((card) => {
-          const Icon = card.icon;
-          const isTotalOpen = card.label === "Total Open Leads";
-          return (
-            <div
-              key={card.label}
-              className={`flex flex-col justify-between rounded-xl p-3 sm:p-3.5 transition-colors ${
-                isTotalOpen
-                  ? "border-0"
-                  : card.isLive
-                  ? "border border-emerald-500/40 bg-emerald-500/5"
-                  : "border border-line/60 bg-card hover:border-line"
-              }`}
-              style={isTotalOpen ? { backgroundColor: "#97d8d0" } : undefined}
-            >
-              <div className="flex items-center justify-between gap-1">
-                <div className="flex items-center gap-1 min-w-0">
-                  <span
-                    className={`text-[10px] sm:text-[11px] font-semibold truncate ${
-                      isTotalOpen ? "text-teal-950/80" : "text-ink-muted"
-                    }`}
-                  >
-                    {card.label}
-                  </span>
-                  {card.isLive && (
-                    <span
-                      className={`inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[9px] font-bold shrink-0 ${
-                        isTotalOpen
-                          ? "bg-teal-900/15 border border-teal-900/25 text-teal-950"
-                          : "bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
-                      }`}
-                    >
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full animate-pulse ${
-                          isTotalOpen ? "bg-teal-900" : "bg-emerald-500"
-                        }`}
-                      />
-                      Live
-                    </span>
-                  )}
-                </div>
-                <div
-                  className={`flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-lg border ${
-                    isTotalOpen
-                      ? "text-teal-950 bg-teal-950/10 border-teal-950/20"
-                      : card.color
-                  } shrink-0`}
-                >
-                  <Icon className="h-3 w-3 sm:h-3.5 sm:w-3.5 stroke-[2px]" />
-                </div>
-              </div>
-
-              <div className="mt-2.5 space-y-0.5">
-                <span
-                  className={`font-heading text-xl sm:text-2xl font-bold tracking-tight block leading-none ${
-                    isTotalOpen ? "text-teal-950" : "text-ink"
-                  }`}
-                >
-                  {card.value}
+      {/* 5 KPI Cards */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {conversionCards.map((card) => (
+          <div
+            key={card.label}
+            className={[
+              "flex flex-col justify-between rounded-2xl border p-4 transition-colors",
+              card.featured
+                ? "border-transparent bg-accent-light"
+                : "border-line bg-canvas",
+            ].join(" ")}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="truncate text-xs font-medium text-ink-muted">
+                {card.label}
+              </span>
+              {card.isLive && (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-card px-2 py-0.5 font-mono text-[10px] font-semibold text-ink">
+                  <span className="size-1.5 rounded-full bg-success" />
+                  Live
                 </span>
-                <span
-                  className={`text-[10px] block truncate ${
-                    isTotalOpen ? "text-teal-900/80" : "text-ink-subtle"
-                  }`}
-                >
-                  {card.subtitle}
-                </span>
-              </div>
+              )}
             </div>
-          );
-        })}
+
+            <div className="mt-3">
+              <span
+                className={`block font-heading text-2xl font-extrabold leading-none tracking-[-0.03em] tabular-nums sm:text-[1.75rem] ${card.valueClass}`}
+              >
+                {card.value}
+              </span>
+              <span className="mt-1.5 block truncate text-[11px] text-ink-subtle">
+                {card.subtitle}
+              </span>
+            </div>
+          </div>
+        ))}
       </div>
 
-      {/* ------------------------------------------------------------- */}
-      {/* 2. RECHARTS MINIMALIST STAGE DISTRIBUTION COLUMN CHART        */}
-      {/* ------------------------------------------------------------- */}
-      <div className="rounded-xl border border-line/60 bg-card p-4 sm:p-6 space-y-4">
-        {/* Header Row */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line/40 pb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent/10 border border-accent/20 text-accent shrink-0">
-              <BarChart3 className="h-4 w-4 stroke-[2px]" />
-            </div>
-            <div>
-              <h3 className="text-xs sm:text-sm font-bold text-ink font-heading leading-tight">
-                Stage Distribution
-              </h3>
-              <p className="text-[11px] text-ink-subtle">
-                Stage progression ({resolvedDateLabel || periodTitleSuffix})
-              </p>
-            </div>
+      {/* Stage Distribution Column Chart */}
+      <section className="space-y-4 rounded-2xl border border-line bg-canvas p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-heading text-[15px] font-bold tracking-tight text-ink">
+              Stage distribution
+            </h2>
+            <p className="text-xs text-ink-subtle">
+              Enquiry progression ({resolvedDateLabel || periodTitleSuffix})
+            </p>
           </div>
         </div>
 
-        {/* Empty State Banner when no leads in selected period */}
-        {metrics.new_in_period === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12 text-center space-y-1.5 select-none">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-inset text-ink-subtle mb-1">
-              <Filter className="h-5 w-5 stroke-[1.5px]" />
+        <div className="rounded-xl border border-line bg-card p-4">
+          {metrics.new_in_period === 0 ? (
+            <div className="flex flex-col items-center justify-center py-12 text-center">
+              <span className="mb-2.5 grid size-10 place-items-center rounded-xl bg-inset text-ink-muted">
+                <Filter className="size-4.5" strokeWidth={1.75} />
+              </span>
+              <h3 className="text-sm font-semibold text-ink">
+                No leads recorded in this period
+              </h3>
+              <p className="mt-1 max-w-xs text-xs text-ink-subtle">
+                No new enquiries were created in {periodTitleSuffix}. Try selecting a wider period above.
+              </p>
             </div>
-            <h4 className="text-xs sm:text-sm font-bold text-ink">
-              No Leads Created in This Period
-            </h4>
-            <p className="text-[11px] text-ink-subtle max-w-xs">
-              No new customer leads were recorded in {periodTitleSuffix}. Try
-              selecting a different period above.
-            </p>
-          </div>
-        ) : (
-          /* Recharts Minimalist Column Chart */
-          <div className="h-64 sm:h-72 w-full pt-4 overflow-x-auto no-scrollbar">
-            <div className="h-full min-w-[340px] sm:min-w-0">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={chartData}
-                  margin={{ top: 24, right: 8, left: -22, bottom: 8 }}
-                  barCategoryGap="15%"
-                >
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    vertical={false}
-                    stroke="var(--line, rgba(0,0,0,0.06))"
-                    opacity={0.5}
-                  />
-                  <XAxis
-                    dataKey="name"
-                    axisLine={false}
-                    tickLine={false}
-                    interval={0}
-                    tick={<CustomXAxisTick />}
-                  />
-                  <YAxis
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{
-                      fontSize: 10,
-                      fill: "#64748b",
-                      fontFamily: "monospace",
-                    }}
-                    allowDecimals={false}
-                  />
-                  <Tooltip
-                    content={<CustomTooltip />}
-                    cursor={{ fill: "rgba(44, 122, 255, 0.04)" }}
-                  />
-                  <Bar
-                    dataKey="count"
-                    radius={[6, 6, 0, 0]}
-                    maxBarSize={44}
-                    label={<CustomBarLabel />}
+          ) : (
+            <div className="no-scrollbar h-64 w-full overflow-x-auto pt-3 sm:h-72">
+              <div className="h-full min-w-[340px] sm:min-w-0">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={chartData}
+                    margin={{ top: 24, right: 8, left: -20, bottom: 8 }}
+                    barCategoryGap="18%"
                   >
-                    {chartData.map((_, index) => (
-                      <Cell
-                        key={`cell-${index}`}
-                        fill={ACCENT_SHADES[index % ACCENT_SHADES.length]}
-                      />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      vertical={false}
+                      stroke="var(--border-clean)"
+                    />
+                    <XAxis
+                      dataKey="name"
+                      axisLine={false}
+                      tickLine={false}
+                      interval={0}
+                      tick={<CustomXAxisTick />}
+                    />
+                    <YAxis
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{
+                        fontSize: 10,
+                        fill: "var(--ink-muted)",
+                        fontFamily: "monospace",
+                      }}
+                      allowDecimals={false}
+                    />
+                    <Tooltip
+                      content={<CustomTooltip />}
+                      cursor={{ fill: "var(--canvas-inset)" }}
+                    />
+                    <Bar
+                      dataKey="count"
+                      radius={[8, 8, 0, 0]}
+                      maxBarSize={44}
+                      label={<CustomBarLabel />}
+                    >
+                      {chartData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.fill} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

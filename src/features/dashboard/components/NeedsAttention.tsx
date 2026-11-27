@@ -1,13 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import {
-  FileText,
-  Clock,
-  ArrowUpRight,
-  ShieldAlert,
-  CheckCircle2,
-} from "lucide-react";
+import { FileText, Clock, ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { useDashboardStats } from "../hooks/use-dashboard-stats";
 
 export function NeedsAttention() {
@@ -19,129 +13,165 @@ export function NeedsAttention() {
   const agingOver60 = data?.attention?.aging_over_60 ?? 0;
   const totalAlerts = docsPending + agingOver60;
 
+  const statusBadgeClass =
+    totalAlerts === 0
+      ? "bg-success-light text-success"
+      : agingOver60 > 0
+        ? "bg-danger-light text-danger"
+        : "bg-warning-light text-warning";
+
+  const statusBadgeLabel =
+    totalAlerts === 0
+      ? "All clear"
+      : `${totalAlerts} ${totalAlerts === 1 ? "item" : "items"}`;
+
   return (
-    <div className="flex flex-col justify-between h-full w-full rounded-xl border border-line bg-card p-4 space-y-3.5 select-none font-sans transition-all hover:border-accent/40">
-      <div className="space-y-3.5">
-        {/* Header Bar */}
-        <div className="flex items-center justify-between border-b border-line/40 pb-2.5">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-500/10 text-rose-600 border border-rose-500/20 shrink-0">
-              <ShieldAlert className="h-4 w-4 stroke-[2.25px]" />
-            </div>
-            <h2 className="text-xs font-bold text-ink tracking-tight font-heading truncate">
-              Attention & Risks
+    <section
+      aria-label="Needs attention"
+      className="flex h-full w-full flex-col justify-between space-y-5 rounded-2xl border border-line bg-canvas p-5 select-none"
+    >
+      <div className="space-y-4">
+        {/* Header */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="font-heading text-[15px] font-bold tracking-tight text-ink">
+              Needs attention
             </h2>
+            <p className="text-xs text-ink-subtle">
+              Paperwork and slow-moving stock
+            </p>
           </div>
-          <span className="text-[10px] font-mono font-bold uppercase text-rose-600 bg-rose-500/10 border border-rose-500/20 px-2 py-0.5 rounded-full shrink-0">
-            {totalAlerts} Alerts
+          <span
+            className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusBadgeClass}`}
+          >
+            {statusBadgeLabel}
           </span>
         </div>
 
-        {/* 2 High-Density Risk Cards */}
-        <div className="grid grid-cols-1 gap-2.5">
+        {/* Actionable Rows */}
+        <div className="space-y-2.5">
           {/* Row 1: Docs Pending */}
           <Link
             href="/owner/inventory?tab=in_stock"
-            className="group flex items-center justify-between rounded-lg border-0 p-2.5 transition-all duration-200 hover:opacity-95 active:scale-[0.98]"
-            style={{ backgroundColor: "#fae9cf" }}
+            className="group flex items-center justify-between gap-3 rounded-xl border border-line bg-card p-3.5 transition-colors hover:border-line-focus"
           >
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-950/10 text-amber-900 shrink-0">
-                <FileText className="h-3.5 w-3.5 stroke-[2.25px]" />
-              </div>
-              <div className="space-y-0.5 min-w-0">
-                <span className="text-xs font-bold text-amber-950 block truncate">
-                  Docs Pending
+            <div className="flex min-w-0 items-center gap-3">
+              <span
+                className={[
+                  "grid size-9 shrink-0 place-items-center rounded-xl",
+                  docsPending > 0
+                    ? "bg-warning-light text-warning"
+                    : "bg-inset text-ink-muted",
+                ].join(" ")}
+              >
+                <FileText className="size-4" strokeWidth={1.75} />
+              </span>
+              <div className="min-w-0">
+                <span className="block truncate text-[13px] font-semibold text-ink">
+                  Docs pending
                 </span>
-                <span className="text-[10px] text-amber-900/70 block truncate font-sans">
-                  Missing doc scans
+                <span className="block truncate text-[11px] text-ink-subtle">
+                  Missing RC or NOC scans
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-1 shrink-0 ml-1.5">
+            <div className="flex shrink-0 items-center gap-1.5">
               {isLoading ? (
-                <div className="h-5 w-6 animate-pulse rounded bg-amber-900/10" />
+                <div className="h-5 w-7 animate-pulse rounded-full bg-inset" />
               ) : (
                 <span
                   className={[
-                    "font-mono text-xs font-bold px-2 py-0.5 rounded-md border-0 leading-none",
+                    "rounded-full px-2 py-0.5 font-mono text-xs font-bold tabular-nums",
                     docsPending > 0
-                      ? "bg-amber-950 text-amber-50"
-                      : "bg-amber-900/10 text-amber-900",
+                      ? "bg-warning-light text-warning"
+                      : "bg-inset text-ink-muted",
                   ].join(" ")}
                 >
                   {docsPending}
                 </span>
               )}
-              <ArrowUpRight className="h-3.5 w-3.5 text-amber-900/60 group-hover:text-amber-950 transition-all" />
+              <ArrowUpRight className="size-4 text-ink-subtle transition-all duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
             </div>
           </Link>
 
           {/* Row 2: Aging > 60 Days */}
           <Link
             href="/owner/inventory?tab=in_stock"
-            className="group flex items-center justify-between rounded-lg border-0 p-2.5 transition-all duration-200 hover:opacity-95 active:scale-[0.98]"
-            style={{ backgroundColor: "#f2b5ba" }}
+            className="group flex items-center justify-between gap-3 rounded-xl border border-line bg-card p-3.5 transition-colors hover:border-line-focus"
           >
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-950/10 text-rose-900 shrink-0">
-                <Clock className="h-3.5 w-3.5 stroke-[2.25px]" />
-              </div>
-              <div className="space-y-0.5 min-w-0">
-                <span className="text-xs font-bold text-rose-950 block truncate">
-                  Aging &gt; 60 Days
+            <div className="flex min-w-0 items-center gap-3">
+              <span
+                className={[
+                  "grid size-9 shrink-0 place-items-center rounded-xl",
+                  agingOver60 > 0
+                    ? "bg-danger-light text-danger"
+                    : "bg-inset text-ink-muted",
+                ].join(" ")}
+              >
+                <Clock className="size-4" strokeWidth={1.75} />
+              </span>
+              <div className="min-w-0">
+                <span className="block truncate text-[13px] font-semibold text-ink">
+                  Aging over 60 days
                 </span>
-                <span className="text-[10px] text-rose-900/70 block truncate font-sans">
-                  Sitting &gt; 60 days
+                <span className="block truncate text-[11px] text-ink-subtle">
+                  Sitting in stock &gt; 60 days
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-1 shrink-0 ml-1.5">
+            <div className="flex shrink-0 items-center gap-1.5">
               {isLoading ? (
-                <div className="h-5 w-6 animate-pulse rounded bg-rose-900/10" />
+                <div className="h-5 w-7 animate-pulse rounded-full bg-inset" />
               ) : (
                 <span
                   className={[
-                    "font-mono text-xs font-bold px-2 py-0.5 rounded-md border-0 leading-none",
+                    "rounded-full px-2 py-0.5 font-mono text-xs font-bold tabular-nums",
                     agingOver60 > 0
-                      ? "bg-rose-950 text-rose-50"
-                      : "bg-rose-900/10 text-rose-900",
+                      ? "bg-danger-light text-danger"
+                      : "bg-inset text-ink-muted",
                   ].join(" ")}
                 >
                   {agingOver60}
                 </span>
               )}
-              <ArrowUpRight className="h-3.5 w-3.5 text-rose-900/60 group-hover:text-rose-950 transition-all" />
+              <ArrowUpRight className="size-4 text-ink-subtle transition-all duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
             </div>
           </Link>
         </div>
       </div>
 
-      {/* Bottom Compliance & Risk Health Banner */}
-      <div className="rounded-lg border border-line/60 bg-inset/50 p-2.5 space-y-1.5 mt-auto">
-        <div className="flex items-center justify-between text-[10px] font-sans">
-          <div className="flex items-center gap-1 text-ink-muted font-medium min-w-0">
-            <CheckCircle2 className="h-3 w-3 text-emerald-500 shrink-0" />
-            <span className="truncate">Risk Status</span>
-          </div>
-          <span className="font-mono font-bold text-ink shrink-0">
-            {totalAlerts === 0 ? "Optimal" : `${totalAlerts} Active`}
+      {/* Bottom Showroom Health Rail */}
+      <div className="mt-auto space-y-2 rounded-xl border border-line bg-card p-3.5">
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <span className="flex items-center gap-1.5 font-medium text-ink-muted">
+            <CheckCircle2
+              className={`size-3.5 shrink-0 ${
+                totalAlerts === 0 ? "text-success" : "text-warning"
+              }`}
+              strokeWidth={2}
+            />
+            Showroom health
+          </span>
+          <span className="font-mono text-[11px] font-semibold text-ink">
+            {totalAlerts === 0 ? "All clear" : `${totalAlerts} pending`}
           </span>
         </div>
-        <div className="h-2 w-full rounded-full bg-line/30 overflow-hidden">
+
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-inset">
           <div
-            className={`h-full rounded-full transition-all duration-500 ${
+            className={[
+              "h-full rounded-full transition-all duration-500",
               totalAlerts === 0
-                ? "bg-emerald-500 w-full"
+                ? "w-full bg-success"
                 : totalAlerts < 3
-                ? "bg-amber-500 w-3/4"
-                : "bg-rose-500 w-1/2"
-            }`}
+                  ? "w-3/4 bg-warning"
+                  : "w-1/2 bg-danger",
+            ].join(" ")}
           />
         </div>
       </div>
-    </div>
+    </section>
   );
 }

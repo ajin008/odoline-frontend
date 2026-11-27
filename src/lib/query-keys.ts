@@ -124,6 +124,13 @@ export const queryKeys = {
   platform: {
     all: ["platform"] as const,
     me: ["platform", "me"] as const,
+    dashboard: ["platform", "dashboard"] as const,
+    tenants: {
+      all: ["platform", "tenants"] as const,
+      list: (params: { tab: string; search?: string }) =>
+        ["platform", "tenants", "list", params.tab, params.search ?? ""] as const,
+      detail: (id: string) => ["platform", "tenants", "detail", id] as const,
+    },
   },
 } as const;
 

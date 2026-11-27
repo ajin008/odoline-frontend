@@ -1,16 +1,48 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Search, X, RotateCcw, SlidersHorizontal, Fuel, Flame, Zap, Leaf } from "lucide-react";
-import { CustomSelect, type CustomSelectOption } from "@/src/components/ui/custom-select";
+import {
+  Search,
+  X,
+  RotateCcw,
+  SlidersHorizontal,
+  Fuel,
+  Flame,
+  Zap,
+  Leaf,
+} from "lucide-react";
+import {
+  CustomSelect,
+  type CustomSelectOption,
+} from "@/src/components/ui/custom-select";
 
 const FUEL_OPTIONS: CustomSelectOption<string>[] = [
-  { value: "", label: "All Fuel Types" },
-  { value: "petrol", label: "Petrol", icon: <Fuel className="h-3.5 w-3.5 text-blue-500" /> },
-  { value: "diesel", label: "Diesel", icon: <Fuel className="h-3.5 w-3.5 text-amber-500" /> },
-  { value: "electric", label: "Electric (EV)", icon: <Zap className="h-3.5 w-3.5 text-purple-500" /> },
-  { value: "hybrid", label: "Hybrid", icon: <Leaf className="h-3.5 w-3.5 text-teal-500" /> },
-  { value: "cng", label: "CNG", icon: <Flame className="h-3.5 w-3.5 text-emerald-500" /> },
+  { value: "", label: "All fuel types" },
+  {
+    value: "petrol",
+    label: "Petrol",
+    icon: <Fuel className="size-3.5 text-ink-muted" />,
+  },
+  {
+    value: "diesel",
+    label: "Diesel",
+    icon: <Fuel className="size-3.5 text-warning" />,
+  },
+  {
+    value: "electric",
+    label: "Electric (EV)",
+    icon: <Zap className="size-3.5 text-accent" />,
+  },
+  {
+    value: "hybrid",
+    label: "Hybrid",
+    icon: <Leaf className="size-3.5 text-success" />,
+  },
+  {
+    value: "cng",
+    label: "CNG",
+    icon: <Flame className="size-3.5 text-success" />,
+  },
 ];
 
 interface StaffStockFiltersProps {
@@ -44,7 +76,6 @@ export function StaffStockFilters({
     setSearchInput(search);
   }
 
-  // Debounce search input by 300ms
   useEffect(() => {
     const timer = setTimeout(() => {
       onSearchChange(searchInput);
@@ -62,107 +93,102 @@ export function StaffStockFilters({
 
   return (
     <div className="space-y-3 font-sans select-none">
-      {/* 1. Primary Custom Search Bar */}
-      <div className="relative w-full">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-subtle pointer-events-none stroke-[2px] shrink-0" />
-        <input
-          type="text"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          placeholder="Search vehicles by make, model, variant, or registration..."
-          className="w-full h-11 rounded-xl border border-line bg-card pl-10 pr-10 text-xs sm:text-sm font-medium text-ink outline-none transition-all focus:border-accent placeholder:text-ink-subtle/70 shadow-none focus:shadow-none focus:ring-0"
-        />
-        {searchInput && (
-          <button
-            type="button"
-            onClick={() => {
-              setSearchInput("");
-              onSearchChange("");
-            }}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-subtle hover:text-ink transition-colors cursor-pointer p-1"
-            title="Clear search"
-          >
-            <X className="h-4 w-4 stroke-[2px]" />
-          </button>
-        )}
-      </div>
-
-      {/* 2. Custom Filter Controls Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-0.5">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <span className="text-[11px] font-bold text-ink-subtle uppercase tracking-wider flex items-center gap-1.5 shrink-0 mr-1 hidden sm:flex">
-              <SlidersHorizontal className="h-3.5 w-3.5 text-accent shrink-0" />
-              <span>Filters:</span>
-            </span>
-
-            {/* Custom Select Dropdown: Fuel Type */}
-            <div className="flex-1 sm:flex-none min-w-0">
-              <CustomSelect
-                options={FUEL_OPTIONS}
-                value={fuelType}
-                onChange={onFuelTypeChange}
-                placeholder="All Fuel Types"
-                searchable={false}
-                className="w-full sm:w-auto"
-                buttonClassName={`h-9 sm:h-8 px-3 rounded-lg border text-xs font-semibold transition-all cursor-pointer w-full sm:w-auto ${
-                  fuelType
-                    ? "bg-accent/15 border-accent text-accent font-bold"
-                    : "bg-card border-line/70 text-ink-subtle hover:text-ink hover:border-line"
-                }`}
-              />
-            </div>
-
-            {/* Custom Price Range Inputs Group */}
-            <div className="flex-1 sm:flex-none flex items-center justify-between gap-1 bg-card border border-line rounded-lg p-1 h-9 sm:h-8 min-w-0">
-              <span className="text-[11px] font-bold text-ink-subtle px-1 shrink-0">₹</span>
-              <input
-                type="number"
-                placeholder="Min"
-                value={minPrice ?? ""}
-                onChange={(e) =>
-                  onMinPriceChange(
-                    e.target.value ? Number(e.target.value) : undefined
-                  )
-                }
-                className="w-full min-w-0 sm:w-16 h-full bg-transparent text-xs font-mono font-semibold text-ink placeholder:text-ink-subtle/60 outline-none"
-              />
-              <span className="text-ink-subtle/40 text-xs shrink-0">-</span>
-              <input
-                type="number"
-                placeholder="Max"
-                value={maxPrice ?? ""}
-                onChange={(e) =>
-                  onMaxPriceChange(
-                    e.target.value ? Number(e.target.value) : undefined
-                  )
-                }
-                className="w-full min-w-0 sm:w-16 h-full bg-transparent text-xs font-mono font-semibold text-ink placeholder:text-ink-subtle/60 outline-none"
-              />
-            </div>
-          </div>
+      {/* Search Bar + Inline Filter Controls */}
+      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+        {/* Search Input */}
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-subtle" />
+          <input
+            type="text"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Search by make, model, variant, or reg number…"
+            className="h-10 w-full rounded-full border border-line bg-canvas pl-10 pr-9 text-xs font-medium text-ink outline-none transition-colors placeholder:text-ink-subtle focus:border-ink/30 focus:bg-card"
+          />
+          {searchInput && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchInput("");
+                onSearchChange("");
+              }}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-full p-1 text-ink-subtle transition-colors hover:text-ink"
+              title="Clear search"
+            >
+              <X className="size-3.5" />
+            </button>
+          )}
         </div>
 
-        {/* Active Filter Counter & Reset Control */}
-        {activeFilterCount > 0 && (
-          <div className="flex items-center justify-between sm:justify-start gap-2 shrink-0 pt-0.5 sm:pt-0">
-            <span className="text-[11px] font-bold text-accent bg-accent/15 px-2 py-0.5 rounded-md border border-accent/20">
-              {activeFilterCount} active filter{activeFilterCount > 1 ? "s" : ""}
-            </span>
+        {/* Filter Controls */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="hidden items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle xl:inline-flex">
+            <SlidersHorizontal className="size-3 text-ink-muted" />
+            <span>Filters</span>
+          </span>
 
+          {/* Fuel Type Select */}
+          <div className="min-w-[140px] flex-1 sm:flex-none">
+            <CustomSelect
+              options={FUEL_OPTIONS}
+              value={fuelType}
+              onChange={onFuelTypeChange}
+              placeholder="All fuel types"
+              searchable={false}
+              className="w-full sm:w-auto"
+              buttonClassName={`h-10 w-full cursor-pointer rounded-full border px-3.5 text-xs font-semibold transition-colors sm:w-auto ${
+                fuelType
+                  ? "border-accent/40 bg-accent-light text-accent"
+                  : "border-line bg-canvas text-ink-muted hover:border-ink/25 hover:text-ink"
+              }`}
+            />
+          </div>
+
+          {/* Price Range Group */}
+          <div className="flex h-10 flex-1 items-center gap-1.5 rounded-full border border-line bg-canvas px-3 sm:flex-none">
+            <span className="shrink-0 font-mono text-[11px] font-semibold text-ink-subtle">
+              ₹
+            </span>
+            <input
+              type="number"
+              placeholder="Min"
+              value={minPrice ?? ""}
+              onChange={(e) =>
+                onMinPriceChange(
+                  e.target.value ? Number(e.target.value) : undefined
+                )
+              }
+              className="h-full w-full min-w-0 bg-transparent font-mono text-xs font-semibold text-ink tabular-nums outline-none placeholder:text-ink-subtle sm:w-20"
+            />
+            <span className="shrink-0 text-xs text-ink-subtle">–</span>
+            <input
+              type="number"
+              placeholder="Max"
+              value={maxPrice ?? ""}
+              onChange={(e) =>
+                onMaxPriceChange(
+                  e.target.value ? Number(e.target.value) : undefined
+                )
+              }
+              className="h-full w-full min-w-0 bg-transparent font-mono text-xs font-semibold text-ink tabular-nums outline-none placeholder:text-ink-subtle sm:w-20"
+            />
+          </div>
+
+          {/* Active Counter & Reset */}
+          {activeFilterCount > 0 && (
             <button
               type="button"
               onClick={() => {
                 setSearchInput("");
                 onReset();
               }}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-danger hover:underline cursor-pointer px-1 py-0.5"
+              className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-danger/25 bg-danger-light px-3 text-xs font-semibold text-danger transition-opacity hover:opacity-85"
             >
-              <RotateCcw className="h-3 w-3 stroke-[2.5px]" />
-              <span>Reset</span>
+              <RotateCcw className="size-3" />
+              <span>Reset ({activeFilterCount})</span>
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );

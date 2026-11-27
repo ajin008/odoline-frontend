@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -32,7 +32,10 @@ import { shareCarDocument } from "../utils/share-car-document";
 import { documentsApi } from "../api/documents-api";
 import { ConfirmModal } from "@/src/components/ui/confirm-modal";
 import { downloadFile, shareFile } from "@/src/lib/file-action-utils";
-import { AuthenticatedImage, AuthenticatedIframe } from "@/src/components/ui/authenticated-image";
+import {
+  AuthenticatedImage,
+  AuthenticatedIframe,
+} from "@/src/components/ui/authenticated-image";
 import { endpoints } from "@/src/lib/endpoints";
 
 interface DocumentsGridProps {
@@ -42,26 +45,26 @@ interface DocumentsGridProps {
 
 function DocumentsGridSkeleton() {
   return (
-    <div className="space-y-6">
-      <div className="h-16 w-full animate-pulse rounded-xl bg-inset border border-line" />
+    <div className="space-y-5">
+      <div className="h-18 w-full animate-pulse rounded-2xl border border-line bg-canvas" />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 9 }).map((_, i) => (
+        {Array.from({ length: 6 }).map((_, i) => (
           <div
             key={i}
-            className="flex h-44 flex-col justify-between rounded-xl border border-line bg-card p-4"
+            className="flex h-44 flex-col justify-between rounded-2xl border border-line bg-canvas p-4"
           >
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <div className="flex items-center gap-3">
-                <div className="h-8 w-8 animate-pulse rounded-lg bg-inset" />
-                <div className="space-y-1">
-                  <div className="h-3 w-20 animate-pulse rounded-md bg-inset" />
-                  <div className="h-2 w-12 animate-pulse rounded-md bg-inset" />
+                <div className="size-8 animate-pulse rounded-xl bg-inset" />
+                <div className="space-y-1.5">
+                  <div className="h-3 w-24 animate-pulse rounded bg-inset" />
+                  <div className="h-2.5 w-14 animate-pulse rounded bg-inset" />
                 </div>
               </div>
-              <div className="h-2 w-3/4 animate-pulse rounded-md bg-inset" />
+              <div className="h-2.5 w-3/4 animate-pulse rounded bg-inset" />
             </div>
-            <div className="border-t border-line/50 pt-2.5">
-              <div className="h-8 w-full animate-pulse rounded-lg bg-inset" />
+            <div className="border-t border-line pt-3">
+              <div className="h-9 w-full animate-pulse rounded-full bg-inset" />
             </div>
           </div>
         ))}
@@ -104,6 +107,15 @@ export function DocumentsGrid({
   const [loadingShareId, setLoadingShareId] = useState<string | null>(null);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!previewItem) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPreviewItem(null);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [previewItem]);
+
   const handleConfirmDelete = () => {
     if (!deleteTargetId) return;
     deleteDocument(deleteTargetId);
@@ -112,7 +124,10 @@ export function DocumentsGrid({
 
   const handleCardClick = (config: DocumentConfigItem) => {
     const group = (documents as GroupedDocType[]).find(
-      (g) => (g.doc_type || (g as unknown as { document_type?: string }).document_type) === config.type
+      (g) =>
+        (g.doc_type ||
+          (g as unknown as { document_type?: string }).document_type) ===
+        config.type
     );
     const existingFiles = group?.files || [];
     const hasPdf =
@@ -143,7 +158,10 @@ export function DocumentsGrid({
     if (selectedFiles.length === 0 || !selectedDocType) return;
 
     const group = (documents as GroupedDocType[]).find(
-      (g) => (g.doc_type || (g as unknown as { document_type?: string }).document_type) === selectedDocType
+      (g) =>
+        (g.doc_type ||
+          (g as unknown as { document_type?: string }).document_type) ===
+        selectedDocType
     );
     const existingFiles = group?.files || [];
     const existingCount = existingFiles.length;
@@ -160,7 +178,6 @@ export function DocumentsGrid({
       f.type.startsWith("image/")
     );
 
-    // Client pre-checks
     if (pdfsInBatch.length > 0 && imagesInBatch.length > 0) {
       toast.error("Cannot mix PDF and image files for a single document type.");
       return;
@@ -247,11 +264,14 @@ export function DocumentsGrid({
     return <DocumentsGridSkeleton />;
   }
 
-  // Completeness check
   const uploadedTypes = new Set(
     (documents as GroupedDocType[])
       .filter((g) => g.count > 0 || (g.files && g.files.length > 0))
-      .map((g) => g.doc_type || (g as unknown as { document_type?: string }).document_type)
+      .map(
+        (g) =>
+          g.doc_type ||
+          (g as unknown as { document_type?: string }).document_type
+      )
   );
   const missingHardDocs = DOCUMENT_CONFIGS.filter(
     (cfg) => cfg.isHardDoc && !uploadedTypes.has(cfg.type)
@@ -260,7 +280,7 @@ export function DocumentsGrid({
 
   return (
     <>
-      <div className="space-y-6 select-none font-sans relative">
+      <div className="relative space-y-5 font-sans select-none">
         <input
           type="file"
           ref={fileInputRef}
@@ -270,53 +290,60 @@ export function DocumentsGrid({
           className="hidden"
         />
 
-        {/* Clean Header Status Banner */}
-        <div className="flex items-start justify-between gap-4 rounded-xl p-5 transition-all bg-card border border-line">
-          <div className="flex items-start gap-3.5">
-            <div
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white mt-0.5 ${
-                canProceed ? "bg-emerald-600" : "bg-[#f5b023]"
-              }`}
+        {/* Status Banner */}
+        <div className="flex items-start justify-between gap-4 rounded-2xl border border-line bg-canvas p-4 sm:p-5">
+          <div className="flex items-start gap-3">
+            <span
+              className={[
+                "mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl",
+                canProceed
+                  ? "bg-success-light text-success"
+                  : "bg-warning-light text-warning",
+              ].join(" ")}
             >
               {canProceed ? (
-                <CheckCircle2 className="h-4 w-4 stroke-[2.5px]" />
+                <CheckCircle2 className="size-4.5" strokeWidth={2} />
               ) : (
-                <AlertCircle className="h-4 w-4 stroke-[2.5px]" />
+                <AlertCircle className="size-4.5" strokeWidth={2} />
               )}
-            </div>
+            </span>
 
             <div>
-              <h3 className="font-heading text-sm font-bold tracking-tight text-ink">
+              <h2 className="font-heading text-[15px] font-bold tracking-tight text-ink">
                 {canProceed
-                  ? "Mandatory Documents Complete"
-                  : "Required Documents Pending"}
-              </h3>
-              <p className="mt-0.5 text-xs font-medium text-ink-muted leading-relaxed">
+                  ? "Required documents complete"
+                  : "Required documents pending"}
+              </h2>
+              <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
                 {canProceed
-                  ? "All required physical records are in place. You may proceed to refurbishment or add optional soft documents."
-                  : `Please upload ${missingHardDocs
+                  ? "All mandatory records are uploaded. You can proceed to refurbishment or add optional documents."
+                  : `Upload ${missingHardDocs
                       .map((d) => d.label)
-                      .join(" and ")} to unlock the next phase.`}
+                      .join(" and ")} to unlock refurbishment.`}
               </p>
             </div>
           </div>
 
           <span
-            className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[10px] font-mono font-bold uppercase tracking-wider shrink-0 ${
+            className={[
+              "hidden shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold sm:inline-flex",
               canProceed
-                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                : "bg-amber-500/10 text-amber-800 dark:text-amber-300"
-            }`}
+                ? "bg-success-light text-success"
+                : "bg-warning-light text-warning",
+            ].join(" ")}
           >
-            {canProceed ? "Ready to Progress" : "Action Required"}
+            {canProceed ? "Ready" : "Action required"}
           </span>
         </div>
 
-        {/* Grid Matrix */}
+        {/* Document Cards Grid */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {DOCUMENT_CONFIGS.map((config) => {
             const group = (documents as GroupedDocType[]).find(
-              (g) => (g.doc_type || (g as unknown as { document_type?: string }).document_type) === config.type
+              (g) =>
+                (g.doc_type ||
+                  (g as unknown as { document_type?: string }).document_type) ===
+                config.type
             );
             const files: CarDocumentFile[] = group?.files || [];
             const count = files.length;
@@ -327,67 +354,50 @@ export function DocumentsGrid({
             const isThisCardUploading =
               isUploading && selectedDocType === config.type;
 
-            let cardContainerStyle =
-              "border-line bg-card hover:border-line-focus";
-            let iconBoxStyle = "bg-inset text-ink-subtle border border-line";
-
-            if (isUploaded) {
-              cardContainerStyle =
-                "border-emerald-500/40 bg-emerald-500/[0.03]";
-              iconBoxStyle = "bg-emerald-600 text-white";
-            }
-
-            let buttonClass = "border-line bg-card text-ink hover:bg-inset";
-            let buttonCustomStyle: React.CSSProperties = {};
-
-            if (!isUploaded && isIntakePage) {
-              if (config.isHardDoc) {
-                buttonClass =
-                  "bg-rose-600 hover:bg-rose-700 text-white border-transparent shadow-sm";
-              } else {
-                buttonClass =
-                  "text-white border-transparent shadow-sm hover:opacity-90";
-                buttonCustomStyle = { backgroundColor: "#f5b023" };
-              }
-            }
+            const isUrgentUpload = !isUploaded && isIntakePage && config.isHardDoc;
 
             return (
               <div
                 key={config.type}
-                className={`flex flex-col justify-between rounded-xl border p-4.5 transition-all ${cardContainerStyle}`}
+                className="flex flex-col justify-between rounded-2xl border border-line bg-canvas p-4 transition-colors hover:border-line-focus"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex min-w-0 items-center gap-3">
                       <span
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${iconBoxStyle}`}
+                        className={[
+                          "grid size-9 shrink-0 place-items-center rounded-xl",
+                          isUploaded
+                            ? "bg-success-light text-success"
+                            : isUrgentUpload
+                              ? "bg-warning-light text-warning"
+                              : "border border-line bg-card text-ink-muted",
+                        ].join(" ")}
                       >
                         {isUploaded ? (
-                          <Check className="h-4 w-4 stroke-[3px]" />
+                          <Check className="size-4" strokeWidth={2.5} />
                         ) : (
-                          <FileText className="h-4 w-4 stroke-[2px]" />
+                          <FileText className="size-4" strokeWidth={1.75} />
                         )}
                       </span>
 
                       <div className="min-w-0">
-                        <h3 className="text-xs font-bold text-ink font-sans truncate">
+                        <h3 className="truncate font-heading text-sm font-bold text-ink">
                           {config.label}
                         </h3>
 
                         {isUploaded ? (
-                          <span className="inline-flex items-center gap-1 mt-0.5 text-[10px] font-bold tracking-tight text-emerald-700 dark:text-emerald-400">
-                            ✓{" "}
+                          <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-success">
                             {hasPdf
-                              ? "PDF Uploaded"
-                              : `${count} Image${count > 1 ? "s" : ""}`}
+                              ? "PDF uploaded"
+                              : `${count} image${count > 1 ? "s" : ""}`}
                           </span>
                         ) : (
                           <span
-                            className={`inline-block mt-0.5 text-[9px] font-mono font-bold uppercase tracking-wider ${
-                              isIntakePage && config.isHardDoc
-                                ? "text-rose-600 dark:text-rose-400 font-extrabold"
-                                : "text-ink-subtle"
-                            }`}
+                            className={[
+                              "mt-0.5 inline-block font-mono text-[10px] font-semibold uppercase tracking-[0.1em]",
+                              config.isHardDoc ? "text-warning" : "text-ink-subtle",
+                            ].join(" ")}
                           >
                             {config.isHardDoc ? "Required" : "Optional"}
                           </span>
@@ -396,61 +406,59 @@ export function DocumentsGrid({
                     </div>
 
                     {!hasPdf && isUploaded && (
-                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-inset text-ink-muted border border-line">
+                      <span className="shrink-0 rounded-full border border-line bg-card px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-ink-muted">
                         {count}/20
                       </span>
                     )}
                   </div>
 
-                  <p className="text-[11px] font-medium text-ink-muted leading-relaxed line-clamp-2">
+                  <p className="line-clamp-2 text-xs leading-relaxed text-ink-muted">
                     {config.description}
                   </p>
 
-                  {/* Card Content - PDF or Images Grid */}
+                  {/* Uploaded Files Preview */}
                   {isUploaded && (
-                    <div className="pt-2">
+                    <div className="pt-1">
                       {hasPdf ? (
-                        /* PDF File Item */
-                        <div className="flex items-center justify-between rounded-lg border border-line bg-inset/80 p-2.5">
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <FileText className="h-4 w-4 text-rose-500 shrink-0 stroke-[2px]" />
-                            <div className="min-w-0">
-                              <p className="text-xs font-bold text-ink truncate">
-                                {files[0]?.original_name || "Document.pdf"}
-                              </p>
-                              <span className="text-[9px] font-mono text-ink-subtle">
-                                PDF Document
-                              </span>
-                            </div>
+                        <div className="flex items-center gap-2.5 rounded-xl border border-line bg-card p-2.5">
+                          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-danger-light text-danger">
+                            <FileText className="size-4" strokeWidth={1.75} />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-semibold text-ink">
+                              {files[0]?.original_name || "Document.pdf"}
+                            </p>
+                            <span className="font-mono text-[10px] text-ink-subtle">
+                              PDF document
+                            </span>
                           </div>
                         </div>
                       ) : (
-                        /* Images Grid */
-                        <div className="flex flex-wrap gap-2.5 pt-1">
+                        <div className="flex flex-wrap gap-2 pt-1">
                           {files.map((file) => (
                             <div
                               key={file.id}
                               onClick={() => handleViewPreview(file)}
-                              className="relative h-20 w-20 sm:h-24 sm:w-24 rounded-xl overflow-hidden border border-line bg-inset group/thumb cursor-pointer shrink-0 shadow-2xs hover:shadow-md transition-all"
+                              className="group/thumb relative size-20 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-line bg-inset sm:size-22"
                             >
                               <AuthenticatedImage
                                 src={endpoints.cars.documentFile(carId, file.id)}
                                 alt={file.original_name}
-                                className="h-full w-full object-cover transition-transform duration-200 group-hover/thumb:scale-105"
+                                className="size-full object-cover transition-transform duration-200 group-hover/thumb:scale-105"
                               />
 
-                              {/* Action Overlay (Always visible across mobile, tablet & desktop) */}
-                              <div className="absolute inset-0 bg-black/40 flex items-center justify-center gap-2 opacity-90 transition-opacity hover:opacity-100">
+                              <div className="absolute inset-0 flex items-center justify-center gap-1.5 bg-black/45 opacity-90 transition-opacity hover:opacity-100">
                                 <button
                                   type="button"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     handleViewPreview(file);
                                   }}
-                                  className="h-7 w-7 rounded-lg bg-white/30 hover:bg-white/50 text-white flex items-center justify-center transition-colors cursor-pointer shadow-xs border border-white/20"
-                                  title="View full image"
+                                  className="flex size-7 cursor-pointer items-center justify-center rounded-full bg-footer/85 text-footer-ink transition-colors hover:bg-cta"
+                                  title="View image"
+                                  aria-label="View image"
                                 >
-                                  <Eye className="h-3.5 w-3.5 stroke-[2.25px]" />
+                                  <Eye className="size-3.5" />
                                 </button>
                                 <button
                                   type="button"
@@ -458,10 +466,11 @@ export function DocumentsGrid({
                                     e.stopPropagation();
                                     setDeleteTargetId(file.id);
                                   }}
-                                  className="h-7 w-7 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-white flex items-center justify-center transition-colors cursor-pointer shadow-xs border border-rose-500/30"
+                                  className="flex size-7 cursor-pointer items-center justify-center rounded-full bg-danger text-inverse transition-opacity hover:opacity-90"
                                   title="Delete image"
+                                  aria-label="Delete image"
                                 >
-                                  <Trash2 className="h-3.5 w-3.5 stroke-[2.25px]" />
+                                  <Trash2 className="size-3.5" />
                                 </button>
                               </div>
                             </div>
@@ -472,117 +481,114 @@ export function DocumentsGrid({
                   )}
                 </div>
 
-                {/* Card Action Controls Footer */}
-                <div className="mt-4 border-t border-line/60 pt-3">
+                {/* Footer Controls */}
+                <div className="mt-4 border-t border-line pt-3">
                   {isUploaded ? (
-                    <div className="flex items-center justify-between gap-1.5">
-                      {hasPdf ? (
-                        <div className="flex items-center justify-between w-full">
-                          <div className="flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => handleViewPreview(files[0])}
-                              disabled={
-                                loadingPreviewId === files[0]?.id ||
-                                loadingShareId === files[0]?.id
-                              }
-                              className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 transition-colors cursor-pointer disabled:opacity-50"
-                            >
-                              {loadingPreviewId === files[0]?.id ? (
-                                <Loader2 className="h-3.5 w-3.5 stroke-[2.5px] animate-spin" />
-                              ) : (
-                                <Eye className="h-3.5 w-3.5 stroke-[2.5px]" />
-                              )}
-                              View PDF
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleShareDocument(files[0], config.label)
-                              }
-                              disabled={
-                                loadingPreviewId === files[0]?.id ||
-                                loadingShareId === files[0]?.id
-                              }
-                              className="inline-flex items-center gap-1 text-xs font-bold text-ink-muted hover:text-ink transition-colors cursor-pointer disabled:opacity-50 px-1.5 py-0.5 rounded-md hover:bg-inset"
-                              title="Share document"
-                            >
-                              {loadingShareId === files[0]?.id ? (
-                                <Loader2 className="h-3.5 w-3.5 stroke-[2.5px] animate-spin" />
-                              ) : (
-                                <Share2 className="h-3.5 w-3.5 stroke-[2.5px]" />
-                              )}
-                              <span>Share</span>
-                            </button>
-                          </div>
+                    hasPdf ? (
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleViewPreview(files[0])}
+                            disabled={
+                              loadingPreviewId === files[0]?.id ||
+                              loadingShareId === files[0]?.id
+                            }
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-semibold text-ink border border-line transition-colors hover:border-line-focus disabled:opacity-50"
+                          >
+                            {loadingPreviewId === files[0]?.id ? (
+                              <Loader2 className="size-3.5 animate-spin" />
+                            ) : (
+                              <Eye className="size-3.5" />
+                            )}
+                            <span>View PDF</span>
+                          </button>
 
                           <button
                             type="button"
-                            onClick={() => setDeleteTargetId(files[0]?.id)}
-                            disabled={isDeleting}
-                            className="inline-flex items-center justify-center h-7 w-7 rounded-lg text-ink-subtle hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
-                            title="Delete document"
+                            onClick={() =>
+                              handleShareDocument(files[0], config.label)
+                            }
+                            disabled={
+                              loadingPreviewId === files[0]?.id ||
+                              loadingShareId === files[0]?.id
+                            }
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-success-light px-2.5 py-1 text-xs font-semibold text-success transition-opacity hover:opacity-85 disabled:opacity-50"
+                            title="Share document"
                           >
-                            <Trash2 className="h-3.5 w-3.5 stroke-[2px]" />
+                            {loadingShareId === files[0]?.id ? (
+                              <Loader2 className="size-3.5 animate-spin" />
+                            ) : (
+                              <Share2 className="size-3.5" />
+                            )}
+                            <span>Share</span>
                           </button>
                         </div>
-                      ) : (
-                        <div className="flex items-center justify-between w-full">
-                          {count < 20 ? (
-                            <button
-                              type="button"
-                              disabled={isThisCardUploading}
-                              onClick={() => handleCardClick(config)}
-                              className="inline-flex items-center gap-1.5 text-xs font-bold text-accent hover:text-accent-hover transition-colors cursor-pointer disabled:opacity-50"
-                            >
-                              {isThisCardUploading ? (
-                                <>
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin stroke-[2.5px]" />
-                                  <span>Uploading...</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Plus className="h-3.5 w-3.5 stroke-[2.5px]" />
-                                  <span>Add More Images</span>
-                                </>
-                              )}
-                            </button>
-                          ) : (
-                            <span className="text-[10px] font-bold text-ink-subtle italic">
-                              Max 20 images reached
-                            </span>
-                          )}
 
-                          <span className="text-[10px] font-mono text-ink-subtle">
-                            {count} file{count > 1 ? "s" : ""}
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTargetId(files[0]?.id)}
+                          disabled={isDeleting}
+                          className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-danger-light hover:text-danger disabled:opacity-50"
+                          title="Delete document"
+                          aria-label="Delete document"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between">
+                        {count < 20 ? (
+                          <button
+                            type="button"
+                            disabled={isThisCardUploading}
+                            onClick={() => handleCardClick(config)}
+                            className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-accent transition-opacity hover:opacity-80 disabled:opacity-50"
+                          >
+                            {isThisCardUploading ? (
+                              <>
+                                <Loader2 className="size-3.5 animate-spin" />
+                                <span>Uploading…</span>
+                              </>
+                            ) : (
+                              <>
+                                <Plus className="size-3.5" strokeWidth={2.25} />
+                                <span>Add more images</span>
+                              </>
+                            )}
+                          </button>
+                        ) : (
+                          <span className="text-[11px] text-ink-subtle">
+                            Max 20 images reached
                           </span>
-                        </div>
-                      )}
-                    </div>
+                        )}
+
+                        <span className="font-mono text-[10px] text-ink-subtle">
+                          {count} file{count > 1 ? "s" : ""}
+                        </span>
+                      </div>
+                    )
                   ) : (
                     <button
                       type="button"
                       disabled={isThisCardUploading}
                       onClick={() => handleCardClick(config)}
-                      style={buttonCustomStyle}
-                      className={`inline-flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50 ${buttonClass}`}
+                      className={[
+                        "inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all active:scale-[0.98] disabled:opacity-50",
+                        isUrgentUpload
+                          ? "border-transparent bg-cta text-cta-ink shadow-bento hover:bg-cta-hover"
+                          : "border-line bg-card text-ink hover:border-line-focus",
+                      ].join(" ")}
                     >
                       {isThisCardUploading ? (
                         <>
-                          <Loader2 className="h-3.5 w-3.5 animate-spin text-white stroke-[2.5px]" />
-                          <span>Uploading...</span>
+                          <Loader2 className="size-3.5 animate-spin" />
+                          <span>Uploading…</span>
                         </>
                       ) : (
                         <>
-                          <UploadCloud
-                            className={`h-3.5 w-3.5 stroke-[2px] ${
-                              !isUploaded && isIntakePage
-                                ? "text-white"
-                                : "text-ink-subtle"
-                            }`}
-                          />
-                          <span>Upload File</span>
+                          <UploadCloud className="size-3.5" />
+                          <span>Upload file</span>
                         </>
                       )}
                     </button>
@@ -593,55 +599,54 @@ export function DocumentsGrid({
           })}
         </div>
 
-        {/* Wizard Step Progression Button */}
+        {/* Wizard Footer */}
         {isWizardMode && (
-          <div className="flex justify-end pt-4 border-t border-line/60">
-            <div className="flex flex-col sm:flex-row-reverse items-center gap-2.5 w-full sm:w-auto">
+          <div className="flex justify-end border-t border-line pt-4">
+            <div className="flex w-full flex-col items-center gap-2.5 sm:w-auto sm:flex-row-reverse">
               <button
                 type="button"
                 disabled={!canProceed}
                 onClick={() => router.push(`/owner/cars/${carId}/photos`)}
-                className="w-full sm:w-auto min-w-45 inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-bold text-inverse transition-all hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
+                className="group inline-flex w-full min-w-44 cursor-pointer items-center justify-center gap-2 rounded-full bg-cta px-6 py-3 text-sm font-semibold text-cta-ink shadow-bento transition-all hover:bg-cta-hover active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 sm:w-auto"
               >
-                Next: Car Photos
-                <ArrowRight className="h-4 w-4 stroke-[2.5px]" />
+                <span>Next: Car photos</span>
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
               </button>
               <button
                 type="button"
                 onClick={() => router.push("/owner/inventory")}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-inset px-4 py-3 text-xs font-bold text-ink-muted hover:text-ink hover:bg-card transition-all cursor-pointer"
+                className="inline-flex w-full cursor-pointer items-center justify-center rounded-full border border-line bg-card px-5 py-3 text-xs font-semibold text-ink-muted transition-colors hover:border-line-focus hover:text-ink sm:w-auto"
               >
-                Leave for Now
+                Leave for now
               </button>
             </div>
           </div>
         )}
       </div>
 
-      {/* Full Screen Document / PDF Modal */}
+      {/* Document Preview Modal */}
       {previewItem && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm sm:p-6"
           onClick={() => setPreviewItem(null)}
         >
           <div
-            className="relative flex flex-col max-h-[92vh] max-w-5xl w-full rounded-xl bg-card shadow-2xl overflow-hidden border border-line"
+            className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-line bg-elevated shadow-float"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-line px-5 py-3.5 bg-card z-10">
-              <div className="flex items-center gap-2 min-w-0">
-                <h3 className="text-sm font-bold tracking-tight text-ink font-sans truncate">
-                  {previewItem.name || "Document Preview"}
+            <div className="z-10 flex items-center justify-between border-b border-line bg-card px-5 py-3.5">
+              <div className="flex min-w-0 items-center gap-2">
+                <h3 className="truncate font-heading text-sm font-bold text-ink">
+                  {previewItem.name || "Document preview"}
                 </h3>
                 {previewItem.mimeType === "application/pdf" && (
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider bg-rose-500/10 text-rose-700 border border-rose-500/20 px-2 py-0.5 rounded-md shrink-0">
-                    PDF Document
+                  <span className="shrink-0 rounded-full bg-danger-light px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-danger">
+                    PDF
                   </span>
                 )}
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex shrink-0 items-center gap-2">
                 {(() => {
                   const vehiclePrefix = car
                     ? `${
@@ -665,16 +670,20 @@ export function DocumentsGrid({
                         onClick={() =>
                           downloadFile({
                             fetchBlob: previewItem.id
-                              ? () => documentsApi.downloadFileBlob(carId, previewItem.id!)
+                              ? () =>
+                                  documentsApi.downloadFileBlob(
+                                    carId,
+                                    previewItem.id!
+                                  )
                               : undefined,
                             url: previewItem.id ? undefined : previewItem.url,
                             fileName: docFilename,
                           })
                         }
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-ink-muted hover:text-ink transition-colors px-2.5 py-1.5 rounded-lg bg-inset hover:bg-line/40 border border-line cursor-pointer"
-                        title="Download File"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-canvas px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-line-focus"
+                        title="Download file"
                       >
-                        <Download className="h-3.5 w-3.5 stroke-[2px]" />
+                        <Download className="size-3.5" />
                         <span className="hidden sm:inline">Download</span>
                       </button>
 
@@ -683,7 +692,11 @@ export function DocumentsGrid({
                         onClick={() =>
                           shareFile({
                             fetchBlob: previewItem.id
-                              ? () => documentsApi.downloadFileBlob(carId, previewItem.id!)
+                              ? () =>
+                                  documentsApi.downloadFileBlob(
+                                    carId,
+                                    previewItem.id!
+                                  )
                               : undefined,
                             url: previewItem.id ? undefined : previewItem.url,
                             fileName: docFilename,
@@ -696,10 +709,10 @@ export function DocumentsGrid({
                             mimeType: previewItem.mimeType,
                           })
                         }
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-500/10 hover:bg-emerald-500/20 dark:text-emerald-400 border border-emerald-500/20 transition-all px-2.5 py-1.5 rounded-lg cursor-pointer"
-                        title="Share File"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-success-light px-3 py-1.5 text-xs font-semibold text-success transition-opacity hover:opacity-85"
+                        title="Share file"
                       >
-                        <Share2 className="h-3.5 w-3.5 stroke-[2px]" />
+                        <Share2 className="size-3.5" />
                         <span className="hidden sm:inline">Share</span>
                       </button>
                     </>
@@ -709,15 +722,15 @@ export function DocumentsGrid({
                 <button
                   type="button"
                   onClick={() => setPreviewItem(null)}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-subtle hover:bg-inset hover:text-ink transition-colors cursor-pointer"
+                  className="cursor-pointer rounded-full border border-line bg-canvas p-1.5 text-ink-subtle transition-colors hover:border-line-focus hover:text-ink"
+                  aria-label="Close preview"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="size-4" />
                 </button>
               </div>
             </div>
 
-            {/* Modal Body */}
-            <div className="flex-1 overflow-hidden bg-inset p-3 flex items-center justify-center min-h-[60vh]">
+            <div className="flex min-h-[60vh] flex-1 items-center justify-center overflow-hidden bg-inset p-3">
               {previewItem.mimeType === "application/pdf" ? (
                 <AuthenticatedIframe
                   src={
@@ -726,7 +739,7 @@ export function DocumentsGrid({
                       : previewItem.url
                   }
                   title={previewItem.name || "PDF Document Preview"}
-                  className="w-full h-[75vh] min-h-[480px] rounded-lg border border-line bg-card shadow-xs"
+                  className="h-[75vh] min-h-[480px] w-full rounded-xl border border-line bg-card"
                 />
               ) : (
                 <AuthenticatedImage
@@ -735,8 +748,8 @@ export function DocumentsGrid({
                       ? endpoints.cars.documentFile(carId, previewItem.id)
                       : previewItem.url
                   }
-                  alt="Document Preview"
-                  className="max-h-[75vh] w-auto max-w-full rounded-lg shadow-sm object-contain"
+                  alt="Document preview"
+                  className="max-h-[75vh] w-auto max-w-full rounded-xl object-contain shadow-bento"
                 />
               )}
             </div>
@@ -749,12 +762,12 @@ export function DocumentsGrid({
         onClose={() => setDeleteTargetId(null)}
         onConfirm={handleConfirmDelete}
         isLoading={isDeleting}
-        title="Delete Document File"
-        description="Are you sure you want to delete this document file? If this is the last file for this document type, it will be marked as missing."
-        confirmText="Delete File"
+        title="Delete document file"
+        description="Are you sure you want to delete this file? If it is the last file for this document type, it will be marked as missing."
+        confirmText="Delete file"
         cancelText="Cancel"
         variant="danger"
-        icon={<Trash2 className="h-5.5 w-5.5 stroke-[2.25px]" />}
+        icon={<Trash2 className="size-5 text-danger" strokeWidth={2} />}
       />
     </>
   );

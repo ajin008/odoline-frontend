@@ -34,22 +34,22 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="h-[100dvh] max-h-[100dvh] bg-canvas antialiased p-0 md:p-3 lg:p-4 flex overflow-hidden">
-      {/* Desktop Sidebar Navigation */}
-      <div className="hidden md:block md:w-[240px] shrink-0 overflow-hidden rounded-xl md:mr-3 lg:mr-4">
+    <div className="flex h-[100dvh] max-h-[100dvh] gap-3 overflow-hidden bg-canvas p-0 text-ink antialiased md:p-3">
+      {/* Desktop Framed Deep-Ink Sidebar */}
+      <div className="hidden shrink-0 md:flex md:w-[212px] lg:w-[232px]">
         <StaffSidebar />
       </div>
 
-      {/* Unified Right Workspace Panel */}
-      <div className="flex-1 flex flex-col bg-card rounded-none md:rounded-xl border-none md:border border-line shadow-none md:shadow-bento overflow-hidden h-full min-w-0">
+      {/* Unified Right SaaS Workspace Panel */}
+      <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-none border-0 border-line bg-card md:rounded-2xl md:border md:shadow-bento">
         <StaffNavbar />
-        <main className="flex-1 flex flex-col px-4 sm:px-6 py-5 overflow-y-auto pb-24 md:pb-6 overscroll-y-contain animate-in fade-in duration-300">
+        <main className="flex flex-1 flex-col overflow-y-auto overscroll-y-contain px-4 py-4 pb-28 sm:px-6 sm:py-5 md:pb-8 lg:px-7">
           {children}
         </main>
       </div>
 
-      {/* Mobile Floating Bottom Dock Navigation Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 md:hidden pointer-events-none">
+      {/* Mobile Floating Bottom Dock */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 md:hidden">
         <StaffBottomTabs />
       </div>
     </div>

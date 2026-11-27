@@ -1,8 +1,9 @@
 import { SalesShell } from "@/src/features/leads/components/sales-shell";
 
 export const metadata = {
-  title: "CRM Pipeline | Owner Terminal",
-  description: "Track dealership-wide lead conversion metrics, sales stage breakdown, and unassigned lead queues.",
+  title: "CRM | Odoline",
+  description:
+    "Track showroom enquiries, conversion funnel, and unassigned leads.",
 };
 
 export default function CrmPage() {

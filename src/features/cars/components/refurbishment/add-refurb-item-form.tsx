@@ -1,5 +1,4 @@
 // src/features/cars/components/refurbishment/add-refurb-item-form.tsx
-
 "use client";
 
 import { useState } from "react";
@@ -35,15 +34,15 @@ const PREDEFINED_CHIPS = [
 const VENDOR_OPTIONS: CustomSelectOption<"inhouse" | "outside">[] = [
   {
     value: "inhouse",
-    label: "Inhouse Workshop",
-    icon: <Wrench className="h-3.5 w-3.5 text-accent" />,
-    description: "Internal team repair log",
+    label: "In-house",
+    icon: <Wrench className="size-3.5 text-ink-muted" />,
+    description: "Internal workshop",
   },
   {
     value: "outside",
-    label: "Outside Vendor",
-    icon: <ExternalLink className="h-3.5 w-3.5 text-amber-500" />,
-    description: "Third-party garage or supplier",
+    label: "Outside vendor",
+    icon: <ExternalLink className="size-3.5 text-warning" />,
+    description: "Third-party garage",
   },
 ];
 
@@ -108,143 +107,119 @@ export function AddRefurbItemForm({ carId }: AddRefurbItemFormProps) {
   };
 
   return (
-    <div className="space-y-4 select-none font-sans">
-      <div className="flex items-center justify-between">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-ink font-mono">
-          Add Workshop Refurbishment Task
-        </h3>
-        <span className="text-[11px] text-ink-muted font-medium">
-          Select quick preset or enter details
-        </span>
+    <div className="space-y-3 font-sans select-none">
+      {/* Quick Presets */}
+      <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        {PREDEFINED_CHIPS.map((chip) => {
+          const isSelected = itemName === chip;
+          return (
+            <button
+              key={chip}
+              type="button"
+              onClick={() => setItemName(chip)}
+              className={[
+                "shrink-0 cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-all active:scale-95",
+                isSelected
+                  ? "border-transparent bg-cta text-cta-ink"
+                  : "border-line bg-card text-ink-muted hover:border-line-focus hover:text-ink",
+              ].join(" ")}
+            >
+              + {chip}
+            </button>
+          );
+        })}
       </div>
 
-      {/* Preset Action Chips: Touch-friendly horizontal scroll container */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar -mx-1 px-1">
-        {PREDEFINED_CHIPS.map((chip) => (
-          <button
-            key={chip}
-            type="button"
-            onClick={() => setItemName(chip)}
-            className={`shrink-0 rounded-xl border px-3 py-1.5 text-xs font-medium transition-all active:scale-95 cursor-pointer ${
-              itemName === chip
-                ? "bg-accent text-inverse border-accent shadow-sm"
-                : "bg-inset border-line text-ink-muted hover:text-ink hover:bg-card"
-            }`}
-          >
-            + {chip}
-          </button>
-        ))}
-      </div>
+      {/* Compact Inline Form */}
+      <form onSubmit={handleSubmit} className="space-y-2.5">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <input
+            type="text"
+            aria-label="Task or item name"
+            placeholder="Repair or task name (e.g. Brake pads)"
+            value={itemName}
+            onChange={(e) => setItemName(e.target.value)}
+            className="h-10 min-w-0 flex-[2] rounded-xl border border-line bg-card px-3.5 text-xs text-ink placeholder:text-ink-subtle transition-colors focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent-light"
+          />
 
-      <form onSubmit={handleSubmit} className="space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {/* Item Name Input */}
-          <div>
-            <label className="block text-[10px] font-bold text-ink-muted uppercase font-mono mb-1">
-              Task / Item Name
-            </label>
-            <input
-              type="text"
-              placeholder="e.g. Brake Pad Replacement"
-              value={itemName}
-              onChange={(e) => setItemName(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-line bg-inset px-3.5 py-2.5 text-xs text-ink placeholder:text-ink-subtle focus:outline-none focus:border-accent focus:bg-card transition-all"
-            />
-          </div>
-
-          {/* Cost Input */}
-          <div>
-            <label className="block text-[10px] font-bold text-ink-muted uppercase font-mono mb-1">
-              Cost (₹)
-            </label>
+          <div className="relative sm:w-36">
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-ink-muted">
+              ₹
+            </span>
             <input
               type="number"
-              placeholder="e.g. 2500"
+              aria-label="Cost in rupees"
+              placeholder="Cost"
               value={cost}
               onChange={(e) => setCost(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-line bg-inset px-3.5 py-2.5 text-xs text-ink placeholder:text-ink-subtle focus:outline-none focus:border-accent focus:bg-card transition-all font-mono"
+              className="h-10 w-full rounded-xl border border-line bg-card pl-7 pr-3 font-mono text-xs text-ink placeholder:text-ink-subtle transition-colors focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent-light"
             />
           </div>
 
-          {/* Vendor Type Custom Dropdown */}
-          <div>
-            <label className="block text-[10px] font-bold text-ink-muted uppercase font-mono mb-1">
-              Vendor Source
-            </label>
+          <div className="sm:w-44">
             <CustomSelect
               options={VENDOR_OPTIONS}
               value={vendorType}
               onChange={(val) => setVendorType(val)}
               className="w-full"
-              buttonClassName="w-full min-h-[44px] bg-inset text-xs font-bold text-ink rounded-xl border border-line hover:border-line hover:bg-card transition-all"
+              buttonClassName="w-full h-10 bg-card text-xs font-semibold text-ink rounded-xl border border-line hover:border-line-focus transition-colors"
             />
           </div>
 
-          {/* Submit Button */}
-          <div className="flex items-end">
-            <button
-              type="submit"
-              disabled={addItemMutation.isPending || isCompressing}
-              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs font-bold text-inverse hover:bg-accent-hover active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
-            >
-              {addItemMutation.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Plus className="h-4 w-4 stroke-[2.5px]" />
-              )}
-              Add Refurbishment Task
-            </button>
-          </div>
+          <button
+            type="submit"
+            disabled={addItemMutation.isPending || isCompressing}
+            className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-cta px-5 text-xs font-semibold text-cta-ink shadow-bento transition-all hover:bg-cta-hover active:scale-[0.98] disabled:opacity-50"
+          >
+            {addItemMutation.isPending ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <Plus className="size-4" strokeWidth={2.25} />
+            )}
+            <span>Add</span>
+          </button>
         </div>
 
-        {/* Conditional Outside Vendor & Bill Upload Row */}
+        {/* Outside Vendor Extra Fields */}
         {vendorType === "outside" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-            <div>
-              <label className="block text-[10px] font-bold text-ink-muted uppercase font-mono mb-1">
-                Outside Vendor Name
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Sharma Motors"
-                value={vendorName}
-                onChange={(e) => setVendorName(e.target.value)}
-                className="w-full min-h-[44px] rounded-xl border border-line bg-inset px-3.5 py-2.5 text-xs text-ink focus:outline-none focus:border-accent focus:bg-card transition-all"
-              />
-            </div>
-            <div>
-              <label className="block text-[10px] font-bold text-ink-muted uppercase font-mono mb-1">
-                Attach Bill Receipt
-              </label>
-              <div className="flex items-center gap-2 min-h-[44px]">
-                <label className="flex-1 flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-inset px-3.5 text-xs text-ink-muted hover:border-accent hover:bg-card cursor-pointer transition-all">
-                  {isCompressing ? (
-                    <Loader2 className="h-4 w-4 animate-spin text-accent" />
-                  ) : billFile ? (
-                    <FileText className="h-4 w-4 text-emerald-600 shrink-0" />
-                  ) : (
-                    <UploadCloud className="h-4 w-4 text-ink-subtle shrink-0" />
-                  )}
-                  <span className="truncate">
-                    {billFile ? billFile.name : "Attach Bill Photo (Optional)"}
-                  </span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileChange}
-                    className="hidden"
-                  />
-                </label>
-                {billFile && (
-                  <button
-                    type="button"
-                    onClick={() => setBillFile(null)}
-                    className="text-xs text-danger font-medium hover:underline px-2 cursor-pointer shrink-0"
-                  >
-                    Remove
-                  </button>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <input
+              type="text"
+              aria-label="Outside vendor name"
+              placeholder="Vendor / garage name (e.g. Sharma Motors)"
+              value={vendorName}
+              onChange={(e) => setVendorName(e.target.value)}
+              className="h-10 w-full rounded-xl border border-line bg-card px-3.5 text-xs text-ink placeholder:text-ink-subtle transition-colors focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent-light"
+            />
+
+            <div className="flex h-10 items-center gap-2">
+              <label className="flex h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-card px-3.5 text-xs text-ink-muted transition-colors hover:border-line-focus hover:text-ink">
+                {isCompressing ? (
+                  <Loader2 className="size-4 animate-spin text-accent" />
+                ) : billFile ? (
+                  <FileText className="size-4 shrink-0 text-success" />
+                ) : (
+                  <UploadCloud className="size-4 shrink-0 text-ink-subtle" />
                 )}
-              </div>
+                <span className="truncate">
+                  {billFile ? billFile.name : "Attach bill photo (optional)"}
+                </span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+              </label>
+              {billFile && (
+                <button
+                  type="button"
+                  onClick={() => setBillFile(null)}
+                  className="shrink-0 cursor-pointer px-2 text-xs font-semibold text-danger hover:underline"
+                >
+                  Remove
+                </button>
+              )}
             </div>
           </div>
         )}

@@ -4,44 +4,53 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { staffNavSections } from "./staff-nav-items";
-import { ShieldCheck } from "lucide-react";
+import { BRAND } from "@/src/config/brand";
 
 export function StaffSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="flex h-full flex-col bg-[#0f1012] text-white border border-[#1f2023] rounded-xl shadow-bento overflow-hidden select-none">
-      {/* Brand Identity Branding Header */}
-      <div className="flex h-18 items-center px-6 border-b border-[#1f2023]">
-        <div className="flex items-center gap-2.5">
-          <Image
-            src="/icons/icon-192.png"
-            alt="Odoline Logo"
-            width={28}
-            height={28}
-            className="rounded-md object-contain"
-            priority
+    <aside className="relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-footer-line bg-footer text-footer-ink shadow-bento select-none">
+      {/* Subtle odometer tick strip */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 flex h-2.5 items-start justify-between px-4 text-footer-muted opacity-25"
+      >
+        {Array.from({ length: 21 }, (_, i) => (
+          <span
+            key={i}
+            className={`w-px bg-current ${i % 5 === 0 ? "h-2.5" : "h-1.5"}`}
           />
-          <div className="flex flex-col">
-            <span className="font-heading text-[15px] font-semibold tracking-tight text-white leading-tight">
-              Odoline
-            </span>
-            <span className="text-[10px] font-mono text-emerald-400/90 font-medium tracking-wider uppercase flex items-center gap-1.5 mt-0.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
-              Staff Terminal
-            </span>
-          </div>
-        </div>
+        ))}
       </div>
 
-      {/* Dynamic Grouped Navigation Layout System */}
-      <nav className="flex-1 px-3 py-4 overflow-y-auto">
+      {/* Brand Header */}
+      <div className="flex h-16 items-center justify-between border-b border-footer-line px-5 pt-1">
+        <Link
+          href="/staff/dashboard"
+          className="inline-flex items-center gap-2.5 rounded-lg font-heading text-[17px] font-extrabold tracking-tight text-footer-ink transition-opacity hover:opacity-90"
+        >
+          <Image
+            src="/icons/icon-192.png"
+            alt="Odoline"
+            width={28}
+            height={28}
+            className="size-7 rounded-lg object-contain"
+            priority
+          />
+          <span>Odoline</span>
+        </Link>
+        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-footer-muted">
+          Staff
+        </span>
+      </div>
+
+      {/* Grouped Navigation */}
+      <nav aria-label="Staff navigation" className="flex-1 overflow-y-auto px-3 py-4">
         <div className="space-y-2">
           {staffNavSections.map((section, idx) => (
             <div key={section.id}>
-              {idx > 0 && (
-                <div className="my-2 border-t border-[#1f2023]" />
-              )}
+              {idx > 0 && <div className="my-2 border-t border-footer-line" />}
               <ul className="space-y-1">
                 {section.items.map((item) => {
                   const active = pathname.startsWith(item.href);
@@ -51,24 +60,23 @@ export function StaffSidebar() {
                     <li key={item.href}>
                       <Link
                         href={item.href}
+                        aria-current={active ? "page" : undefined}
                         className={[
-                          "group flex items-center justify-between rounded-lg px-3.5 py-2.5 text-[13px] font-semibold transition-all duration-200 ease-out active:scale-[0.98]",
+                          "group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] transition-all duration-150 active:scale-[0.98]",
                           active
-                            ? "bg-accent text-white shadow-sm font-bold"
-                            : "text-slate-400 hover:bg-white/10 hover:text-white",
+                            ? "bg-footer-ink font-bold text-footer shadow-bento"
+                            : "font-medium text-footer-muted hover:bg-footer-line hover:text-footer-ink",
                         ].join(" ")}
                       >
-                        <div className="flex items-center gap-3">
-                          <Icon
-                            className={[
-                              "h-4 w-4 shrink-0 transition-all duration-200",
-                              active
-                                ? "text-white stroke-[2.5px]"
-                                : "text-slate-400 group-hover:text-white",
-                            ].join(" ")}
-                          />
-                          <span>{item.label}</span>
-                        </div>
+                        <Icon
+                          className={[
+                            "size-4 shrink-0 transition-colors",
+                            active
+                              ? "text-footer stroke-[2.25]"
+                              : "text-footer-muted stroke-[1.75] group-hover:text-footer-ink",
+                          ].join(" ")}
+                        />
+                        <span className="truncate">{item.label}</span>
                       </Link>
                     </li>
                   );
@@ -79,16 +87,18 @@ export function StaffSidebar() {
         </div>
       </nav>
 
-      {/* Internal Showroom Context Block */}
-      <div className="p-4 border-t border-[#1f2023] bg-[#090a0b]/60">
-        <div className="flex items-center justify-between rounded-lg bg-[#161719] border border-[#232428] p-2 shadow-sm">
-          <div className="flex items-center gap-1.5">
-            <div className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-[10px] font-bold tracking-wide uppercase text-slate-300">
-              Session Active
-            </span>
+      {/* Showroom Footer Context */}
+      <div className="border-t border-footer-line px-4 py-3.5">
+        <div className="flex items-center gap-2.5 rounded-xl border border-footer-line px-3 py-2">
+          <span className="size-2 shrink-0 rounded-full bg-success" aria-hidden="true" />
+          <div className="min-w-0">
+            <div className="truncate text-xs font-semibold text-footer-ink">
+              Main Showroom
+            </div>
+            <div className="truncate font-mono text-[10px] text-footer-muted">
+              {BRAND.companyName}
+            </div>
           </div>
-          <ShieldCheck className="h-3.5 w-3.5 text-slate-400" />
         </div>
       </div>
     </aside>

@@ -43,40 +43,37 @@ export function StaffMyPerformance() {
   }
 
   return (
-    <div className="space-y-4 font-sans select-none">
-      <div className="space-y-1">
-        <h2 className="text-sm sm:text-base font-bold text-ink font-heading">
-          {staffName ? `Your performance, ${staffName}` : "Your performance"}
-        </h2>
-        <p className="text-xs text-ink-subtle">
-          Your own enquiries, bookings, and deliveries for the selected
-          period.
-        </p>
-      </div>
+    <div className="w-full space-y-5 font-sans select-none">
+      <div className="flex flex-col justify-between gap-3 rounded-2xl border border-line bg-canvas p-4 sm:flex-row sm:items-center sm:p-5">
+        <div className="space-y-0.5">
+          <h2 className="font-heading text-base font-bold tracking-tight text-ink">
+            {staffName ? `Performance · ${staffName}` : "Your performance"}
+          </h2>
+          <p className="text-xs text-ink-muted">
+            Your enquiries, bookings, and deliveries for the selected period.
+          </p>
+        </div>
 
-      {/* ------------------------------------------------------------- */}
-      {/* PERIOD SELECTOR HEADER BAR                                    */}
-      {/* ------------------------------------------------------------- */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-card p-2.5 sm:p-3 rounded-xl border border-line/60">
-        <CustomSelect
-          options={PERIOD_OPTIONS.map((opt) => ({
-            value: opt.key,
-            label: opt.label,
-          }))}
-          value={period}
-          onChange={(val) => setPeriod(val as PeriodKey)}
-          icon={<Filter className="h-3.5 w-3.5 text-accent" />}
-          labelPrefix="Period Filter:"
-        />
-
-        <PerformanceDateBadge label={resolvedDateLabel} />
+        <div className="flex flex-wrap items-center gap-2.5">
+          <CustomSelect
+            options={PERIOD_OPTIONS.map((opt) => ({
+              value: opt.key,
+              label: opt.label,
+            }))}
+            value={period}
+            onChange={(val) => setPeriod(val as PeriodKey)}
+            icon={<Filter className="size-3.5 text-accent" />}
+            labelPrefix="Period:"
+          />
+          <PerformanceDateBadge label={resolvedDateLabel} />
+        </div>
       </div>
 
       <PerformanceKpiCards totals={totals} />
       <PerformanceTrendChart trend={trend} />
 
       {!hasActivity && (
-        <p className="text-center text-[11px] text-ink-subtle -mt-1">
+        <p className="text-center text-xs text-ink-subtle">
           No enquiries, bookings, or deliveries recorded in this period.
         </p>
       )}

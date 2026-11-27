@@ -9,24 +9,23 @@ export default function OnboardPage() {
   const router = useRouter();
 
   return (
-    <div className="space-y-6 select-none font-sans">
-      {/* Back Button & Header Section */}
-      <div className="flex flex-col items-start">
+    <div className="w-full space-y-5 font-sans select-none">
+      <div className="space-y-3 border-b border-line pb-4">
         <button
           type="button"
           onClick={() => router.back()}
-          className="mb-4 inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs font-bold tracking-tight text-inverse shadow-sm transition-all hover:bg-accent-hover active:scale-[0.98]"
+          className="group inline-flex cursor-pointer items-center gap-1.5 rounded-lg text-xs font-semibold text-ink-muted transition-colors hover:text-ink"
         >
-          <ArrowLeft className="h-3.5 w-3.5 stroke-[2.5px]" />
-          Back
+          <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
+          <span>Back</span>
         </button>
 
-        <div className="w-full border-b border-line pb-4">
-          <h1 className="font-heading text-xl font-bold text-ink">
+        <div>
+          <h1 className="font-heading text-xl font-extrabold tracking-[-0.025em] text-ink sm:text-2xl">
             Add car to stock
           </h1>
-          <p className="mt-0.5 text-xs font-medium text-ink-muted">
-            Start with the vehicle and seller details.
+          <p className="mt-0.5 text-xs text-ink-muted">
+            Start with vehicle specifications, purchase price, and seller details.
           </p>
         </div>
       </div>

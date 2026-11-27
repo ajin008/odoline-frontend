@@ -34,3 +34,15 @@ This repository (`odoline-web`) is the public marketing landing page for **Odoli
   - Body, UI, & Buttons: **Satoshi** (Regular 400, Medium 500, Bold 700)
 - **Visual Direction**: Premium, calm, trustworthy SaaS tool for car dealership owners. Avoid generic SaaS clichés (purple gradients, floating blobs, glassmorphism).
 - **Signature Motif**: Every car's journey as one continuous line (odometer / timeline).
+
+---
+
+## Platform Admin vs. Tenant Separation Rules
+
+> Source of truth: `odoline-backend/doc/admin/Adminlogin.MD` (Section 6).
+
+1. **Isolated route group & layout:** Platform admin pages live in `src/app/(platform)/platform/**` with their own layout (`PlatformNoticeProvider`), guard (`PlatformGuard`), and dashboard shell — never mount tenant nav, tenant auth providers, or tenant hooks under `/platform`.
+2. **Separate axios client & namespaces:** Platform requests MUST use `platformApiClient` (`src/lib/platform-api-client.ts`, single-flight refresh with Web Locks), `endpoints.platform.*`, and `queryKeys.platform.*`. Never use tenant `apiClient` for platform calls, and tenant `apiClient` must never redirect `/platform/*` to `/login`.
+3. **Host gating:** `src/proxy.ts` restricts `/platform/*` to server-only `PLATFORM_HOSTS` (and optional `PLATFORM_ONLY_HOSTS`), rewriting other hosts to a 404.
+4. **PWA / Serwist exclusion:** `src/app/sw.ts` must NEVER precache or runtime-cache `/platform` or `/platform/*` (the `NetworkOnly` rule for `/platform` must remain first).
+5. **Sensitive data in memory only:** Never persist login tickets, TOTP secrets, or backup codes in `localStorage`, `sessionStorage`, or cached queries (`gcTime: 0`).

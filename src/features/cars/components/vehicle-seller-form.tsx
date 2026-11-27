@@ -6,8 +6,6 @@
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  Car,
-  User,
   ArrowRight,
   Loader2,
   Check,
@@ -35,47 +33,29 @@ import {
 import { useCreateCar } from "../hooks/use-create-car";
 import { useUpdateCar } from "../hooks/use-update-car";
 import type { Car as CarType } from "../api/cars-api";
-
 import { INDIAN_CAR_BRANDS, BRAND_MODELS } from "../type/info";
 
 const fuelOptions: CustomSelectOption<string>[] = [
-  { value: "petrol", label: "Petrol", icon: <Fuel className="h-3.5 w-3.5" /> },
-  {
-    value: "diesel",
-    label: "Diesel",
-    icon: <Fuel className="h-3.5 w-3.5 text-amber-500" />,
-  },
-  {
-    value: "cng",
-    label: "CNG",
-    icon: <Flame className="h-3.5 w-3.5 text-emerald-500" />,
-  },
-  {
-    value: "electric",
-    label: "Electric (EV)",
-    icon: <Zap className="h-3.5 w-3.5 text-purple-500" />,
-  },
-  {
-    value: "hybrid",
-    label: "Petrol Hybrid",
-    icon: <Leaf className="h-3.5 w-3.5 text-teal-500" />,
-  },
+  { value: "petrol", label: "Petrol", icon: <Fuel className="size-3.5 text-ink-muted" /> },
+  { value: "diesel", label: "Diesel", icon: <Fuel className="size-3.5 text-warning" /> },
+  { value: "cng", label: "CNG", icon: <Flame className="size-3.5 text-success" /> },
+  { value: "electric", label: "Electric (EV)", icon: <Zap className="size-3.5 text-accent" /> },
+  { value: "hybrid", label: "Petrol Hybrid", icon: <Leaf className="size-3.5 text-success" /> },
 ];
 
 const transmissionOptions: CustomSelectOption<string>[] = [
   {
     value: "manual",
     label: "Manual (M/T)",
-    icon: <Cog className="h-3.5 w-3.5 text-accent" />,
+    icon: <Cog className="size-3.5 text-ink-muted" />,
   },
   {
     value: "automatic",
     label: "Automatic (A/T)",
-    icon: <Cpu className="h-3.5 w-3.5 text-accent" />,
+    icon: <Cpu className="size-3.5 text-ink-muted" />,
   },
 ];
 
-// Groups digits Indian-style (last 3, then pairs): "1234567" -> "12,34,567".
 function groupIndianDigits(digits: string): string {
   if (digits.length <= 3) return digits;
   const groups: string[] = [digits.slice(-3)];
@@ -175,27 +155,21 @@ export function VehicleSellerForm({ car }: VehicleSellerFormProps) {
   });
 
   const isPending = isEdit ? updateCar.isPending : createCar.isPending;
-
-  // Type-safe suggestion mapper without using 'any'
-  // Simple, clean, and tells TypeScript exactly what it is
   const safeSuggestions: string[] = (INDIAN_CAR_BRANDS as string[]).map(String);
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-6 select-none">
-      {/* ---------------- Vehicle Details Panel ---------------- */}
-      <section className="rounded-2xl border border-line bg-card p-6 shadow-bento space-y-5">
-        <div className="flex items-center gap-3 border-b border-line/50 pb-3">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent-light text-accent">
-            <Car className="h-4 w-4 stroke-[2px]" />
+    <form onSubmit={onSubmit} noValidate className="w-full space-y-5 select-none">
+      {/* 01 · Vehicle Details */}
+      <section className="space-y-5 rounded-2xl border border-line bg-canvas p-5 sm:p-6">
+        <div className="border-b border-line pb-3.5">
+          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-subtle">
+            <span>01</span>
+            <span className="h-px w-4 bg-line" aria-hidden="true" />
+            <span>Vehicle details</span>
           </div>
-          <div>
-            <h2 className="text-sm font-bold text-ink font-sans">
-              Vehicle Details
-            </h2>
-            <p className="text-xs text-ink-subtle font-sans">
-              Enter core specifications and performance histories.
-            </p>
-          </div>
+          <p className="mt-1 text-xs text-ink-muted">
+            Core specifications, mileage, condition notes, and purchase price.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
@@ -236,7 +210,7 @@ export function VehicleSellerForm({ car }: VehicleSellerFormProps) {
             control={control}
             render={({ field: { onChange, value, ref } }) => (
               <FormInput
-                label="Registration Number"
+                label="Registration number"
                 placeholder="e.g. KL01AB1234"
                 ref={ref}
                 value={typeof value === "string" ? value : ""}
@@ -250,7 +224,7 @@ export function VehicleSellerForm({ car }: VehicleSellerFormProps) {
           />
 
           <FormInput
-            label="Year of Manufacture"
+            label="Year of manufacture"
             type="number"
             inputMode="numeric"
             placeholder="2023"
@@ -263,7 +237,7 @@ export function VehicleSellerForm({ car }: VehicleSellerFormProps) {
             control={control}
             render={({ field: { onChange, value, ref } }) => (
               <FormInput
-                label="Distance Driven (KM)"
+                label="Distance driven (km)"
                 type="text"
                 inputMode="numeric"
                 placeholder="e.g. 45,000"
@@ -292,25 +266,25 @@ export function VehicleSellerForm({ car }: VehicleSellerFormProps) {
             control={control}
             render={({ field: { onChange, value } }) => (
               <div className="space-y-1.5 font-sans">
-                <label className="block text-xs font-semibold text-ink-muted">
-                  Fuel Type
+                <label className="block text-xs font-medium text-ink">
+                  Fuel type
                 </label>
                 <CustomSelect
                   options={fuelOptions}
                   value={value ?? ""}
                   onChange={onChange}
-                  placeholder="Select fuel setup"
-                  icon={<Fuel className="h-4 w-4 text-accent" />}
+                  placeholder="Select fuel type"
+                  icon={<Fuel className="size-4 text-ink-subtle" />}
                   className="w-full"
                   buttonClassName={[
-                    "w-full h-10 px-3.5 py-2.5 rounded-lg border bg-inset text-xs transition-all duration-200 cursor-pointer font-bold",
+                    "w-full h-10 px-3.5 rounded-xl border bg-card text-xs font-semibold text-ink transition-colors cursor-pointer",
                     errors.fuel_type?.message
-                      ? "border-rose-500 text-rose-600"
-                      : "border-line hover:border-line hover:bg-card",
+                      ? "border-danger text-danger"
+                      : "border-line hover:border-line-focus",
                   ].join(" ")}
                 />
                 {errors.fuel_type?.message && (
-                  <p className="text-[11px] font-semibold text-rose-500 animate-in fade-in duration-200">
+                  <p className="text-[11px] font-medium text-danger">
                     {errors.fuel_type?.message}
                   </p>
                 )}
@@ -323,25 +297,25 @@ export function VehicleSellerForm({ car }: VehicleSellerFormProps) {
             control={control}
             render={({ field: { onChange, value } }) => (
               <div className="space-y-1.5 font-sans">
-                <label className="block text-xs font-semibold text-ink-muted">
+                <label className="block text-xs font-medium text-ink">
                   Transmission
                 </label>
                 <CustomSelect
                   options={transmissionOptions}
                   value={value ?? ""}
                   onChange={onChange}
-                  placeholder="Select gear mechanism"
-                  icon={<Sliders className="h-4 w-4 text-accent" />}
+                  placeholder="Select transmission"
+                  icon={<Sliders className="size-4 text-ink-subtle" />}
                   className="w-full"
                   buttonClassName={[
-                    "w-full h-10 px-3.5 py-2.5 rounded-lg border bg-inset text-xs transition-all duration-200 cursor-pointer font-bold",
+                    "w-full h-10 px-3.5 rounded-xl border bg-card text-xs font-semibold text-ink transition-colors cursor-pointer",
                     errors.transmission?.message
-                      ? "border-rose-500 text-rose-600"
-                      : "border-line hover:border-line hover:bg-card",
+                      ? "border-danger text-danger"
+                      : "border-line hover:border-line-focus",
                   ].join(" ")}
                 />
                 {errors.transmission?.message && (
-                  <p className="text-[11px] font-semibold text-rose-500 animate-in fade-in duration-200">
+                  <p className="text-[11px] font-medium text-danger">
                     {errors.transmission?.message}
                   </p>
                 )}
@@ -351,17 +325,17 @@ export function VehicleSellerForm({ car }: VehicleSellerFormProps) {
         </div>
 
         <FormTextarea
-          label="Accident / Replacement History"
-          placeholder="Detail major records, replacements, structural fixes or leave blank..."
-          helperText="Paste WhatsApp messages or history records directly — input auto-expands to display all lines."
+          label="Accident / replacement history"
+          placeholder="Detail major records, replacements, structural fixes, or leave blank…"
+          helperText="Paste notes directly — field expands automatically."
           error={errors.accident_history?.message}
           {...register("accident_history")}
         />
 
         <FormTextarea
-          label="Specifications & Key Features"
-          placeholder="Free text — engine capacity, variant, key features, selling points..."
-          helperText="Paste feature lists or specs from WhatsApp/social media."
+          label="Specifications & key features"
+          placeholder="Engine capacity, variant, key features, selling points…"
+          helperText="Paste feature lists from WhatsApp or listings."
           error={errors.specifications?.message}
           {...register("specifications")}
         />
@@ -376,7 +350,7 @@ export function VehicleSellerForm({ car }: VehicleSellerFormProps) {
               );
               return (
                 <FormInput
-                  label="Purchase Amount"
+                  label="Purchase amount"
                   type="text"
                   inputMode="numeric"
                   prefix="₹"
@@ -398,21 +372,17 @@ export function VehicleSellerForm({ car }: VehicleSellerFormProps) {
         </div>
       </section>
 
-      {/* ---------------- Seller Information Panel ---------------- */}
-      <section className="rounded-2xl border border-line bg-card p-6 shadow-bento space-y-5">
-        <div className="flex items-center gap-3 border-b border-line/50 pb-3">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent-light text-accent">
-            <User className="h-4 w-4 stroke-[2px]" />
+      {/* 02 · Seller Information */}
+      <section className="space-y-5 rounded-2xl border border-line bg-canvas p-5 sm:p-6">
+        <div className="border-b border-line pb-3.5">
+          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-subtle">
+            <span>02</span>
+            <span className="h-px w-4 bg-line" aria-hidden="true" />
+            <span>Seller information</span>
           </div>
-          <div>
-            <h2 className="text-sm font-bold tracking-tight text-ink font-sans">
-              Seller Information
-            </h2>
-            <p className="text-xs text-ink-subtle font-sans tracking-tight">
-              Legal ownership identity details as verified per registration
-              logs.
-            </p>
-          </div>
+          <p className="mt-1 text-xs text-ink-muted">
+            Owner identity and phone number as listed on the RC.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
@@ -421,7 +391,7 @@ export function VehicleSellerForm({ car }: VehicleSellerFormProps) {
             control={control}
             render={({ field: { onChange, value, ref } }) => (
               <FormInput
-                label="Seller Name"
+                label="Seller name"
                 placeholder="Full name as written on RC"
                 ref={ref}
                 value={typeof value === "string" ? value : ""}
@@ -434,7 +404,7 @@ export function VehicleSellerForm({ car }: VehicleSellerFormProps) {
             )}
           />
           <FormInput
-            label="Seller Contact Number"
+            label="Seller contact number"
             type="tel"
             inputMode="numeric"
             maxLength={10}
@@ -446,30 +416,27 @@ export function VehicleSellerForm({ car }: VehicleSellerFormProps) {
         </div>
       </section>
 
-      {/* ---------------- Primary Action Button ---------------- */}
-      <div className="flex justify-end pt-2">
+      {/* Submit Row */}
+      <div className="flex justify-end pt-1">
         <button
           type="submit"
           disabled={isPending}
-          className={[
-            "w-full sm:w-auto min-w-45 inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3.5 text-sm font-bold text-inverse shadow-sm transition-all duration-200 select-none",
-            "hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none cursor-pointer",
-          ].join(" ")}
+          className="group inline-flex w-full min-w-44 cursor-pointer items-center justify-center gap-2 rounded-full bg-cta px-6 py-3 text-sm font-semibold text-cta-ink shadow-bento transition-all hover:bg-cta-hover active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 sm:w-auto"
         >
           {isPending ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin stroke-[2.5px]" />
-              {isEdit ? "Saving..." : "Processing..."}
+              <Loader2 className="size-4 animate-spin" />
+              <span>{isEdit ? "Saving…" : "Saving car…"}</span>
             </>
           ) : isEdit ? (
             <>
-              <Check className="h-4 w-4 stroke-[2.5px]" />
-              Save changes
+              <Check className="size-4" strokeWidth={2.25} />
+              <span>Save changes</span>
             </>
           ) : (
             <>
-              Next: Documents
-              <ArrowRight className="h-4 w-4 stroke-[2.5px]" />
+              <span>Next: Documents</span>
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
             </>
           )}
         </button>

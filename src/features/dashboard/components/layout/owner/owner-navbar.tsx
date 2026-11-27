@@ -6,113 +6,100 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight, LayoutDashboard } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { UserMenu } from "./user-menu";
-import { AnimatedGreeting } from "@/src/components/ui/animated-greeting";
+import { ThemeToggle } from "@/src/components/ui/theme-toggle";
+
+function getGreeting(hour: number) {
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+function getSectionLabel(pathname: string): string | null {
+  if (pathname === "/owner/dashboard") return null;
+  if (pathname.startsWith("/owner/crm")) return "CRM";
+  if (pathname.startsWith("/owner/sales")) return "Sales";
+  if (pathname.startsWith("/owner/inventory") || pathname.startsWith("/owner/cars")) {
+    return "Inventory";
+  }
+  if (pathname.startsWith("/owner/booking")) return "Booking";
+  if (pathname.startsWith("/owner/team")) return "Team";
+  if (pathname.startsWith("/owner/settings")) return "Settings";
+  return "Showroom";
+}
 
 export function OwnerNavbar() {
   const pathname = usePathname();
+  const [greeting, setGreeting] = useState("Welcome back");
   const [clientDate, setClientDate] = useState("");
 
   useEffect(() => {
-    const formatted = new Date().toLocaleDateString("en-IN", {
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-    });
-    setClientDate(formatted);
+    const now = new Date();
+    setGreeting(getGreeting(now.getHours()));
+    setClientDate(
+      now.toLocaleDateString("en-IN", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+      })
+    );
   }, []);
 
-  // Determine active route state for clean breadcrumb context
-  const isDashboard = pathname === "/owner/dashboard";
-  const isCrm = pathname.startsWith("/owner/crm");
-  const isSales = pathname.startsWith("/owner/sales");
-  const isInventory = pathname.startsWith("/owner/inventory") || pathname.startsWith("/owner/cars");
-  const isBooking = pathname.startsWith("/owner/booking");
-  const isSettings = pathname.startsWith("/owner/settings");
-  const isTeam = pathname.startsWith("/owner/team");
+  const sectionLabel = getSectionLabel(pathname);
 
   return (
-    <header className="sticky top-0 z-30 bg-card/90 backdrop-blur-md border-b border-line/60 select-none shrink-0 transition-colors">
-      <div className="flex h-14 items-center justify-between px-4 sm:px-6">
-        {/* Left Side: Modern SaaS Navigation Context & Breadcrumbs */}
-        <div className="flex items-center gap-2.5">
-          {/* Mobile App Brand Badge (Mobile view) */}
-          <div className="flex md:hidden h-8 w-8 items-center justify-center rounded-xl border border-line bg-card overflow-hidden shadow-2xs">
+    <header className="sticky top-0 z-30 shrink-0 border-b border-line bg-card/90 backdrop-blur-md transition-colors select-none">
+      <div className="flex h-15 items-center justify-between gap-4 px-4 sm:px-6 lg:px-7">
+        {/* Left: Mobile brand mark + Greeting or Breadcrumb */}
+        <div className="flex min-w-0 items-center gap-3">
+          <Link
+            href="/owner/dashboard"
+            aria-label="Odoline Dashboard"
+            className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-canvas md:hidden"
+          >
             <Image
               src="/icons/icon-192.png"
-              alt="App Icon"
+              alt=""
               width={22}
               height={22}
-              className="object-cover rounded-md"
+              className="size-5.5 rounded-md object-contain"
             />
-          </div>
+          </Link>
 
-          {/* Breadcrumb Navigation Trail */}
-          {isDashboard ? (
-            <div className="flex items-center gap-2">
-              <span className="hidden sm:flex h-7 w-7 items-center justify-center rounded-lg bg-inset text-ink-subtle border border-line">
-                <LayoutDashboard className="h-3.5 w-3.5" />
-              </span>
-              <div className="flex flex-col">
-                <AnimatedGreeting />
-                <span className="text-[10px] font-mono text-ink-subtle leading-tight hidden sm:inline-block">
+          {sectionLabel === null ? (
+            <div className="min-w-0">
+              <h1 className="truncate font-heading text-base font-extrabold tracking-[-0.02em] text-ink sm:text-lg">
+                {greeting}
+              </h1>
+              {clientDate && (
+                <p className="font-mono text-[11px] leading-tight text-ink-subtle">
                   {clientDate}
-                </span>
-              </div>
+                </p>
+              )}
             </div>
           ) : (
-            <div className="flex items-center gap-1.5 text-xs font-medium font-sans text-ink-subtle">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex min-w-0 items-center gap-1.5 text-sm"
+            >
               <Link
                 href="/owner/dashboard"
-                className="hover:text-ink transition-colors flex items-center gap-1"
+                className="rounded-md font-medium text-ink-subtle transition-colors hover:text-ink"
               >
-                <span>Console</span>
+                Dashboard
               </Link>
-              <ChevronRight className="h-3 w-3 text-ink-subtle/50 shrink-0" />
-
-              {isCrm && (
-                <div className="flex items-center gap-1.5 font-bold text-ink">
-                  <span>CRM</span>
-                </div>
-              )}
-
-              {isSales && (
-                <div className="flex items-center gap-1.5 font-bold text-ink">
-                  <span>Sales</span>
-                </div>
-              )}
-
-              {isInventory && (
-                <div className="flex items-center gap-1.5 font-bold text-ink">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>Inventory</span>
-                </div>
-              )}
-
-              {isBooking && (
-                <div className="flex items-center gap-1.5 font-bold text-ink">
-                  <span>Booking</span>
-                </div>
-              )}
-
-              {isTeam && (
-                <div className="flex items-center gap-1.5 font-bold text-ink">
-                  <span>Team</span>
-                </div>
-              )}
-
-              {isSettings && (
-                <div className="flex items-center gap-1.5 font-bold text-ink">
-                  <span>Settings</span>
-                </div>
-              )}
-            </div>
+              <ChevronRight className="size-3.5 shrink-0 text-ink-subtle" />
+              <span className="truncate font-heading font-bold tracking-[-0.015em] text-ink">
+                {sectionLabel}
+              </span>
+            </nav>
           )}
         </div>
 
-        {/* Right Side Container — Action Menus & User Profile */}
-        <div className="flex items-center gap-3">
+        {/* Right: 1-click Theme Toggle + Account Menu */}
+        <div className="flex shrink-0 items-center gap-2">
+          <ThemeToggle />
           <UserMenu />
         </div>
       </div>

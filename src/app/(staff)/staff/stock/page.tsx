@@ -4,10 +4,10 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import { useInfiniteStaffStock } from "@/src/features/cars/hooks/use-infinite-cars";
 import { StaffCarCard } from "@/src/features/cars/components/staff-car-card";
 import { StaffStockFilters } from "@/src/features/cars/components/staff-stock-filters";
-import { Car, Loader2, RefreshCw } from "lucide-react";
+import { Car, Loader2, RefreshCw, AlertCircle } from "lucide-react";
 
 const SUB_TABS = [
-  { key: "in_stock" as const, label: "In Stock" },
+  { key: "in_stock" as const, label: "In stock" },
   { key: "booked" as const, label: "Booked" },
 ] as const;
 
@@ -33,6 +33,7 @@ export default function StaffStockPage() {
     data,
     isLoading,
     isError,
+    isRefetching,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -46,7 +47,6 @@ export default function StaffStockPage() {
     max_price: maxPrice,
   });
 
-  // Automatic Infinite Scroll Sentinel Observer
   useEffect(() => {
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
@@ -62,7 +62,6 @@ export default function StaffStockPage() {
     );
 
     observer.observe(sentinel);
-
     return () => {
       observer.unobserve(sentinel);
       observer.disconnect();
@@ -70,50 +69,61 @@ export default function StaffStockPage() {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const allItems = data?.pages.flatMap((page) => page.data) || [];
+  const hasFilters = Boolean(
+    search || fuelType || minPrice !== undefined || maxPrice !== undefined
+  );
 
   return (
     <div className="w-full space-y-5 font-sans select-none">
-      {/* Header Section */}
-      <div className="flex items-center justify-between border-b border-line/60 pb-4">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-ink font-sans">
-            Showroom Inventory
-          </h1>
-          <p className="text-xs text-ink-muted mt-0.5">
-            Search and filter live showroom vehicles, active customer bookings, asking prices, and specifications.
-          </p>
+      {/* Sticky Header & Tabs */}
+      <div className="sticky -top-5 z-20 -mx-4 space-y-4 border-b border-line bg-card/95 px-4 pb-4 pt-1 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-7 lg:px-7">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="font-heading text-xl font-extrabold tracking-[-0.025em] text-ink sm:text-2xl">
+              Showroom Stock
+            </h1>
+            <p className="mt-0.5 text-xs text-ink-muted">
+              Search live showroom vehicles, active customer bookings, asking prices, and specs.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => refetch()}
+            disabled={isLoading || isRefetching}
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-canvas px-3.5 py-2 text-xs font-semibold text-ink-muted transition-colors hover:bg-inset hover:text-ink active:scale-95 disabled:opacity-50"
+          >
+            <RefreshCw
+              className={`size-3.5 ${isRefetching ? "animate-spin text-accent" : ""}`}
+            />
+            <span className="hidden sm:inline">Refresh</span>
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => refetch()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-ink-subtle bg-card border border-line rounded-lg hover:text-ink transition-colors cursor-pointer"
-        >
-          <RefreshCw className="h-3.5 w-3.5 stroke-[2px]" />
-          <span>Refresh</span>
-        </button>
+        {/* Availability Segmented Tabs */}
+        <div className="no-scrollbar flex w-full shrink-0 items-center gap-1 overflow-x-auto rounded-full border border-line bg-canvas p-1 sm:w-fit">
+          {SUB_TABS.map((tab) => {
+            const isActive = availability === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setAvailability(tab.key)}
+                className={[
+                  "flex-1 cursor-pointer whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-semibold transition-all sm:flex-initial",
+                  isActive
+                    ? "bg-cta text-cta-ink shadow-bento"
+                    : "text-ink-muted hover:text-ink",
+                ].join(" ")}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Sub-tabs Navigation */}
-      <div className="flex h-9 items-center gap-1 overflow-x-auto rounded-lg bg-inset p-1 border border-line/40 w-full sm:w-fit no-scrollbar shrink-0">
-        {SUB_TABS.map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            onClick={() => setAvailability(tab.key)}
-            className={[
-              "flex-1 sm:flex-initial h-full text-center rounded-md px-3.5 sm:px-4 flex items-center justify-center text-xs font-bold tracking-tight font-sans transition-all duration-200 cursor-pointer whitespace-nowrap",
-              availability === tab.key
-                ? "bg-accent text-inverse shadow-xs"
-                : "text-ink-muted hover:text-ink",
-            ].join(" ")}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Search & Filters Toolbar */}
+      {/* Search & Filters */}
       <StaffStockFilters
         search={search}
         onSearchChange={setSearch}
@@ -126,60 +136,62 @@ export default function StaffStockPage() {
         onReset={handleResetFilters}
       />
 
-      {/* Main Grid View */}
+      {/* Vehicle Grid */}
       {isLoading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 animate-pulse sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
             <div
               key={i}
-              className="h-64 rounded-xl border border-line bg-card p-3.5 space-y-3 animate-pulse"
+              className="h-72 space-y-3 rounded-2xl border border-line bg-canvas p-3.5"
             >
-              <div className="h-32 rounded-lg bg-inset" />
+              <div className="h-36 rounded-xl bg-inset" />
               <div className="h-4 w-2/3 rounded bg-inset" />
               <div className="h-3 w-1/3 rounded bg-inset" />
-              <div className="h-5 w-1/2 rounded bg-inset mt-3" />
+              <div className="mt-3 h-5 w-1/2 rounded bg-inset" />
             </div>
           ))}
         </div>
       ) : isError ? (
-        <div className="rounded-xl border border-red-200 bg-red-50/50 p-8 text-center space-y-3">
-          <p className="text-sm font-semibold text-red-600">
-            Failed to load showroom inventory.
+        <div className="space-y-3 rounded-2xl border border-danger/25 bg-danger-light p-8 text-center">
+          <AlertCircle className="mx-auto size-6 text-danger" />
+          <p className="text-sm font-semibold text-ink">
+            Failed to load showroom stock.
           </p>
           <button
             type="button"
             onClick={() => refetch()}
-            className="px-4 py-2 text-xs font-bold text-white bg-accent rounded-lg cursor-pointer"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-cta px-4 py-2 text-xs font-semibold text-cta-ink shadow-bento transition-all hover:bg-cta-hover"
           >
-            Retry Loading
+            <RefreshCw className="size-3.5" />
+            <span>Retry</span>
           </button>
         </div>
       ) : allItems.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-line bg-inset/50 p-10 text-center space-y-3">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-card border border-line text-ink-subtle">
-            <Car className="h-5 w-5 stroke-[1.75px]" />
+        <div className="space-y-3 rounded-2xl border border-dashed border-line bg-canvas p-10 text-center">
+          <div className="mx-auto grid size-11 place-items-center rounded-xl border border-line bg-card text-ink-subtle">
+            <Car className="size-5" strokeWidth={1.75} />
           </div>
           <div className="space-y-1">
-            <h3 className="text-sm font-bold text-ink font-sans">
+            <h3 className="font-heading text-sm font-bold text-ink">
               {availability === "booked"
-                ? "No Booked Vehicles Found"
-                : "No Vehicles Matching Search"}
+                ? "No booked vehicles found"
+                : "No vehicles matching your search"}
             </h3>
-            <p className="text-xs text-ink-subtle max-w-sm mx-auto">
+            <p className="mx-auto max-w-sm text-xs text-ink-muted">
               {availability === "booked"
                 ? "There are currently no customer-booked vehicles matching your filters."
-                : "No available vehicles found for the current search query or price filters."}
+                : "Try clearing or adjusting your search query, fuel type, or price range."}
             </p>
           </div>
-          {search || fuelType || minPrice || maxPrice ? (
+          {hasFilters && (
             <button
               type="button"
               onClick={handleResetFilters}
-              className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-accent rounded-lg hover:bg-accent/90"
+              className="mt-1 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-cta px-4 py-2 text-xs font-semibold text-cta-ink shadow-bento transition-all hover:bg-cta-hover"
             >
-              Clear All Filters
+              Clear all filters
             </button>
-          ) : null}
+          )}
         </div>
       ) : (
         <>
@@ -189,29 +201,23 @@ export default function StaffStockPage() {
             ))}
           </div>
 
-          {/* Invisible Sentinel Element for Automatic Infinite Scroll */}
           <div
             ref={sentinelRef}
-            className="h-4 w-full opacity-0 pointer-events-none"
+            className="pointer-events-none h-4 w-full opacity-0"
           />
 
-          {/* Loading More Indicator */}
           {isFetchingNextPage && (
-            <div className="flex items-center justify-center py-6 gap-2 text-ink-subtle">
-              <Loader2 className="h-4 w-4 animate-spin text-accent stroke-[2.5px]" />
-              <span className="text-xs font-semibold font-sans">
-                Loading more vehicles...
-              </span>
+            <div className="flex items-center justify-center gap-2 py-6 text-ink-muted">
+              <Loader2 className="size-4 animate-spin text-accent" />
+              <span className="text-xs font-medium">Loading more vehicles…</span>
             </div>
           )}
 
-          {/* End of List State */}
           {!hasNextPage && allItems.length > 0 && (
-            <div className="py-6 text-center text-xs font-medium text-ink-subtle font-sans border-t border-line/40 mt-4">
-              {availability === "booked"
-                ? "You've reached the end of booked vehicles."
-                : "You've reached the end of available inventory."}
-            </div>
+            <p className="mt-4 border-t border-line py-5 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+              All {allItems.length}{" "}
+              {availability === "booked" ? "booked" : "in-stock"} vehicles loaded
+            </p>
           )}
         </>
       )}

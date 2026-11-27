@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { useStaffHeatmap, useMyHeatmap } from "@/src/features/attendance/hooks/use-attendance";
+import {
+  useStaffHeatmap,
+  useMyHeatmap,
+} from "@/src/features/attendance/hooks/use-attendance";
 import type {
   StaffHeatmapDayEntry,
   StaffHeatmapDayStatus,
 } from "@/src/features/attendance/types/attendance-types";
 import { formatLateness } from "@/src/lib/formatters";
 import {
-  Calendar,
   ChevronLeft,
   ChevronRight,
   Loader2,
@@ -21,9 +23,6 @@ interface StaffAttendanceHeatmapProps {
   isMe?: boolean;
 }
 
-/**
- * Returns today's IST month in 'YYYY-MM' format.
- */
 function getTodayISTMonthString(): string {
   const now = new Date();
   const istOffsetMs = 5.5 * 60 * 60 * 1000;
@@ -33,9 +32,6 @@ function getTodayISTMonthString(): string {
   return `${year}-${month}`;
 }
 
-/**
- * Formats YYYY-MM into readable month label (e.g. "August 2026").
- */
 function formatReadableMonth(monthStr: string): string {
   if (!monthStr) return "";
   const [y, m] = monthStr.split("-").map(Number);
@@ -46,9 +42,6 @@ function formatReadableMonth(monthStr: string): string {
   });
 }
 
-/**
- * Formats UTC ISO timestamp to IST 12-hour time string (e.g. "09:15 AM").
- */
 function formatISTTime(isoString?: string | null): string {
   if (!isoString) return "—";
   return new Date(isoString).toLocaleTimeString("en-IN", {
@@ -60,48 +53,42 @@ function formatISTTime(isoString?: string | null): string {
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-/**
- * Safe status style resolver to satisfy strict linters and ensure clean UI.
- */
 function getStatusStyle(status: StaffHeatmapDayStatus): string {
   switch (status) {
     case "full":
-      return "bg-emerald-600/90 text-white font-bold border border-emerald-700/30 hover:bg-emerald-600";
+      return "bg-success text-inverse font-bold hover:opacity-90";
     case "half":
-      return "bg-emerald-500/20 text-emerald-900 dark:text-emerald-300 font-bold border border-emerald-500/30 hover:bg-emerald-500/30";
+      return "bg-lime text-lime-ink font-bold hover:opacity-90";
     case "late":
-      return "bg-amber-500/80 text-amber-950 dark:text-amber-100 font-bold border border-amber-500/40 hover:bg-amber-500/90";
+      return "bg-highlight text-highlight-ink font-bold hover:opacity-90";
     case "incomplete":
-      return "bg-purple-600 text-white font-bold border border-purple-700/30 hover:bg-purple-700";
+      return "bg-accent text-inverse font-bold hover:opacity-90";
     case "absent":
-      return "bg-rose-600 text-white font-bold border border-rose-700/30 hover:bg-rose-700";
+      return "bg-danger text-inverse font-bold hover:opacity-90";
     case "holiday":
-      return "bg-neutral-state text-neutral-state-text font-bold border border-line/40 hover:opacity-90";
+      return "bg-inset text-ink-muted font-semibold border border-line";
     case "future":
     default:
-      return "bg-future-state border border-line/50 text-ink-subtle/50 opacity-60 cursor-not-allowed";
+      return "bg-canvas/60 border border-line/60 text-ink-subtle/60 cursor-not-allowed";
   }
 }
 
-/**
- * Safe status label resolver for details tooltips & legend.
- */
 function getStatusLabel(status: StaffHeatmapDayStatus): string {
   switch (status) {
     case "full":
-      return "Full Day (On Time)";
+      return "Full day (on time)";
     case "half":
-      return "Half Day";
+      return "Half day";
     case "late":
-      return "Late Coming";
+      return "Late arrival";
     case "incomplete":
-      return "Incomplete Shift (No Clock-Out)";
+      return "Incomplete shift (no clock-out)";
     case "absent":
       return "Absent";
     case "holiday":
-      return "Weekly Off (Holiday)";
+      return "Weekly off";
     case "future":
-      return "Future Day";
+      return "Upcoming";
     default:
       return status;
   }
@@ -116,16 +103,12 @@ export function StaffAttendanceHeatmap({
   const [activeDayHover, setActiveDayHover] =
     useState<StaffHeatmapDayEntry | null>(null);
 
-  const staffHeatmapQuery = useStaffHeatmap(
-    staffId || "",
-    selectedMonth
-  );
+  const staffHeatmapQuery = useStaffHeatmap(staffId || "", selectedMonth);
   const myHeatmapQuery = useMyHeatmap(selectedMonth);
 
   const { data: heatmapData, isLoading, isError } =
     isMe || !staffId ? myHeatmapQuery : staffHeatmapQuery;
 
-  // Shift month +/- 1 month
   const handleShiftMonth = (delta: number) => {
     const [y, m] = selectedMonth.split("-").map(Number);
     const dateObj = new Date(y, m - 1 + delta, 1);
@@ -136,172 +119,169 @@ export function StaffAttendanceHeatmap({
 
   const daysList: StaffHeatmapDayEntry[] = heatmapData?.days ?? [];
 
-  // Compute starting day of week for day 1 of selected month
+  const summary = daysList.reduce(
+    (acc, d) => {
+      if (d.status === "full") acc.full += 1;
+      else if (d.status === "half") acc.half += 1;
+      else if (d.status === "late") acc.late += 1;
+      else if (d.status === "incomplete") acc.incomplete += 1;
+      else if (d.status === "absent") acc.absent += 1;
+      return acc;
+    },
+    { full: 0, half: 0, late: 0, incomplete: 0, absent: 0 }
+  );
+
   let startingDayOfWeek = 0;
   if (selectedMonth) {
     const [y, m] = selectedMonth.split("-").map(Number);
     startingDayOfWeek = new Date(y, m - 1, 1).getDay();
   }
 
-  // Generate leading empty padding cells for proper calendar alignment
   const emptyPaddingCells = Array.from({ length: startingDayOfWeek });
 
   return (
-    <div className="space-y-4 rounded-xl border border-line/60 bg-card p-5 font-sans select-none">
-      {/* ------------------------------------------------------------- */}
-      {/* 1. HEADER & MONTH PICKER CONTROLS                             */}
-      {/* ------------------------------------------------------------- */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-line/40 pb-4">
-        <div className="space-y-0.5">
-          <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-accent" />
-            <h3 className="text-sm font-bold text-ink font-sans">
-              Monthly Attendance Heatmap
-            </h3>
-          </div>
-          <p className="text-xs text-ink-subtle">
-            Read-time shift performance, punctuality, and attendance log history.
+    <section className="space-y-4 rounded-2xl border border-line bg-canvas p-5 font-sans select-none">
+      {/* Header & Month Picker */}
+      <div className="flex flex-col items-start justify-between gap-3 border-b border-line pb-4 sm:flex-row sm:items-center">
+        <div>
+          <h3 className="font-heading text-[15px] font-bold tracking-tight text-ink">
+            Monthly attendance
+          </h3>
+          <p className="text-xs text-ink-muted">
+            Click or hover any day to inspect clock-in and clock-out times.
           </p>
         </div>
 
-        {/* Month Selector Controls */}
-        <div className="flex items-center gap-1.5 bg-inset p-1 rounded-xl border border-line/60 self-stretch sm:self-auto justify-between sm:justify-end">
+        <div className="flex items-center justify-between gap-1 self-stretch rounded-full border border-line bg-card p-1 sm:self-auto sm:justify-end">
           <button
             type="button"
             onClick={() => handleShiftMonth(-1)}
-            className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-card transition-colors cursor-pointer"
-            title="Previous Month"
+            className="cursor-pointer rounded-full p-1.5 text-ink-muted transition-colors hover:bg-inset hover:text-ink"
+            title="Previous month"
+            aria-label="Previous month"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="size-4" />
           </button>
 
-          <div className="flex items-center gap-1 px-2">
-            <span className="text-xs font-bold font-mono text-ink">
-              {formatReadableMonth(selectedMonth)}
-            </span>
-            <input
-              type="month"
-              value={selectedMonth}
-              onChange={(e) => e.target.value && setSelectedMonth(e.target.value)}
-              className="sr-only"
-              id={`month-picker-${staffId}`}
-            />
-          </div>
+          <span className="px-2.5 font-mono text-xs font-semibold text-ink">
+            {formatReadableMonth(selectedMonth)}
+          </span>
 
           <button
             type="button"
             onClick={() => handleShiftMonth(1)}
-            className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-card transition-colors cursor-pointer"
-            title="Next Month"
+            className="cursor-pointer rounded-full p-1.5 text-ink-muted transition-colors hover:bg-inset hover:text-ink"
+            title="Next month"
+            aria-label="Next month"
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="size-4" />
           </button>
         </div>
       </div>
 
-      {/* ------------------------------------------------------------- */}
-      {/* 2. LEGEND BAR                                                 */}
-      {/* ------------------------------------------------------------- */}
-      <div className="flex flex-wrap items-center gap-3 text-[10px] font-mono text-ink-muted pt-1">
-        <div className="flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-md bg-emerald-600/90 border border-emerald-700/30 shrink-0" />
-          <span>Full Day</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-md bg-emerald-500/20 border border-emerald-500/30 shrink-0" />
-          <span>Half Day</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-md bg-amber-500/80 border border-amber-500/40 shrink-0" />
+      {/* Legend + Live Month Counts */}
+      <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium text-ink">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1">
+          <span className="size-2.5 shrink-0 rounded-full bg-success" />
+          <span>Full day</span>
+          <strong className="font-mono text-ink-muted">{summary.full}</strong>
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1">
+          <span className="size-2.5 shrink-0 rounded-full bg-lime" />
+          <span>Half day</span>
+          <strong className="font-mono text-ink-muted">{summary.half}</strong>
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1">
+          <span className="size-2.5 shrink-0 rounded-full bg-highlight" />
           <span>Late</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-md bg-purple-600 border border-purple-700/30 shrink-0" />
+          <strong className="font-mono text-ink-muted">{summary.late}</strong>
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1">
+          <span className="size-2.5 shrink-0 rounded-full bg-accent" />
           <span>Incomplete</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-md bg-rose-600 border border-rose-700/30 shrink-0" />
+          <strong className="font-mono text-ink-muted">{summary.incomplete}</strong>
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1">
+          <span className="size-2.5 shrink-0 rounded-full bg-danger" />
           <span>Absent</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-md bg-neutral-state border border-line/40 shrink-0" />
-          <span>Weekly Off</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-md bg-future-state border border-line/50 opacity-80 shrink-0" />
-          <span>Future</span>
-        </div>
+          <strong className="font-mono text-ink-muted">{summary.absent}</strong>
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1 text-ink-muted">
+          <span className="size-2.5 shrink-0 rounded-full border border-line bg-inset" />
+          <span>Weekly off</span>
+        </span>
       </div>
 
-      {/* ------------------------------------------------------------- */}
-      {/* 3. CALENDAR HEATMAP GRID                                      */}
-      {/* ------------------------------------------------------------- */}
-      {isLoading ? (
-        <div className="p-8 text-center space-y-2">
-          <Loader2 className="h-6 w-6 text-accent animate-spin mx-auto" />
-          <p className="text-xs text-ink-muted">Loading monthly heatmap data...</p>
-        </div>
-      ) : isError ? (
-        <div className="p-8 text-center space-y-2 text-danger">
-          <AlertCircle className="h-6 w-6 mx-auto" />
-          <p className="text-xs font-semibold">Failed to load attendance heatmap</p>
-        </div>
-      ) : (
-        <div className="space-y-2 pt-2">
-          {/* Weekday Labels Header */}
-          <div className="grid grid-cols-7 text-center">
-            {WEEKDAYS.map((day) => (
-              <span
-                key={day}
-                className="text-[10px] font-mono font-bold text-ink-subtle uppercase"
-              >
-                {day}
-              </span>
-            ))}
+      {/* Calendar Grid */}
+      <div className="rounded-xl border border-line bg-card p-3.5 sm:p-4">
+        {isLoading ? (
+          <div className="space-y-2 p-8 text-center">
+            <Loader2 className="mx-auto size-5 animate-spin text-accent" />
+            <p className="text-xs text-ink-muted">Loading attendance…</p>
           </div>
-
-          {/* Calendar Heatmap Grid */}
-          <div className="grid grid-cols-7 gap-1.5">
-            {/* Leading Empty Alignment Cells */}
-            {emptyPaddingCells.map((_, i) => (
-              <div key={`empty-${i}`} className="h-10 sm:h-12 rounded-xl bg-transparent" />
-            ))}
-
-            {/* Monthly Day Cells */}
-            {daysList.map((entry) => {
-              const dayNum = parseInt(entry.date.split("-")[2], 10);
-              const style = getStatusStyle(entry.status);
-
-              return (
-                <button
-                  key={entry.date}
-                  type="button"
-                  onClick={() =>
-                    setActiveDayHover(
-                      activeDayHover?.date === entry.date ? null : entry
-                    )
-                  }
-                  onMouseEnter={() => setActiveDayHover(entry)}
-                  className={`relative flex flex-col items-center justify-center h-10 sm:h-12 rounded-xl transition-all cursor-pointer ${style}`}
+        ) : isError ? (
+          <div className="space-y-2 p-8 text-center text-danger">
+            <AlertCircle className="mx-auto size-5" />
+            <p className="text-xs font-semibold">
+              Couldn&apos;t load attendance heatmap
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <div className="grid grid-cols-7 text-center">
+              {WEEKDAYS.map((day) => (
+                <span
+                  key={day}
+                  className="font-mono text-[10px] font-semibold uppercase text-ink-subtle"
                 >
-                  <span className="text-xs font-mono font-bold">{dayNum}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
+                  {day}
+                </span>
+              ))}
+            </div>
 
-      {/* ------------------------------------------------------------- */}
-      {/* 4. DAY DETAIL POPOVER / TOOLTIP PANEL                         */}
-      {/* ------------------------------------------------------------- */}
+            <div className="grid grid-cols-7 gap-1.5">
+              {emptyPaddingCells.map((_, i) => (
+                <div key={`empty-${i}`} className="h-9 sm:h-11" />
+              ))}
+
+              {daysList.map((entry) => {
+                const dayNum = parseInt(entry.date.split("-")[2], 10);
+                const style = getStatusStyle(entry.status);
+                const isSelected = activeDayHover?.date === entry.date;
+
+                return (
+                  <button
+                    key={entry.date}
+                    type="button"
+                    onClick={() =>
+                      setActiveDayHover(isSelected ? null : entry)
+                    }
+                    onMouseEnter={() => setActiveDayHover(entry)}
+                    className={[
+                      "flex h-9 cursor-pointer items-center justify-center rounded-xl font-mono text-xs transition-all sm:h-11",
+                      style,
+                      isSelected
+                        ? "ring-2 ring-ink ring-offset-2 ring-offset-card"
+                        : "",
+                    ].join(" ")}
+                  >
+                    {dayNum}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Selected Day Detail */}
       {activeDayHover && (
-        <div className="rounded-xl border border-line bg-inset p-3.5 space-y-2 animate-in fade-in duration-150">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold font-mono text-ink">
+        <div className="space-y-2 rounded-xl border border-line bg-card p-3.5">
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="font-mono font-semibold text-ink">
               {activeDayHover.date}
             </span>
-            <span className="text-xs font-bold text-ink">
+            <span className="font-semibold text-ink">
               {getStatusLabel(activeDayHover.status)}
             </span>
           </div>
@@ -309,16 +289,16 @@ export function StaffAttendanceHeatmap({
           {activeDayHover.status !== "future" &&
             activeDayHover.status !== "holiday" &&
             activeDayHover.status !== "absent" && (
-              <div className="flex items-center justify-between text-xs font-mono text-ink-muted border-t border-line/40 pt-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2 font-mono text-xs text-ink-muted">
                 <div className="flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5 text-accent" />
+                  <Clock className="size-3.5 text-ink-subtle" />
                   <span>
-                    In: {formatISTTime(activeDayHover.clock_in_at)} • Out:{" "}
+                    In {formatISTTime(activeDayHover.clock_in_at)} · Out{" "}
                     {formatISTTime(activeDayHover.clock_out_at)}
                   </span>
                 </div>
                 {activeDayHover.minutes_late ? (
-                  <span className="text-[10px] font-bold text-amber-700 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+                  <span className="rounded-full bg-warning-light px-2 py-0.5 text-[10px] font-semibold text-warning">
                     {formatLateness(activeDayHover.minutes_late)}
                   </span>
                 ) : null}
@@ -326,6 +306,6 @@ export function StaffAttendanceHeatmap({
             )}
         </div>
       )}
-    </div>
+    </section>
   );
 }

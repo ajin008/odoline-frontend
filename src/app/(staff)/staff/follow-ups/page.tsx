@@ -2,13 +2,15 @@
 
 /* eslint-disable security/detect-object-injection */
 import { formatISTDateTime } from "@/src/lib/formatters";
-
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { useActionFollowUps } from "@/src/features/leads/hooks/use-lead-follow-ups";
-import type { LeadPriority, FollowUp } from "@/src/features/leads/types/lead-types";
+import type {
+  LeadPriority,
+  FollowUp,
+} from "@/src/features/leads/types/lead-types";
 import { FollowUpOutcomeModal } from "@/src/features/leads/components/follow-up-outcome-modal";
 import {
   ArrowRight,
@@ -23,38 +25,30 @@ type BucketType = "today" | "overdue" | "upcoming";
 
 const PRIORITY_CONFIG: Record<
   LeadPriority,
-  { label: string; bgClass: string; textClass: string; borderClass: string }
+  { label: string; badgeClass: string }
 > = {
   very_hot: {
-    label: "Very Hot",
-    bgClass: "bg-red-500/10",
-    textClass: "text-red-500",
-    borderClass: "border-red-500/20",
+    label: "Very hot",
+    badgeClass: "bg-danger-light text-danger",
   },
   hot: {
     label: "Hot",
-    bgClass: "bg-amber-500/10",
-    textClass: "text-amber-500",
-    borderClass: "border-amber-500/20",
+    badgeClass: "bg-warning-light text-warning",
   },
   warm: {
     label: "Warm",
-    bgClass: "bg-yellow-500/10",
-    textClass: "text-yellow-600 dark:text-yellow-400",
-    borderClass: "border-yellow-500/20",
+    badgeClass: "bg-highlight text-ink",
   },
   cold: {
     label: "Cold",
-    bgClass: "bg-blue-500/10",
-    textClass: "text-blue-500",
-    borderClass: "border-blue-500/20",
+    badgeClass: "bg-accent-light text-accent",
   },
 };
 
 const STAGE_LABELS: Record<string, string> = {
   new: "New",
   contacted: "Contacted",
-  test_drive: "Test Drive",
+  test_drive: "Test drive",
   discussion: "Discussion",
   won: "Won",
   lost: "Lost",
@@ -85,7 +79,9 @@ export default function StaffFollowUpsPage() {
     }
   }
 
-  const [selectedOutcomeFu, setSelectedOutcomeFu] = useState<FollowUp | null>(null);
+  const [selectedOutcomeFu, setSelectedOutcomeFu] = useState<FollowUp | null>(
+    null
+  );
 
   const { data: todayList } = useActionFollowUps("today");
   const { data: overdueList } = useActionFollowUps("overdue");
@@ -95,8 +91,8 @@ export default function StaffFollowUpsPage() {
     activeBucket === "today"
       ? todayList
       : activeBucket === "overdue"
-      ? overdueList
-      : upcomingList;
+        ? overdueList
+        : upcomingList;
 
   const overdueCount = overdueList?.length || 0;
 
@@ -119,112 +115,118 @@ export default function StaffFollowUpsPage() {
 
   return (
     <div className="w-full space-y-5 font-sans select-none">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line/60 pb-4">
-        <div className="space-y-1">
-          <h1 className="text-xl font-bold tracking-tight text-ink font-sans">
-            Follow-up Action List
+      {/* Sticky Header & Bucket Tabs */}
+      <div className="sticky -top-5 z-20 -mx-4 space-y-4 border-b border-line bg-card/95 px-4 pb-4 pt-1 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-7 lg:px-7">
+        <div>
+          <h1 className="font-heading text-xl font-extrabold tracking-[-0.025em] text-ink sm:text-2xl">
+            Follow-ups
           </h1>
-          <p className="text-xs text-ink-muted">
-            Daily task list for customer outreach, call reminders, and
-            follow-ups.
+          <p className="mt-0.5 text-xs text-ink-muted">
+            Daily outreach list for customer callbacks, test drive reminders, and follow-ups.
           </p>
+        </div>
+
+        {/* Segmented Bucket Tabs */}
+        <div className="no-scrollbar flex w-full shrink-0 items-center gap-1 overflow-x-auto rounded-full border border-line bg-canvas p-1 sm:w-fit">
+          <button
+            type="button"
+            onClick={() => setActiveBucket("today")}
+            className={[
+              "flex flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-semibold transition-all sm:flex-initial",
+              activeBucket === "today"
+                ? "bg-cta text-cta-ink shadow-bento"
+                : "text-ink-muted hover:text-ink",
+            ].join(" ")}
+          >
+            <Clock className="size-3.5 shrink-0" />
+            <span>Today</span>
+            {todayList && todayList.length > 0 && (
+              <span
+                className={[
+                  "rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums",
+                  activeBucket === "today"
+                    ? "bg-card/20 text-cta-ink"
+                    : "bg-inset text-ink-muted",
+                ].join(" ")}
+              >
+                {todayList.length}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveBucket("overdue")}
+            className={[
+              "flex flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-semibold transition-all sm:flex-initial",
+              activeBucket === "overdue"
+                ? "bg-cta text-cta-ink shadow-bento"
+                : "text-ink-muted hover:text-ink",
+            ].join(" ")}
+          >
+            <Clock className="size-3.5 shrink-0" />
+            <span>Overdue</span>
+            {overdueCount > 0 && (
+              <span className="rounded-full bg-danger px-1.5 py-0.5 font-mono text-[10px] font-bold text-inverse tabular-nums">
+                {overdueCount}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveBucket("upcoming")}
+            className={[
+              "flex flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-semibold transition-all sm:flex-initial",
+              activeBucket === "upcoming"
+                ? "bg-cta text-cta-ink shadow-bento"
+                : "text-ink-muted hover:text-ink",
+            ].join(" ")}
+          >
+            <Calendar className="size-3.5 shrink-0" />
+            <span>Upcoming</span>
+            {upcomingList && upcomingList.length > 0 && (
+              <span
+                className={[
+                  "rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums",
+                  activeBucket === "upcoming"
+                    ? "bg-card/20 text-cta-ink"
+                    : "bg-inset text-ink-muted",
+                ].join(" ")}
+              >
+                {upcomingList.length}
+              </span>
+            )}
+          </button>
         </div>
       </div>
 
-      {/* Segmented Subtabs Control Bar */}
-      <div className="flex h-9 items-center gap-1 overflow-x-auto rounded-lg bg-inset p-1 border border-line/40 w-full sm:w-fit no-scrollbar shrink-0">
-        <button
-          type="button"
-          onClick={() => setActiveBucket("today")}
-          className={`flex-1 sm:flex-initial min-w-0 h-full text-center rounded-md px-2 sm:px-4 flex items-center justify-center gap-1 sm:gap-2 text-xs tracking-tight transition-all duration-200 cursor-pointer whitespace-nowrap ${
-            activeBucket === "today"
-              ? "bg-accent text-inverse shadow-xs font-bold"
-              : "text-ink-muted hover:text-ink hover:bg-card/50 font-medium"
-          }`}
-        >
-          <Clock className="h-3.5 w-3.5 shrink-0" />
-          <span>Today</span>
-          {todayList && todayList.length > 0 && (
-            <span
-              className={`ml-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-mono font-bold shrink-0 ${
-                activeBucket === "today"
-                  ? "bg-inverse/20 text-inverse"
-                  : "bg-line/60 text-ink-muted"
-              }`}
-            >
-              {todayList.length}
-            </span>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveBucket("overdue")}
-          className={`flex-1 sm:flex-initial min-w-0 h-full text-center rounded-md px-2 sm:px-4 flex items-center justify-center gap-1 sm:gap-2 text-xs tracking-tight transition-all duration-200 cursor-pointer whitespace-nowrap ${
-            activeBucket === "overdue"
-              ? "bg-accent text-inverse shadow-xs font-bold"
-              : "text-ink-muted hover:text-ink hover:bg-card/50 font-medium"
-          }`}
-        >
-          <Clock className="h-3.5 w-3.5 shrink-0" />
-          <span>Overdue</span>
-          {overdueCount > 0 && (
-            <span className="ml-0.5 rounded-md bg-rose-500 text-white px-1.5 py-0.5 text-[10px] font-mono font-bold shadow-xs shrink-0">
-              {overdueCount}
-            </span>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveBucket("upcoming")}
-          className={`flex-1 sm:flex-initial min-w-0 h-full text-center rounded-md px-2 sm:px-4 flex items-center justify-center gap-1 sm:gap-2 text-xs tracking-tight transition-all duration-200 cursor-pointer whitespace-nowrap ${
-            activeBucket === "upcoming"
-              ? "bg-accent text-inverse shadow-xs font-bold"
-              : "text-ink-muted hover:text-ink hover:bg-card/50 font-medium"
-          }`}
-        >
-          <Calendar className="h-3.5 w-3.5 shrink-0" />
-          <span>Upcoming</span>
-          {upcomingList && upcomingList.length > 0 && (
-            <span
-              className={`ml-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-mono font-bold shrink-0 ${
-                activeBucket === "upcoming"
-                  ? "bg-inverse/20 text-inverse"
-                  : "bg-line/60 text-ink-muted"
-              }`}
-            >
-              {upcomingList.length}
-            </span>
-          )}
-        </button>
-      </div>
-
-      {/* Action List Grid / Items */}
+      {/* Follow-up Action List */}
       {!currentQuery ? (
-        <div className="py-12 text-center text-xs text-ink-subtle flex items-center justify-center gap-2">
-          <Loader2 className="h-4 w-4 animate-spin text-accent" />
-          Loading follow-up list…
+        <div className="flex items-center justify-center gap-2 py-16 text-xs text-ink-muted">
+          <Loader2 className="size-4 animate-spin text-accent" />
+          <span>Loading follow-ups…</span>
         </div>
       ) : currentQuery.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-line bg-card p-10 text-center max-w-md mx-auto my-6 select-none space-y-2">
-          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg bg-inset text-emerald-500 border border-line">
-            <CheckCircle2 className="h-5 w-5" />
+        <div className="space-y-3 rounded-2xl border border-dashed border-line bg-canvas p-10 text-center">
+          <div className="mx-auto grid size-11 place-items-center rounded-xl bg-success-light text-success">
+            <CheckCircle2 className="size-5" strokeWidth={2.25} />
           </div>
-          <p className="text-sm font-bold text-ink">
-            {activeBucket === "today"
-              ? "Nothing due today 🎉"
-              : activeBucket === "overdue"
-              ? "No overdue follow-ups 🎉"
-              : "No upcoming follow-ups scheduled"}
-          </p>
-          <p className="text-xs text-ink-subtle">
-            All customer follow-ups for this category are up to date.
-          </p>
+          <div className="space-y-1">
+            <h3 className="font-heading text-sm font-bold text-ink">
+              {activeBucket === "today"
+                ? "Nothing due today"
+                : activeBucket === "overdue"
+                  ? "No overdue follow-ups"
+                  : "No upcoming follow-ups scheduled"}
+            </h3>
+            <p className="mx-auto max-w-sm text-xs text-ink-muted">
+              All customer follow-ups in this list are up to date.
+            </p>
+          </div>
         </div>
       ) : (
-        <div className="rounded-2xl border border-line bg-card overflow-hidden divide-y divide-line/60 shadow-xs">
+        <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-canvas">
           {currentQuery.map((fu) => {
             const customerName = fu.lead?.customer?.name || "Customer";
             const customerPhone = fu.lead?.customer?.phone || "N/A";
@@ -232,87 +234,89 @@ export default function StaffFollowUpsPage() {
             const priority =
               PRIORITY_CONFIG[leadPriority] || PRIORITY_CONFIG.warm;
             const stageLabel = getStageLabel(fu.lead?.stage);
-
             const dueStr = formatISTDateTime(fu.due_at);
 
             return (
               <div
                 key={fu.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 sm:p-4 transition-colors hover:bg-inset/50 font-sans"
+                className="flex flex-col justify-between gap-3 p-4 transition-colors hover:bg-inset/50 sm:flex-row sm:items-center"
               >
-                {/* Left Column: Customer Avatar, Details, Badges & Due Date */}
-                <div className="flex items-start sm:items-center justify-between sm:justify-start gap-2.5 sm:gap-3 min-w-0 flex-1 w-full sm:w-auto">
-                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                    <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-accent/10 border border-accent/20 text-accent font-bold shrink-0 text-xs sm:text-sm">
+                {/* Left: Customer Info & Due Time */}
+                <div className="flex min-w-0 flex-1 items-start justify-between gap-3 sm:items-center">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <div className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-light font-heading text-sm font-bold text-accent">
                       {customerName.charAt(0).toUpperCase()}
                     </div>
 
-                    <div className="min-w-0 space-y-0.5 flex-1">
-                      <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <Link
                           href={`/staff/leads/${fu.lead_id}`}
-                          className="text-xs sm:text-sm font-bold text-ink hover:text-accent truncate"
+                          className="truncate font-heading text-sm font-bold text-ink transition-colors hover:text-accent"
                         >
                           {customerName}
                         </Link>
                         <span
-                          className={`inline-flex items-center rounded-md border px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider ${priority.bgClass} ${priority.textClass} ${priority.borderClass}`}
+                          className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] ${priority.badgeClass}`}
                         >
                           {priority.label}
                         </span>
-                        <span className="inline-flex items-center rounded-md bg-surface border border-line px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-medium text-ink">
+                        <span className="inline-flex items-center whitespace-nowrap rounded-full border border-line bg-card px-2 py-0.5 text-[10px] font-semibold text-ink-muted">
                           {stageLabel}
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-2 text-[11px] sm:text-xs text-ink-subtle flex-wrap">
-                        <span className="font-mono font-medium">{customerPhone}</span>
-                        <span className="text-line">•</span>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+                        <span className="font-mono font-medium tabular-nums">
+                          {customerPhone}
+                        </span>
+                        <span className="text-line">·</span>
                         <span
-                          className={`flex items-center gap-1 font-mono text-[10px] sm:text-[11px] ${
+                          className={[
+                            "inline-flex items-center gap-1 font-mono text-[11px] tabular-nums",
                             activeBucket === "overdue"
-                              ? "text-rose-500 dark:text-rose-400 font-semibold"
-                              : "text-ink-subtle"
-                          }`}
+                              ? "font-semibold text-danger"
+                              : "text-ink-muted",
+                          ].join(" ")}
                         >
                           <Clock
-                            className={`h-3 w-3 shrink-0 ${
+                            className={`size-3 shrink-0 ${
                               activeBucket === "overdue"
-                                ? "text-rose-500 dark:text-rose-400"
-                                : "text-accent"
+                                ? "text-danger"
+                                : "text-ink-subtle"
                             }`}
                           />
-                          Due: {dueStr}
+                          <span>Due {dueStr}</span>
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Mobile Arrow Link (Visible top-right on mobile only) */}
+                  {/* Mobile Arrow */}
                   <Link
                     href={`/staff/leads/${fu.lead_id}`}
-                    className="sm:hidden flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-card hover:bg-hover text-ink-subtle hover:text-ink transition-colors shrink-0"
-                    title="View Lead Details"
+                    className="grid size-8 shrink-0 place-items-center rounded-full border border-line bg-card text-ink-muted transition-colors hover:text-ink sm:hidden"
+                    title="View lead"
                   >
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <ArrowRight className="size-3.5" />
                   </Link>
                 </div>
 
-                {/* Right Column: Outreach Actions & Record Result Button */}
-                <div className="flex items-center gap-1.5 sm:gap-2 justify-between sm:justify-end shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-line/40 w-full sm:w-auto">
+                {/* Right: Outreach & Record Result */}
+                <div className="flex w-full shrink-0 flex-wrap items-center justify-between gap-2 border-t border-line pt-3 sm:w-auto sm:justify-end sm:border-t-0 sm:pt-0">
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => handleCall(customerPhone)}
-                      className="flex items-center justify-center gap-1 rounded-lg bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 px-2.5 sm:px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
-                      title="Call Customer"
+                      className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-inset"
+                      title="Call customer"
                     >
                       <Image
                         src="/icons/phonecall-icon.png"
                         alt="Call"
                         width={14}
                         height={14}
-                        className="h-3.5 w-3.5 object-contain shrink-0"
+                        className="size-3.5 shrink-0 object-contain"
                       />
                       <span>Call</span>
                     </button>
@@ -320,37 +324,36 @@ export default function StaffFollowUpsPage() {
                     <button
                       type="button"
                       onClick={() => handleWhatsApp(customerPhone)}
-                      className="flex items-center justify-center gap-1 rounded-lg bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20 px-2.5 sm:px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
-                      title="WhatsApp Customer"
+                      className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full bg-success-light px-3 py-1.5 text-xs font-semibold text-success transition-opacity hover:opacity-85"
+                      title="WhatsApp customer"
                     >
                       <Image
                         src="/icons/whatsappIcon.png"
                         alt="WhatsApp"
                         width={14}
                         height={14}
-                        className="h-3.5 w-3.5 object-contain shrink-0"
+                        className="size-3.5 shrink-0 object-contain"
                       />
                       <span>WhatsApp</span>
                     </button>
                   </div>
 
-                  <div className="flex items-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial justify-end">
+                  <div className="flex flex-1 items-center justify-end gap-1.5 sm:flex-initial">
                     <button
                       type="button"
                       onClick={() => setSelectedOutcomeFu(fu)}
-                      className="flex items-center justify-center gap-1 rounded-lg bg-accent hover:opacity-90 active:scale-[0.98] text-inverse px-3 sm:px-3 py-1.5 text-xs font-bold shadow-xs transition-all cursor-pointer w-full sm:w-auto shrink-0"
+                      className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-cta px-3.5 py-1.5 text-xs font-semibold text-cta-ink shadow-bento transition-all hover:bg-cta-hover active:scale-[0.98] sm:w-auto"
                     >
-                      <ClipboardCheck className="h-3.5 w-3.5 shrink-0" />
-                      <span>Record Result</span>
+                      <ClipboardCheck className="size-3.5 shrink-0" />
+                      <span>Record result</span>
                     </button>
 
-                    {/* Desktop Arrow Link (Visible on sm: screens and up) */}
                     <Link
                       href={`/staff/leads/${fu.lead_id}`}
-                      className="hidden sm:flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-card hover:bg-hover text-ink-subtle hover:text-ink transition-colors shrink-0"
-                      title="View Lead Details"
+                      className="hidden size-8 shrink-0 place-items-center rounded-full border border-line bg-card text-ink-muted transition-colors hover:border-ink/25 hover:text-ink sm:grid"
+                      title="View lead"
                     >
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      <ArrowRight className="size-3.5" />
                     </Link>
                   </div>
                 </div>

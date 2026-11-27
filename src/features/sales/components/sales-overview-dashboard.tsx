@@ -41,7 +41,7 @@ export function SalesOverviewDashboard() {
 
   const staffOptions = useMemo(
     () => [
-      { value: ALL_STAFF_VALUE, label: "All Staff (Dealership)" },
+      { value: ALL_STAFF_VALUE, label: "All staff (Showroom)" },
       ...(staffList ?? []).map((s) => ({ value: s.id, label: s.name })),
     ],
     [staffList]
@@ -65,12 +65,10 @@ export function SalesOverviewDashboard() {
   }
 
   return (
-    <div className="space-y-4 font-sans select-none">
-      {/* ------------------------------------------------------------- */}
-      {/* PERIOD + STAFF SELECTOR HEADER BAR                            */}
-      {/* ------------------------------------------------------------- */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-card p-2.5 sm:p-3 rounded-xl border border-line/60">
-        <div className="flex flex-col sm:flex-row gap-2.5">
+    <div className="space-y-5 font-sans select-none">
+      {/* Period + Staff Filter Bar */}
+      <div className="flex flex-col justify-between gap-2.5 rounded-2xl border border-line bg-canvas p-3 sm:flex-row sm:items-center sm:px-4">
+        <div className="flex flex-col gap-2.5 sm:flex-row">
           <CustomSelect
             options={PERIOD_OPTIONS.map((opt) => ({
               value: opt.key,
@@ -78,14 +76,14 @@ export function SalesOverviewDashboard() {
             }))}
             value={period}
             onChange={(val) => setPeriod(val as PeriodKey)}
-            icon={<Filter className="h-3.5 w-3.5 text-accent" />}
-            labelPrefix="Period Filter:"
+            icon={<Filter className="size-3.5 text-ink-muted" />}
+            labelPrefix="Period:"
           />
           <CustomSelect
             options={staffOptions}
             value={staffId}
             onChange={(val) => setStaffId(val)}
-            icon={<Users className="h-3.5 w-3.5 text-accent" />}
+            icon={<Users className="size-3.5 text-ink-muted" />}
             labelPrefix="Staff:"
           />
         </div>
@@ -94,8 +92,8 @@ export function SalesOverviewDashboard() {
       </div>
 
       {isStaffScoped && staffName && (
-        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent/10 border border-accent/20 text-xs font-bold text-accent">
-          <Users className="h-3.5 w-3.5" />
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-accent-light px-3 py-1 text-xs font-semibold text-accent">
+          <Users className="size-3.5" />
           <span>Showing: {staffName}</span>
         </div>
       )}
@@ -104,7 +102,7 @@ export function SalesOverviewDashboard() {
       <PerformanceTrendChart trend={trend} />
 
       {!hasActivity && (
-        <p className="text-center text-[11px] text-ink-subtle -mt-1">
+        <p className="-mt-1 text-center text-xs text-ink-subtle">
           No enquiries, bookings, or deliveries recorded in this period.
         </p>
       )}

@@ -9,7 +9,7 @@ import { IndianRupee, TrendingUp } from "lucide-react";
 
 const SALES_SUBTABS = [
   { key: "overview", label: "Overview", icon: TrendingUp },
-  { key: "completed", label: "Completed Sales", icon: IndianRupee },
+  { key: "completed", label: "Completed sales", icon: IndianRupee },
 ] as const;
 
 type SalesSubtabKey = (typeof SALES_SUBTABS)[number]["key"];
@@ -39,42 +39,35 @@ export function OwnerSalesShell() {
   };
 
   return (
-    <div className="w-full space-y-5 select-none font-sans max-w-6xl">
-      {/* ------------------------------------------------------------- */}
-      {/* HEADER & SUBTABS NAVIGATION BAR                               */}
-      {/* ------------------------------------------------------------- */}
-      <div className="sticky -top-4 z-20 bg-card/95 backdrop-blur-md -mx-4 sm:-mx-6 px-4 sm:px-6 pt-1 sm:pt-2 pb-3 border-b border-line/40 space-y-2.5">
+    <div className="w-full space-y-5 font-sans select-none">
+      {/* Sticky Header & Segmented Tabs */}
+      <div className="sticky -top-5 z-20 -mx-4 space-y-4 border-b border-line bg-card/95 px-4 pb-4 pt-1 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-7 lg:px-7">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-ink font-sans">
-            Dealership Sales &amp; Revenue
+          <h1 className="font-heading text-xl font-extrabold tracking-[-0.025em] text-ink sm:text-2xl">
+            Sales &amp; Revenue
           </h1>
-          <p className="mt-0.5 text-xs font-medium text-ink-muted">
-            Track closed car sales records, rep deal attributions, and finalized
-            delivery logs.
+          <p className="mt-0.5 text-xs text-ink-muted">
+            Track showroom performance, team attributions, and completed deliveries.
           </p>
         </div>
 
-        {/* Subtabs Bar below heading */}
-        <div className="flex h-9 items-center gap-1 overflow-x-auto rounded-lg bg-inset p-1 border border-line/40 w-full sm:w-fit no-scrollbar shrink-0">
+        <div className="no-scrollbar flex w-full shrink-0 items-center gap-1 overflow-x-auto rounded-full border border-line bg-canvas p-1 sm:w-fit">
           {SALES_SUBTABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeSubtab === tab.key;
             return (
               <button
                 key={tab.key}
+                type="button"
                 onClick={() => handleSubtabChange(tab.key)}
                 className={[
-                  "flex-1 sm:flex-initial h-full text-center rounded-md px-3 sm:px-4 flex items-center justify-center gap-1.5 sm:gap-2 text-xs font-bold tracking-tight font-sans transition-all duration-200 cursor-pointer whitespace-nowrap",
+                  "flex flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-semibold transition-all sm:flex-initial",
                   isActive
-                    ? "bg-accent text-inverse shadow-xs"
+                    ? "bg-cta text-cta-ink shadow-bento"
                     : "text-ink-muted hover:text-ink",
                 ].join(" ")}
               >
-                <Icon
-                  className={`h-3.5 w-3.5 ${
-                    isActive ? "stroke-[2.5px]" : "stroke-[2px]"
-                  }`}
-                />
+                <Icon className="size-3.5 shrink-0" strokeWidth={isActive ? 2.25 : 1.75} />
                 <span>{tab.label}</span>
               </button>
             );
@@ -82,9 +75,7 @@ export function OwnerSalesShell() {
         </div>
       </div>
 
-      {/* ------------------------------------------------------------- */}
-      {/* ACTIVE SUBTAB CONTENT VIEW                                    */}
-      {/* ------------------------------------------------------------- */}
+      {/* Active Tab Content */}
       <div className="pt-0.5">
         {activeSubtab === "completed" && <CompletedSalesList />}
         {activeSubtab === "overview" && <SalesOverviewDashboard />}

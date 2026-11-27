@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import { Wrench, Trash2, Loader2, Eye, CheckCircle2, Clock, PlayCircle } from "lucide-react";
+import { Trash2, Loader2, Eye } from "lucide-react";
 import { toast } from "sonner";
 import {
   RefurbishmentItem,
@@ -25,7 +25,6 @@ interface RefurbTaskListProps {
 export function RefurbTaskList({
   carId,
   items,
-  progressPercentage,
   onViewBill,
 }: RefurbTaskListProps) {
   const updateItemMutation = useUpdateRefurbItem();
@@ -42,13 +41,17 @@ export function RefurbTaskList({
     });
   };
 
-  // Stable client-side sort order
   const sortedItems = [...items].sort((a, b) => {
     const timeA = a.created_at ? new Date(a.created_at).getTime() : 0;
     const timeB = b.created_at ? new Date(b.created_at).getTime() : 0;
     if (timeA !== timeB) return timeA - timeB;
     return a.id.localeCompare(b.id);
   });
+
+  const totalRefurbCost = sortedItems.reduce(
+    (sum, item) => sum + Number(item.cost || 0),
+    0
+  );
 
   const handleStatusUpdate = (
     itemId: string,
@@ -78,189 +81,187 @@ export function RefurbTaskList({
     }
   };
 
-  return (
-    <div className="space-y-4 select-none font-sans">
-      {/* Header with Visual Progress Bar */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-ink">
-            Workshop Task List ({sortedItems.length})
-          </h4>
-          <span className="font-mono text-xs font-bold text-accent">
-            {progressPercentage}% Completed
-          </span>
-        </div>
-
-        {/* Animated Visual Progress Bar */}
-        <div className="h-2 w-full rounded-full bg-inset border border-line overflow-hidden">
-          <div
-            className="h-full bg-accent transition-all duration-500 ease-out rounded-full"
-            style={{ width: `${progressPercentage}%` }}
-          />
-        </div>
+  if (sortedItems.length === 0) {
+    return (
+      <div className="rounded-xl border border-dashed border-line bg-card/70 px-4 py-4 text-center text-xs text-ink-subtle">
+        No workshop tasks yet — pick a preset above, or skip straight to the price summary below.
       </div>
+    );
+  }
 
-      {sortedItems.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-inset p-8 text-center space-y-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-card border border-line text-ink-subtle">
-            <Wrench className="h-5 w-5 stroke-[1.75px]" />
-          </div>
-          <p className="text-xs font-bold text-ink">No refurbishment tasks added yet</p>
-          <p className="text-[11px] text-ink-muted max-w-sm">
-            Add workshop items above to track repairs, vendor costs, and calculate total landing price.
-          </p>
+  return (
+    <div className="font-sans select-none">
+      {/* Structured Table Container matching reference */}
+      <div className="overflow-hidden rounded-xl border border-line bg-card">
+        {/* Desktop Table Header */}
+        <div className="hidden border-b border-line bg-canvas/70 px-4 py-2.5 text-[11px] font-medium text-ink-subtle md:grid md:grid-cols-[minmax(0,1fr)_120px_280px_40px] md:items-center md:gap-4">
+          <span>Task</span>
+          <span className="text-right">Cost</span>
+          <span>Status</span>
+          <span className="sr-only">Delete</span>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-3">
+
+        {/* Task Rows */}
+        <div className="divide-y divide-line">
           {sortedItems.map((item) => {
-            const isDone = item.status === "done";
-            const isInProgress = item.status === "in_progress";
             const isThisRowUpdating = updatingItemId === item.id;
 
             return (
               <div
                 key={item.id}
-                className={`relative flex flex-col justify-between gap-3.5 rounded-2xl border p-4 transition-all duration-200 ${
-                  isDone
-                    ? "border-emerald-500/30 bg-emerald-500/[0.02] shadow-sm"
-                    : isInProgress
-                    ? "border-blue-500/30 bg-blue-500/[0.02]"
-                    : "border-line bg-card hover:border-line-focus"
-                }`}
+                className="flex flex-col gap-3 px-4 py-3.5 md:grid md:grid-cols-[minmax(0,1fr)_120px_280px_40px] md:items-center md:gap-4"
               >
-                {/* Top Section: Icon, Title, Vendor Tag & Delete Action */}
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-start gap-3 min-w-0">
-                    <div
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors ${
-                        isDone
-                          ? "bg-emerald-600 text-white"
-                          : isInProgress
-                          ? "bg-blue-600 text-white"
-                          : "bg-inset text-ink-subtle border border-line"
-                      }`}
-                    >
-                      {isDone ? (
-                        <CheckCircle2 className="h-4 w-4 stroke-[2.5px]" />
-                      ) : isInProgress ? (
-                        <PlayCircle className="h-4 w-4 stroke-[2px]" />
-                      ) : (
-                        <Clock className="h-4 w-4 stroke-[2px]" />
-                      )}
+                {/* Col 1: Task Name + Vendor + Bill */}
+                <div className="min-w-0">
+                  <div className="flex items-center justify-between gap-2 md:block">
+                    <div className="truncate text-sm font-semibold text-ink">
+                      {item.item_name}
                     </div>
-
-                    <div className="min-w-0 space-y-1">
-                      <h5 className="text-xs font-bold text-ink truncate">
-                        {item.item_name}
-                      </h5>
-
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center text-[10px] font-mono font-medium px-2 py-0.5 rounded-md bg-inset border border-line text-ink-muted">
-                          Vendor:{" "}
-                          <strong className="ml-1 text-ink">
-                            {item.vendor_type === "inhouse"
-                              ? "Inhouse"
-                              : item.vendor_name || "Outside"}
-                          </strong>
-                        </span>
-
-                        {item.bill_url && (
-                          <button
-                            type="button"
-                            onClick={() => handleViewBill(item.id)}
-                            disabled={loadingBillId === item.id}
-                            className="text-[10px] font-mono font-bold text-accent hover:underline inline-flex items-center gap-1 bg-accent-light px-2 py-0.5 rounded-md border border-accent/20 cursor-pointer disabled:opacity-50"
-                          >
-                            {loadingBillId === item.id ? (
-                              <Loader2 className="h-3 w-3 animate-spin stroke-[2.5px]" />
-                            ) : (
-                              <Eye className="h-3 w-3 stroke-[2.5px]" />
-                            )}
-                            View Bill
-                          </button>
-                        )}
-                      </div>
+                    <div className="font-mono text-sm font-semibold tabular-nums text-ink md:hidden">
+                      ₹{formatCurrency(item.cost)}
                     </div>
                   </div>
 
-                  {/* Delete Button */}
-                  <button
-                    type="button"
-                    onClick={() => setDeleteTargetId(item.id)}
-                    disabled={deleteItemMutation.isPending}
-                    className="text-ink-subtle hover:text-danger transition-colors cursor-pointer p-2 rounded-xl hover:bg-inset shrink-0 min-h-[36px] min-w-[36px] flex items-center justify-center"
-                    title="Delete task"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-ink-subtle">
+                    <span>
+                      {item.vendor_type === "inhouse"
+                        ? "In-house workshop"
+                        : item.vendor_name || "Outside vendor"}
+                    </span>
+                    {item.bill_url && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <button
+                          type="button"
+                          onClick={() => handleViewBill(item.id)}
+                          disabled={loadingBillId === item.id}
+                          className="inline-flex cursor-pointer items-center gap-1 font-medium text-accent hover:underline disabled:opacity-50"
+                        >
+                          {loadingBillId === item.id ? (
+                            <Loader2 className="size-3 animate-spin" />
+                          ) : (
+                            <Eye className="size-3" />
+                          )}
+                          <span>View bill</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
 
-                {/* Bottom Section: Cost & Mobile Segmented Status Switcher */}
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-line/60">
-                  <div className="flex items-baseline gap-1 text-xs font-mono font-bold text-ink">
-                    <span className="text-ink-muted text-[11px] font-normal uppercase">Cost:</span>
-                    <span className="text-sm text-ink font-bold">
-                      ₹{formatCurrency(item.cost)}
-                    </span>
-                  </div>
+                {/* Col 2: Cost (Desktop) */}
+                <div className="hidden text-right font-mono text-sm font-semibold tabular-nums text-ink md:block">
+                  ₹{formatCurrency(item.cost)}
+                </div>
 
-                  {/* Segmented Control Touch Switcher */}
-                  <div className="flex items-center gap-1 bg-inset p-1 rounded-xl border border-line w-full sm:w-auto">
+                {/* Col 3: Raised Status Segmented Control */}
+                <div className="flex items-center justify-between gap-2 md:block">
+                  <div className="grid flex-1 grid-cols-3 items-center gap-0.5 rounded-xl bg-inset p-1 md:w-full">
                     <button
                       type="button"
                       disabled={isThisRowUpdating}
                       onClick={() => handleStatusUpdate(item.id, "pending")}
-                      className={`flex-1 sm:flex-initial min-h-[36px] px-3 py-1 text-[11px] font-bold rounded-lg transition-all active:scale-95 cursor-pointer disabled:opacity-50 ${
+                      className={[
+                        "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition-all disabled:opacity-50",
                         item.status === "pending"
-                          ? "bg-amber-500 text-white shadow-sm"
-                          : "text-ink-muted hover:text-ink"
-                      }`}
+                          ? "border border-line bg-card font-semibold text-ink shadow-2xs"
+                          : "font-medium text-ink-muted hover:text-ink",
+                      ].join(" ")}
                     >
-                      Pending
+                      {item.status === "pending" && (
+                        <span className="size-1.5 shrink-0 rounded-full bg-warning" />
+                      )}
+                      <span>Pending</span>
                     </button>
+
                     <button
                       type="button"
                       disabled={isThisRowUpdating}
                       onClick={() => handleStatusUpdate(item.id, "in_progress")}
-                      className={`flex-1 sm:flex-initial min-h-[36px] px-3 py-1 text-[11px] font-bold rounded-lg transition-all active:scale-95 cursor-pointer disabled:opacity-50 ${
+                      className={[
+                        "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition-all disabled:opacity-50",
                         item.status === "in_progress"
-                          ? "bg-blue-600 text-white shadow-sm"
-                          : "text-ink-muted hover:text-ink"
-                      }`}
+                          ? "border border-line bg-card font-semibold text-ink shadow-2xs"
+                          : "font-medium text-ink-muted hover:text-ink",
+                      ].join(" ")}
                     >
-                      In Progress
+                      {item.status === "in_progress" && (
+                        <span className="size-1.5 shrink-0 rounded-full bg-accent" />
+                      )}
+                      <span className="truncate">In progress</span>
                     </button>
+
                     <button
                       type="button"
                       disabled={isThisRowUpdating}
                       onClick={() => handleStatusUpdate(item.id, "done")}
-                      className={`flex-1 sm:flex-initial min-h-[36px] px-3 py-1 text-[11px] font-bold rounded-lg transition-all active:scale-95 cursor-pointer disabled:opacity-50 ${
+                      className={[
+                        "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition-all disabled:opacity-50",
                         item.status === "done"
-                          ? "bg-emerald-600 text-white shadow-sm"
-                          : "text-ink-muted hover:text-ink"
-                      }`}
+                          ? "border border-line bg-card font-semibold text-ink shadow-2xs"
+                          : "font-medium text-ink-muted hover:text-ink",
+                      ].join(" ")}
                     >
-                      Done
+                      {item.status === "done" && (
+                        <span className="size-1.5 shrink-0 rounded-full bg-success" />
+                      )}
+                      <span>Done</span>
                     </button>
                   </div>
+
+                  {/* Mobile Delete */}
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTargetId(item.id)}
+                    disabled={deleteItemMutation.isPending}
+                    className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-subtle transition-colors hover:bg-danger-light hover:text-danger md:hidden"
+                    title="Delete task"
+                    aria-label={`Delete ${item.item_name}`}
+                  >
+                    <Trash2 className="size-4" />
+                  </button>
+                </div>
+
+                {/* Col 4: Delete (Desktop) */}
+                <div className="hidden justify-end md:flex">
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTargetId(item.id)}
+                    disabled={deleteItemMutation.isPending}
+                    className="flex size-8 cursor-pointer items-center justify-center rounded-lg text-ink-subtle transition-colors hover:bg-danger-light hover:text-danger"
+                    title="Delete task"
+                    aria-label={`Delete ${item.item_name}`}
+                  >
+                    <Trash2 className="size-4" />
+                  </button>
                 </div>
               </div>
             );
           })}
         </div>
-      )}
+
+        {/* Footer Total Row */}
+        <div className="flex items-center justify-between border-t border-line bg-canvas/70 px-4 py-3 md:grid md:grid-cols-[minmax(0,1fr)_120px_280px_40px] md:gap-4">
+          <span className="text-xs font-medium text-ink-muted">
+            Total refurbishment
+          </span>
+          <span className="text-right font-mono text-sm font-bold tabular-nums text-ink">
+            ₹{formatCurrency(totalRefurbCost)}
+          </span>
+        </div>
+      </div>
 
       <ConfirmModal
         isOpen={!!deleteTargetId}
         onClose={() => setDeleteTargetId(null)}
         onConfirm={handleConfirmDelete}
         isLoading={deleteItemMutation.isPending}
-        title="Delete Workshop Task"
-        description="Are you sure you want to delete this refurbishment task? The cost will be removed from your vehicle landing calculations."
-        confirmText="Delete Task"
+        title="Delete workshop task"
+        description="Are you sure you want to delete this task? Its cost will be removed from the vehicle landing price."
+        confirmText="Delete task"
         cancelText="Cancel"
         variant="danger"
-        icon={<Trash2 className="h-5.5 w-5.5 stroke-[2.25px]" />}
+        icon={<Trash2 className="size-5 text-danger" strokeWidth={2} />}
       />
     </div>
   );

@@ -36,9 +36,6 @@ export function useLogin() {
 
       queryClient.setQueryData(queryKeys.me, loggedInUser);
 
-      // Perform a hard browser redirect using window.location.assign to clear
-      // router cache and guarantee fresh httpOnly cookies on the new dashboard document
-      // without violating React Compiler immutability rules.
       const targetUrl =
         loggedInUser.role === "owner"
           ? "/owner/dashboard"

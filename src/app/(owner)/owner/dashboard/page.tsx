@@ -5,22 +5,19 @@ import { QuickActions } from "@/src/features/dashboard/components/QuickActions";
 
 export default function DashboardPage() {
   return (
-    <div className="w-full space-y-6 select-none font-sans">
-      {/* Primary Intake Quick Action Bar */}
+    <div className="w-full space-y-5 font-sans">
+      {/* Quick Action Bar */}
       <QuickActions />
 
-      {/* TIER 1: Executive KPI Metrics Strip (4 Horizontal Status Cards) */}
+      {/* Tier 1: Core Stock KPI Strip */}
       <DashboardStats />
 
-      {/* TIER 2: Analytics & Operational Grid (70% / 30% Ratio) */}
-      <div className="grid grid-cols-1 lg:grid-cols-10 gap-5 items-stretch">
-        {/* Capital Overview (70% Width) */}
-        <div className="lg:col-span-7 flex">
+      {/* Tier 2: Capital Overview & Needs Attention */}
+      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12 lg:gap-5">
+        <div className="flex lg:col-span-8">
           <FinancialSnapshot />
         </div>
-
-        {/* Operational Attention & Risks (30% Width) */}
-        <div className="lg:col-span-3 flex">
+        <div className="flex lg:col-span-4">
           <NeedsAttention />
         </div>
       </div>

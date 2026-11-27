@@ -20,8 +20,8 @@ import {
   Loader2,
   Trash2,
 } from "lucide-react";
-
 import { ShowroomLogoControl } from "./showroom-logo-control";
+import { SubscriptionCard } from "./subscription-card";
 
 export function ProfileSettings() {
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
@@ -42,24 +42,20 @@ export function ProfileSettings() {
 
   if (isLoading) {
     return (
-      <div className="space-y-6 animate-pulse max-w-2xl font-sans">
-        <div className="h-44 rounded-xl bg-inset border border-line" />
-        <div className="h-64 rounded-xl bg-inset border border-line" />
+      <div className="w-full animate-pulse space-y-5 font-sans">
+        <div className="h-48 rounded-2xl border border-line bg-canvas" />
+        <div className="h-64 rounded-2xl border border-line bg-canvas" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 select-none font-sans max-w-4xl">
-      {/* ------------------------------------------------------------- */}
-      {/* PART 1: USER PROFILE (READONLY WITH PHOTO ACTION)             */}
-      {/* ------------------------------------------------------------- */}
-      <div className="rounded-xl border border-line/60 bg-card p-5 sm:p-6 space-y-6">
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-line/40 pb-5">
+    <div className="w-full space-y-5 font-sans select-none">
+      {/* Part 1: Owner Profile */}
+      <section className="space-y-5 rounded-2xl border border-line bg-canvas p-5 sm:p-6">
+        <div className="flex flex-col items-start justify-between gap-4 border-b border-line pb-5 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3.5">
-            {/* Interactive Profile Photo Avatar */}
-            <div className="relative group shrink-0">
+            <div className="group relative shrink-0">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -73,7 +69,7 @@ export function ProfileSettings() {
                   !removePhotoMutation.isPending &&
                   fileInputRef.current?.click()
                 }
-                className="relative flex h-14 w-14 items-center justify-center rounded-full bg-accent/10 border border-accent/20 text-accent font-bold text-xl overflow-hidden shrink-0 cursor-pointer transition-all hover:opacity-90"
+                className="relative flex size-14 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-accent-light font-heading text-xl font-bold text-accent transition-opacity hover:opacity-90"
                 title="Click to upload or change profile photo"
               >
                 {user?.photo_url ? (
@@ -81,24 +77,22 @@ export function ProfileSettings() {
                   <img
                     src={user.photo_url}
                     alt={user.name}
-                    className="h-full w-full object-cover rounded-full"
+                    className="size-full rounded-full object-cover"
                   />
                 ) : (
-                  <User className="h-7 w-7 stroke-[2.5px]" />
+                  <User className="size-6" strokeWidth={2} />
                 )}
 
-                {/* Hover overlay indicator */}
-                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-inverse opacity-0 transition-opacity group-hover:opacity-100">
                   {updatePhotoMutation.isPending ||
                   removePhotoMutation.isPending ? (
-                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <Loader2 className="size-5 animate-spin" />
                   ) : (
-                    <Camera className="h-5 w-5 stroke-[2.5px]" />
+                    <Camera className="size-5" strokeWidth={2} />
                   )}
                 </div>
               </div>
 
-              {/* Quick Remove Trash Icon Badge */}
               {user?.photo_url && (
                 <button
                   type="button"
@@ -110,218 +104,200 @@ export function ProfileSettings() {
                     removePhotoMutation.isPending ||
                     updatePhotoMutation.isPending
                   }
-                  className="absolute -top-1 -right-1 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-white shadow-md hover:bg-rose-700 transition-all cursor-pointer disabled:opacity-50"
+                  className="absolute -right-1 -top-1 z-10 flex size-5 cursor-pointer items-center justify-center rounded-full bg-danger text-inverse shadow-bento transition-opacity hover:opacity-90 disabled:opacity-50"
                   title="Remove profile photo"
+                  aria-label="Remove profile photo"
                 >
-                  <Trash2 className="h-3 w-3 stroke-[2.5px]" />
+                  <Trash2 className="size-3" strokeWidth={2.25} />
                 </button>
               )}
             </div>
 
             <div className="space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-base font-bold text-ink tracking-tight font-sans">
-                  {user?.name || "User Account Profile"}
-                </h3>
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider bg-accent/10 text-accent border border-accent/20 px-2 py-0.5 rounded-md">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-heading text-base font-bold tracking-tight text-ink">
+                  {user?.name || "Owner profile"}
+                </h2>
+                <span className="rounded-full bg-accent-light px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-accent">
                   {user?.role || "Owner"}
                 </span>
               </div>
               <p className="text-xs text-ink-muted">
-                Click photo avatar to update profile picture
+                Click your avatar to upload or change your profile photo.
               </p>
 
               {user?.photo_url && (
-                <div className="pt-0.5">
-                  <button
-                    type="button"
-                    onClick={() => removePhotoMutation.mutate()}
-                    disabled={
-                      removePhotoMutation.isPending ||
-                      updatePhotoMutation.isPending
-                    }
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-500 hover:text-rose-600 transition-colors cursor-pointer disabled:opacity-50"
-                  >
-                    {removePhotoMutation.isPending ? (
-                      <Loader2 className="h-3 w-3 animate-spin text-rose-500" />
-                    ) : (
-                      <Trash2 className="h-3 w-3 stroke-[2.5px]" />
-                    )}
-                    <span>Remove current photo</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => removePhotoMutation.mutate()}
+                  disabled={
+                    removePhotoMutation.isPending ||
+                    updatePhotoMutation.isPending
+                  }
+                  className="inline-flex cursor-pointer items-center gap-1 pt-0.5 text-[11px] font-semibold text-danger transition-opacity hover:opacity-80 disabled:opacity-50"
+                >
+                  {removePhotoMutation.isPending ? (
+                    <Loader2 className="size-3 animate-spin" />
+                  ) : (
+                    <Trash2 className="size-3" />
+                  )}
+                  <span>Remove photo</span>
+                </button>
               )}
             </div>
           </div>
 
-          {/* Clean SaaS Active Session Badge */}
-          <span className="text-xs font-semibold text-emerald-700 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5 self-start sm:self-auto">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            Active Session
+          <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-success-light px-3 py-1 text-xs font-semibold text-success sm:self-auto">
+            <span className="size-1.5 rounded-full bg-success" />
+            Active session
           </span>
         </div>
 
-        {/* Readonly Form Fields Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-          {/* Full Name */}
-          <div className="space-y-1">
-            <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-ink-subtle block">
-              Full Name
+        {/* Readonly Fields */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+          <div className="space-y-1.5">
+            <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+              Full name
             </label>
-            <div className="h-9.5 rounded-xl border border-line/60 bg-surface px-3.5 text-xs font-semibold text-ink flex items-center justify-between">
-              <span>{user?.name || "—"}</span>
-              <Lock className="h-3 w-3 text-ink-subtle/40 shrink-0 ml-2" />
+            <div className="flex h-10 items-center justify-between rounded-xl border border-line bg-card px-3.5 text-xs font-semibold text-ink">
+              <span className="truncate">{user?.name || "—"}</span>
+              <Lock className="ml-2 size-3.5 shrink-0 text-ink-subtle" />
             </div>
           </div>
 
-          {/* Phone Number */}
-          <div className="space-y-1">
-            <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-ink-subtle block">
-              Phone Number
+          <div className="space-y-1.5">
+            <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+              Phone number
             </label>
-            <div className="h-9.5 rounded-xl border border-line/60 bg-surface px-3.5 text-xs font-semibold text-ink flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Phone className="h-3.5 w-3.5 text-accent shrink-0" />
-                <span className="font-mono">+91 {user?.phone || "—"}</span>
-              </div>
-              <Lock className="h-3 w-3 text-ink-subtle/40 shrink-0 ml-2" />
+            <div className="flex h-10 items-center justify-between rounded-xl border border-line bg-card px-3.5 text-xs font-semibold text-ink">
+              <span className="flex items-center gap-2 font-mono">
+                <Phone className="size-3.5 shrink-0 text-ink-subtle" />
+                +91 {user?.phone || "—"}
+              </span>
+              <Lock className="ml-2 size-3.5 shrink-0 text-ink-subtle" />
             </div>
           </div>
 
-          {/* Access Role */}
-          <div className="space-y-1">
-            <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-ink-subtle block">
-              Access Privileges
+          <div className="space-y-1.5">
+            <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+              Access role
             </label>
-            <div className="h-9.5 rounded-xl border border-line/60 bg-surface px-3.5 text-xs font-semibold text-ink flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="h-3.5 w-3.5 text-accent shrink-0" />
-                <span className="capitalize">{user?.role} Access</span>
-              </div>
-              <Lock className="h-3 w-3 text-ink-subtle/40 shrink-0 ml-2" />
+            <div className="flex h-10 items-center justify-between rounded-xl border border-line bg-card px-3.5 text-xs font-semibold text-ink">
+              <span className="flex items-center gap-2 capitalize">
+                <ShieldCheck className="size-3.5 shrink-0 text-ink-subtle" />
+                {user?.role} access
+              </span>
+              <Lock className="ml-2 size-3.5 shrink-0 text-ink-subtle" />
             </div>
           </div>
         </div>
 
-        {/* Change PIN Action Row */}
-        <div className="pt-4 border-t border-line/40 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        {/* Change PIN Row */}
+        <div className="flex flex-col items-stretch justify-between gap-3 border-t border-line pt-4 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2 text-xs text-ink-muted">
-            <KeyRound className="h-4 w-4 text-accent shrink-0" />
-            <span className="font-medium text-ink-muted">
-              Security PIN used for quick authentication &amp; terminal actions
-            </span>
+            <KeyRound className="size-4 shrink-0 text-ink-subtle" />
+            <span>Your 6-digit PIN is used for signing in to your showroom.</span>
           </div>
 
           <button
             type="button"
             onClick={() => setIsPinModalOpen(true)}
-            className="h-8.5 px-4 rounded-xl bg-accent text-inverse hover:bg-accent-hover font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer w-full sm:w-auto shrink-0"
+            className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-cta px-4 py-2 text-xs font-semibold text-cta-ink shadow-bento transition-all hover:bg-cta-hover active:scale-[0.98] sm:w-auto"
           >
-            <KeyRound className="h-3.5 w-3.5" />
-            <span>Change Security PIN</span>
+            <KeyRound className="size-3.5" />
+            <span>Change PIN</span>
           </button>
         </div>
-      </div>
+      </section>
 
       <ChangePinModal
         isOpen={isPinModalOpen}
         onClose={() => setIsPinModalOpen(false)}
       />
 
-      {/* ------------------------------------------------------------- */}
-      {/* PART 2: SHOWROOM INFORMATION                                 */}
-      {/* ------------------------------------------------------------- */}
-      <div className="rounded-2xl border border-line/60 bg-card p-5 sm:p-6 space-y-6 shadow-2xs">
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-line/40 pb-5">
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 border border-accent/20 text-accent shrink-0 shadow-2xs">
-              <Building2 className="h-5 w-5 stroke-[2.25px]" />
-            </div>
+      {/* Part 2: Showroom Information */}
+      <section className="space-y-5 rounded-2xl border border-line bg-canvas p-5 sm:p-6">
+        <div className="flex flex-col items-start justify-between gap-3 border-b border-line pb-5 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-card text-ink">
+              <Building2 className="size-4.5" strokeWidth={1.75} />
+            </span>
             <div>
-              <h3 className="text-base font-bold text-ink tracking-tight font-sans">
-                Showroom Registry Information
-              </h3>
-              <p className="text-xs text-ink-muted mt-0.5">
-                Official dealership identity &amp; primary contact details
+              <h2 className="font-heading text-base font-bold tracking-tight text-ink">
+                Showroom details
+              </h2>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                Official showroom identity and primary contact details
               </p>
             </div>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-wider border border-line/60 px-2.5 py-1 rounded-lg bg-inset text-ink-subtle self-start sm:self-auto shrink-0">
-            <Lock className="h-3 w-3 text-ink-subtle/70" />
-            <span>Read-Only Identity</span>
+          <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-line bg-card px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle sm:self-auto">
+            <Lock className="size-3" />
+            <span>Read-only</span>
           </span>
         </div>
 
-        {/* Showroom Logo Control (Uploadable) */}
         <ShowroomLogoControl />
 
-        <div className="border-t border-line/40 pt-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-ink-subtle font-mono">
-              Dealership Contact &amp; Identity
-            </h4>
-          </div>
+        <div className="space-y-4 border-t border-line pt-5">
+          <h3 className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-subtle">
+            Contact &amp; address
+          </h3>
 
-          {/* Readonly Showroom Identity Fields Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Showroom Name */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-ink-subtle block">
-                Showroom Name
+              <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+                Showroom name
               </label>
-              <div className="h-10 rounded-xl border border-line/60 bg-surface px-3.5 text-xs font-semibold text-ink flex items-center justify-between shadow-2xs">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Building2 className="h-4 w-4 text-accent shrink-0 stroke-[2px]" />
-                  <span className="truncate">{config?.showroom_name || "Odoline Showroom"}</span>
-                </div>
-                <Lock className="h-3.5 w-3.5 text-ink-subtle/50 shrink-0 ml-2" />
-              </div>
-            </div>
-
-            {/* Showroom Phone */}
-            <div className="space-y-1.5">
-              <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-ink-subtle block">
-                Contact Phone
-              </label>
-              <div className="h-10 rounded-xl border border-line/60 bg-surface px-3.5 text-xs font-semibold text-ink flex items-center justify-between shadow-2xs">
-                <div className="flex items-center gap-2.5">
-                  <Phone className="h-4 w-4 text-accent shrink-0 stroke-[2px]" />
-                  <span className="font-mono">
-                    {config?.showroom_phone1
-                      ? `+91 ${config.showroom_phone1}`
-                      : "—"}
+              <div className="flex h-10 items-center justify-between rounded-xl border border-line bg-card px-3.5 text-xs font-semibold text-ink">
+                <span className="flex min-w-0 items-center gap-2">
+                  <Building2 className="size-3.5 shrink-0 text-ink-subtle" />
+                  <span className="truncate">
+                    {config?.showroom_name || "Odoline Showroom"}
                   </span>
-                </div>
-                <Lock className="h-3.5 w-3.5 text-ink-subtle/50 shrink-0 ml-2" />
+                </span>
+                <Lock className="ml-2 size-3.5 shrink-0 text-ink-subtle" />
               </div>
             </div>
 
-            {/* Showroom Address (Wide Spanning Field) */}
-            <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-[10px] font-mono font-bold uppercase tracking-wider text-ink-subtle block">
-                Primary Address
+            <div className="space-y-1.5">
+              <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+                Contact phone
               </label>
-              <div className="min-h-10 rounded-xl border border-line/60 bg-surface px-3.5 py-2.5 text-xs font-medium text-ink flex items-start justify-between gap-3 shadow-2xs">
-                <div className="flex items-start gap-2.5 flex-1 min-w-0">
-                  <MapPin className="h-4 w-4 text-accent shrink-0 stroke-[2px] mt-0.5" />
-                  <span className="leading-relaxed break-words font-semibold text-ink">
+              <div className="flex h-10 items-center justify-between rounded-xl border border-line bg-card px-3.5 text-xs font-semibold text-ink">
+                <span className="flex items-center gap-2 font-mono">
+                  <Phone className="size-3.5 shrink-0 text-ink-subtle" />
+                  {config?.showroom_phone1 ? `+91 ${config.showroom_phone1}` : "—"}
+                </span>
+                <Lock className="ml-2 size-3.5 shrink-0 text-ink-subtle" />
+              </div>
+            </div>
+
+            <div className="space-y-1.5 sm:col-span-2">
+              <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+                Address
+              </label>
+              <div className="flex min-h-10 items-start justify-between gap-3 rounded-xl border border-line bg-card px-3.5 py-2.5 text-xs font-medium text-ink">
+                <span className="flex min-w-0 flex-1 items-start gap-2">
+                  <MapPin className="mt-0.5 size-3.5 shrink-0 text-ink-subtle" />
+                  <span className="break-words leading-relaxed">
                     {config?.showroom_address || "—"}
                   </span>
-                </div>
-                <Lock className="h-3.5 w-3.5 text-ink-subtle/50 shrink-0 mt-0.5" />
+                </span>
+                <Lock className="mt-0.5 size-3.5 shrink-0 text-ink-subtle" />
               </div>
             </div>
           </div>
 
-          <p className="text-[11px] text-ink-muted pt-1 flex items-center gap-1.5">
-            <span className="h-1 w-1 rounded-full bg-accent shrink-0" />
-            <span>Dealership registry details are managed centrally. Contact platform administration to request official updates.</span>
+          <p className="text-[11px] text-ink-subtle">
+            Showroom registry details are managed centrally. Reach out to Odoline support if you need official updates.
           </p>
         </div>
-      </div>
+      </section>
+
+      {/* Part 3: Subscription & Ending Timeline */}
+      <SubscriptionCard subscription={config?.subscription} />
     </div>
   );
 }
-

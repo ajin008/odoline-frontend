@@ -153,6 +153,17 @@ export const endpoints = {
       logout: "/auth/logout",
       me: "/auth/me",
     },
+    dashboard: "/dashboard",
+    tenants: {
+      list: "/tenants",
+      create: "/tenants",
+      detail: (id: string) => `/tenants/${id}`,
+      suspend: (id: string) => `/tenants/${id}/suspend`,
+      reactivate: (id: string) => `/tenants/${id}/reactivate`,
+      payments: (id: string) => `/tenants/${id}/payments`,
+      resetOwnerPin: (id: string, ownerId: string) =>
+        `/tenants/${id}/owners/${ownerId}/reset-pin`,
+    },
   },
 } as const;
 

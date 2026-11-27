@@ -26,47 +26,39 @@ import type { LeadPriority } from "../types/lead-types";
 
 const PRIORITY_CONFIG: Record<
   LeadPriority,
-  { label: string; bgClass: string; textClass: string; borderClass: string }
+  { label: string; className: string }
 > = {
   very_hot: {
-    label: "Very Hot",
-    bgClass: "bg-red-500/10",
-    textClass: "text-red-500",
-    borderClass: "border-red-500/20",
+    label: "Very hot",
+    className: "bg-danger-light text-danger",
   },
   hot: {
     label: "Hot",
-    bgClass: "bg-amber-500/10",
-    textClass: "text-amber-500",
-    borderClass: "border-amber-500/20",
+    className: "bg-warning-light text-warning",
   },
   warm: {
     label: "Warm",
-    bgClass: "bg-yellow-500/10",
-    textClass: "text-yellow-600 dark:text-yellow-400",
-    borderClass: "border-yellow-500/20",
+    className: "bg-highlight-light text-ink",
   },
   cold: {
     label: "Cold",
-    bgClass: "bg-blue-500/10",
-    textClass: "text-blue-500",
-    borderClass: "border-blue-500/20",
+    className: "bg-inset text-ink-muted",
   },
 };
 
 const STAGE_LABELS: Record<string, string> = {
   new: "New",
   contacted: "Contacted",
-  test_drive: "Test Drive",
+  test_drive: "Test drive",
   discussion: "Discussion",
   won: "Won",
   lost: "Lost",
 };
 
 const SOURCE_LABELS: Record<string, string> = {
-  walk_in: "Walk-In",
+  walk_in: "Walk-in",
   whatsapp: "WhatsApp",
-  phone: "Phone Call",
+  phone: "Phone call",
   referral: "Referral",
   instagram: "Instagram",
   olx: "OLX",
@@ -88,7 +80,6 @@ export function UnassignedLeadsQueue() {
     loadCount: number;
   } | null>(null);
 
-  // Map staff load count for picker display
   const loadMap = new Map<string, number>();
   staffLoadList.forEach((item) => {
     loadMap.set(item.staff_id, item.active_lead_count);
@@ -174,17 +165,17 @@ export function UnassignedLeadsQueue() {
 
   if (isLoading) {
     return (
-      <div className="space-y-4 font-sans select-none animate-pulse">
+      <div className="animate-pulse space-y-3 font-sans select-none">
         {Array.from({ length: 3 }).map((_, i) => (
           <div
             key={i}
-            className="h-28 rounded-2xl border border-line bg-card p-4 space-y-3"
+            className="h-24 space-y-3 rounded-2xl border border-line bg-canvas p-4"
           >
-            <div className="flex justify-between items-center">
-              <div className="h-5 w-36 rounded bg-inset" />
-              <div className="h-5 w-20 rounded bg-inset" />
+            <div className="flex items-center justify-between">
+              <div className="h-4 w-36 rounded bg-inset" />
+              <div className="h-4 w-20 rounded bg-inset" />
             </div>
-            <div className="h-4 w-48 rounded bg-inset" />
+            <div className="h-3.5 w-48 rounded bg-inset" />
           </div>
         ))}
       </div>
@@ -193,20 +184,20 @@ export function UnassignedLeadsQueue() {
 
   if (isError) {
     return (
-      <div className="rounded-2xl border border-rose-500/20 bg-rose-500/5 p-5 font-sans select-none text-rose-600 space-y-3">
-        <div className="flex items-center gap-2.5">
-          <AlertCircle className="h-5 w-5 shrink-0" />
-          <h3 className="text-sm font-bold">Failed to load unassigned leads queue</h3>
+      <div className="space-y-3 rounded-2xl border border-danger/25 bg-danger-light p-5 font-sans text-danger select-none">
+        <div className="flex items-center gap-2">
+          <AlertCircle className="size-4.5 shrink-0" />
+          <h3 className="text-sm font-bold">Couldn&apos;t load unassigned leads</h3>
         </div>
-        <p className="text-xs text-rose-600/80">
-          An error occurred while fetching the unassigned queue. Please check your connection and try again.
+        <p className="text-xs opacity-90">
+          Something went wrong while fetching the queue. Please try again.
         </p>
         <button
           type="button"
           onClick={() => refetch()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition-colors cursor-pointer"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-cta px-3.5 py-1.5 text-xs font-semibold text-cta-ink transition-colors hover:bg-cta-hover"
         >
-          <RefreshCw className="h-3.5 w-3.5" />
+          <RefreshCw className="size-3.5" />
           <span>Retry</span>
         </button>
       </div>
@@ -215,16 +206,16 @@ export function UnassignedLeadsQueue() {
 
   if (leads.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-line bg-card p-12 text-center max-w-md mx-auto my-6 select-none space-y-3">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-          <CheckCircle2 className="h-6 w-6 stroke-[2.25px]" />
+      <div className="mx-auto my-8 max-w-md space-y-3 rounded-2xl border border-dashed border-line bg-canvas p-10 text-center select-none">
+        <div className="mx-auto grid size-11 place-items-center rounded-xl bg-success-light text-success">
+          <CheckCircle2 className="size-5" strokeWidth={2} />
         </div>
         <div className="space-y-1">
-          <h3 className="text-base font-bold text-ink font-heading">
-            No unassigned leads 🎉
+          <h3 className="font-heading text-base font-bold tracking-tight text-ink">
+            All leads assigned
           </h3>
-          <p className="text-xs text-ink-subtle">
-            All customer leads are currently assigned to active sales representatives.
+          <p className="text-xs text-ink-muted">
+            Every open enquiry is currently assigned to a sales team member.
           </p>
         </div>
       </div>
@@ -233,31 +224,29 @@ export function UnassignedLeadsQueue() {
 
   return (
     <div className="space-y-4 font-sans select-none">
-      {/* ------------------------------------------------------------- */}
-      {/* HEADER CONTROL BAR (Select All + Queue Count + Assign All)   */}
-      {/* ------------------------------------------------------------- */}
-      <div className="rounded-2xl border border-line/60 bg-card p-3.5 sm:p-4 space-y-3 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          {/* Checkbox: Select All & Queue Count */}
+      {/* Control Bar */}
+      <div className="space-y-3 rounded-2xl border border-line bg-canvas p-3.5 sm:p-4">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
-            <label className="flex items-center gap-2 text-xs font-semibold text-ink hover:text-accent transition-colors cursor-pointer select-none">
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-ink transition-colors hover:text-accent">
               <input
                 type="checkbox"
                 checked={isAllSelected}
                 onChange={handleToggleSelectAll}
-                className="h-4 w-4 rounded border-line text-accent focus:ring-accent cursor-pointer"
+                className="size-4 cursor-pointer rounded border-line accent-accent"
               />
-              <span>Select All</span>
+              <span>Select all</span>
             </label>
 
-            <span className="text-xs text-ink-subtle">·</span>
-            <span className="text-xs font-bold text-ink font-mono">
+            <span className="text-xs text-ink-subtle" aria-hidden="true">
+              ·
+            </span>
+            <span className="font-mono text-xs font-semibold tabular-nums text-ink-muted">
               {leads.length} {leads.length === 1 ? "unassigned lead" : "unassigned leads"}
             </span>
           </div>
 
-          {/* Option 1: Assign All to... Rep Picker (Server-side assign_all) */}
-          <div className="relative shrink-0 w-full sm:w-auto">
+          <div className="relative w-full shrink-0 sm:w-auto">
             <select
               value=""
               onChange={(e) => {
@@ -273,24 +262,24 @@ export function UnassignedLeadsQueue() {
                 }
               }}
               disabled={bulkAssignMutation.isPending}
-              className="w-full sm:w-auto h-8.5 appearance-none rounded-xl border border-line/60 bg-surface pl-3 pr-8 text-xs font-bold text-ink transition-colors hover:border-line focus:border-accent focus:outline-none cursor-pointer disabled:opacity-50"
+              className="h-9 w-full cursor-pointer appearance-none rounded-full border border-line bg-card pl-3.5 pr-8 text-xs font-semibold text-ink transition-colors hover:border-line-focus focus:border-accent focus:outline-none disabled:opacity-50 sm:w-auto"
             >
-              <option value="">Assign all to...</option>
+              <option value="">Assign all to…</option>
               {repPickerOptions.map((rep) => (
                 <option key={rep.id} value={rep.id}>
                   {rep.label}
                 </option>
               ))}
             </select>
-            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-ink-subtle" />
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-3.5 -translate-y-1/2 text-ink-subtle" />
           </div>
         </div>
 
-        {/* Option 2: Multi-Select Bulk Action Bar (Visible when >= 1 selected) */}
+        {/* Multi-Select Bulk Action Bar */}
         {selectedLeadIds.length > 0 && (
-          <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-accent/10 border border-accent/30 text-xs text-accent font-bold animate-in fade-in-50">
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-accent-light px-3.5 py-2.5 text-xs font-semibold text-ink">
             <div className="flex items-center gap-2">
-              <UserCheck className="h-4 w-4 shrink-0" />
+              <UserCheck className="size-4 shrink-0 text-accent" />
               <span>{selectedLeadIds.length} selected</span>
             </div>
 
@@ -300,40 +289,38 @@ export function UnassignedLeadsQueue() {
                   value=""
                   onChange={(e) => handleBulkAssignSelected(e.target.value)}
                   disabled={bulkAssignMutation.isPending}
-                  className="h-8 appearance-none rounded-lg bg-accent text-inverse font-bold px-3 pr-7 text-xs transition-opacity hover:opacity-90 cursor-pointer disabled:opacity-50"
+                  className="h-8 cursor-pointer appearance-none rounded-full bg-cta pl-3.5 pr-7 text-xs font-semibold text-cta-ink transition-colors hover:bg-cta-hover disabled:opacity-50"
                 >
-                  <option value="" className="bg-card text-ink font-semibold">
-                    Assign selected to...
+                  <option value="" className="bg-card text-ink">
+                    Assign selected to…
                   </option>
                   {repPickerOptions.map((rep) => (
-                    <option key={rep.id} value={rep.id} className="bg-card text-ink font-semibold">
+                    <option key={rep.id} value={rep.id} className="bg-card text-ink">
                       {rep.label}
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-inverse" />
+                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 size-3 -translate-y-1/2 text-cta-ink" />
               </div>
 
               <button
                 type="button"
                 onClick={() => setSelectedLeadIds([])}
-                className="text-ink-subtle hover:text-ink transition-colors p-1"
-                title="Clear selection"
+                className="cursor-pointer rounded-full p-1 text-ink-subtle transition-colors hover:bg-card hover:text-ink"
+                aria-label="Clear selection"
               >
-                <X className="h-4 w-4" />
+                <X className="size-4" />
               </button>
             </div>
           </div>
         )}
       </div>
 
-      {/* ------------------------------------------------------------- */}
-      {/* UNASSIGNED QUEUE CARDS LIST                                    */}
-      {/* ------------------------------------------------------------- */}
-      <div className="rounded-2xl border border-line bg-card overflow-hidden divide-y divide-line/60 shadow-xs">
+      {/* Queue Rows */}
+      <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-canvas">
         {leads.map((lead) => {
           const customerName = lead.customer?.name || "Customer";
-          const customerPhone = lead.customer?.phone || "N/A";
+          const customerPhone = lead.customer?.phone || "No phone";
           const priority = PRIORITY_CONFIG[lead.priority] || PRIORITY_CONFIG.warm;
           const stageLabel = STAGE_LABELS[lead.stage] || lead.stage;
           const sourceLabel = SOURCE_LABELS[lead.source] || lead.source;
@@ -355,71 +342,73 @@ export function UnassignedLeadsQueue() {
           return (
             <div
               key={lead.id}
-              className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 transition-colors font-sans ${
-                isSelected ? "bg-accent/5" : "hover:bg-inset/50"
-              }`}
+              className={[
+                "flex flex-col justify-between gap-3 p-4 transition-colors sm:flex-row sm:items-center",
+                isSelected ? "bg-accent-light/50" : "hover:bg-card/70",
+              ].join(" ")}
             >
-              {/* Left Column: Checkbox + Customer Info, Badges, Due State */}
-              <div className="flex items-start gap-3 min-w-0 flex-1">
+              {/* Left: Checkbox + Customer Info */}
+              <div className="flex min-w-0 flex-1 items-start gap-3">
                 <input
                   type="checkbox"
                   checked={isSelected}
                   onChange={() => handleToggleSelectLead(lead.id)}
-                  className="mt-1 h-4 w-4 rounded border-line text-accent focus:ring-accent cursor-pointer shrink-0"
+                  className="mt-1 size-4 shrink-0 cursor-pointer rounded border-line accent-accent"
                 />
 
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-600 font-bold shrink-0 text-sm">
+                <div className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-light font-heading text-xs font-bold text-accent">
                   {customerName.charAt(0).toUpperCase()}
                 </div>
 
-                <div className="min-w-0 space-y-1 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <Link
                       href={`/owner/crm/leads/${lead.id}`}
-                      className="text-sm font-bold text-ink hover:text-accent truncate"
+                      className="truncate text-sm font-bold text-ink transition-colors hover:text-accent"
                     >
                       {customerName}
                     </Link>
 
                     <span
-                      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${priority.bgClass} ${priority.textClass} ${priority.borderClass}`}
+                      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${priority.className}`}
                     >
                       {priority.label}
                     </span>
 
-                    <span className="inline-flex items-center rounded-md bg-surface border border-line px-2 py-0.5 text-[10px] font-medium text-ink">
+                    <span className="inline-flex items-center rounded-full border border-line bg-card px-2 py-0.5 text-[10px] font-medium text-ink-muted">
                       {stageLabel}
                     </span>
 
-                    <span className="inline-flex items-center rounded-md bg-inset border border-line/60 px-2 py-0.5 text-[10px] font-medium text-ink-subtle">
+                    <span className="inline-flex items-center rounded-full bg-inset px-2 py-0.5 text-[10px] font-medium text-ink-subtle">
                       {sourceLabel}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-3 text-xs text-ink-subtle flex-wrap font-mono">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] text-ink-subtle">
                     <span>{customerPhone}</span>
-                    <span>·</span>
-                    <span>Created: {createdDateStr}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>Added {createdDateStr}</span>
 
                     {nextFu && (
                       <>
-                        <span>·</span>
+                        <span aria-hidden="true">·</span>
                         <span
-                          className={`inline-flex items-center gap-1 font-semibold text-[11px] ${
+                          className={[
+                            "inline-flex items-center gap-1 font-sans text-[11px] font-semibold",
                             isOverdue
-                              ? "text-rose-500 font-bold"
+                              ? "text-danger"
                               : isDueToday
-                              ? "text-amber-500 font-bold"
-                              : "text-ink-subtle"
-                          }`}
+                                ? "text-warning"
+                                : "text-ink-subtle",
+                          ].join(" ")}
                         >
-                          <Clock className="h-3 w-3" />
+                          <Clock className="size-3" />
                           <span>
                             {isOverdue
                               ? "Overdue"
                               : isDueToday
-                              ? "Due Today"
-                              : `Due ${formatISTDateTime(nextFu.due_at)}`}
+                                ? "Due today"
+                                : `Due ${formatISTDateTime(nextFu.due_at)}`}
                           </span>
                         </span>
                       </>
@@ -428,21 +417,21 @@ export function UnassignedLeadsQueue() {
                 </div>
               </div>
 
-              {/* Right Column: Per-card Single Assign Dropdown */}
-              <div className="shrink-0 w-full sm:w-56">
+              {/* Right: Single Assign Picker */}
+              <div className="w-full shrink-0 sm:w-56">
                 <CustomSelect
                   options={repPickerOptions.map((staff) => ({
                     value: staff.id,
                     label: staff.name,
                     description: `${staff.activeCount} active lead${staff.activeCount === 1 ? "" : "s"}`,
-                    icon: <UserCheck className="h-3.5 w-3.5 text-accent" />,
+                    icon: <UserCheck className="size-3.5 text-ink-muted" />,
                   }))}
                   value=""
                   disabled={isCurrentlyAssigning || bulkAssignMutation.isPending}
                   onChange={(staffId) => handleAssignSingle(lead.id, staffId)}
-                  placeholder={isCurrentlyAssigning ? "Assigning..." : "Assign to sales rep..."}
+                  placeholder={isCurrentlyAssigning ? "Assigning…" : "Assign to sales rep…"}
                   className="w-full"
-                  buttonClassName="w-full h-9 bg-surface text-xs font-semibold text-ink rounded-xl border border-line hover:border-accent"
+                  buttonClassName="w-full h-9 bg-card text-xs font-semibold text-ink rounded-full border border-line hover:border-line-focus"
                 />
               </div>
             </div>
@@ -450,41 +439,47 @@ export function UnassignedLeadsQueue() {
         })}
       </div>
 
-      {/* ------------------------------------------------------------- */}
-      {/* OPTION 1: ASSIGN ALL CONFIRMATION MODAL                       */}
-      {/* ------------------------------------------------------------- */}
+      {/* Assign All Confirmation Modal */}
       {confirmAssignAllStaff && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-2xl border border-line bg-card p-5 shadow-xl space-y-4 font-sans animate-in fade-in-50 zoom-in-95">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md space-y-4 rounded-2xl border border-line bg-elevated p-5 font-sans shadow-float">
             <div className="flex items-center justify-between border-b border-line pb-3">
-              <h4 className="text-sm font-bold text-ink flex items-center gap-2">
-                <UserCheck className="h-4 w-4 text-accent" />
-                Confirm Bulk Assignment
+              <h4 className="flex items-center gap-2 font-heading text-base font-bold text-ink">
+                <UserCheck className="size-4 text-accent" />
+                Confirm bulk assignment
               </h4>
               <button
                 type="button"
                 onClick={() => setConfirmAssignAllStaff(null)}
-                className="text-ink-subtle hover:text-ink transition-colors p-1 cursor-pointer"
+                className="cursor-pointer rounded-full p-1 text-ink-subtle transition-colors hover:bg-inset hover:text-ink"
+                aria-label="Close modal"
               >
-                <X className="h-4 w-4" />
+                <X className="size-4" />
               </button>
             </div>
 
-            <div className="space-y-2 text-xs text-ink">
-              <p className="font-semibold text-sm">
-                Assign all <span className="font-bold text-accent">{leads.length}</span> unassigned leads to{" "}
+            <div className="space-y-2.5 text-xs text-ink">
+              <p className="text-sm font-semibold">
+                Assign all{" "}
+                <span className="font-mono font-bold text-accent">{leads.length}</span>{" "}
+                unassigned leads to{" "}
                 <span className="font-bold">{confirmAssignAllStaff.name}</span>?
               </p>
-              <p className="text-ink-subtle">
-                Current active load for {confirmAssignAllStaff.name}:{" "}
-                <span className="font-bold text-ink">{confirmAssignAllStaff.loadCount} leads</span>.
+              <p className="text-ink-muted">
+                Current active load:{" "}
+                <span className="font-mono font-semibold text-ink">
+                  {confirmAssignAllStaff.loadCount} leads
+                </span>
               </p>
 
-              <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-amber-700 dark:text-amber-300 text-[11px] space-y-1">
-                <p className="font-bold flex items-center gap-1">
-                  <ShieldAlert className="h-3.5 w-3.5" /> Notice
+              <div className="space-y-1 rounded-xl bg-warning-light p-3 text-[11px] text-warning">
+                <p className="flex items-center gap-1.5 font-semibold">
+                  <ShieldAlert className="size-3.5 shrink-0" />
+                  Note
                 </p>
-                <p>This action will assign all currently open unassigned leads to this representative server-side.</p>
+                <p>
+                  All currently open unassigned leads will be assigned to this team member immediately.
+                </p>
               </div>
             </div>
 
@@ -493,7 +488,7 @@ export function UnassignedLeadsQueue() {
                 type="button"
                 onClick={() => setConfirmAssignAllStaff(null)}
                 disabled={bulkAssignMutation.isPending}
-                className="rounded-lg border border-line px-3.5 py-2 text-xs font-medium text-ink hover:bg-hover transition-colors cursor-pointer"
+                className="cursor-pointer rounded-full border border-line bg-card px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-line-focus"
               >
                 Cancel
               </button>
@@ -501,12 +496,12 @@ export function UnassignedLeadsQueue() {
                 type="button"
                 onClick={handleConfirmAssignAll}
                 disabled={bulkAssignMutation.isPending}
-                className="flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-inverse shadow-sm hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer"
+                className="flex cursor-pointer items-center gap-1.5 rounded-full bg-cta px-4 py-2 text-xs font-semibold text-cta-ink shadow-bento transition-colors hover:bg-cta-hover disabled:opacity-50"
               >
                 {bulkAssignMutation.isPending && (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="size-3.5 animate-spin" />
                 )}
-                <span>Confirm &amp; Assign All</span>
+                <span>Assign all</span>
               </button>
             </div>
           </div>

@@ -23,47 +23,39 @@ interface LeadCardProps {
 
 const PRIORITY_CONFIG: Record<
   LeadPriority,
-  { label: string; bgClass: string; textClass: string; borderClass: string }
+  { label: string; className: string }
 > = {
   very_hot: {
-    label: "Very Hot",
-    bgClass: "bg-red-500/10",
-    textClass: "text-red-500",
-    borderClass: "border-red-500/20",
+    label: "Very hot",
+    className: "bg-danger-light text-danger",
   },
   hot: {
     label: "Hot",
-    bgClass: "bg-amber-500/10",
-    textClass: "text-amber-500",
-    borderClass: "border-amber-500/20",
+    className: "bg-warning-light text-warning",
   },
   warm: {
     label: "Warm",
-    bgClass: "bg-yellow-500/10",
-    textClass: "text-yellow-600 dark:text-yellow-400",
-    borderClass: "border-yellow-500/20",
+    className: "bg-highlight-light text-ink",
   },
   cold: {
     label: "Cold",
-    bgClass: "bg-blue-500/10",
-    textClass: "text-blue-500",
-    borderClass: "border-blue-500/20",
+    className: "bg-inset text-ink-muted",
   },
 };
 
 const STAGE_LABELS: Record<string, string> = {
-  new: "New Lead",
+  new: "New",
   contacted: "Contacted",
-  test_drive: "Test Drive",
+  test_drive: "Test drive",
   discussion: "Discussion",
   won: "Won",
   lost: "Lost",
 };
 
 const SOURCE_LABELS: Record<string, string> = {
-  walk_in: "Walk In",
+  walk_in: "Walk-in",
   whatsapp: "WhatsApp",
-  phone: "Phone Call",
+  phone: "Phone call",
   referral: "Referral",
   instagram: "Instagram",
   olx: "OLX",
@@ -80,14 +72,19 @@ function formatCurrency(amountStr?: string | null): string {
   return `₹${num.toLocaleString("en-IN")}`;
 }
 
-export function LeadCard({ lead, onClick, showAssignedRep, href }: LeadCardProps) {
+export function LeadCard({
+  lead,
+  onClick,
+  showAssignedRep,
+  href,
+}: LeadCardProps) {
   const isWon = lead.stage === "won";
   const isLost = lead.stage === "lost";
   const priority = PRIORITY_CONFIG[lead.priority] || PRIORITY_CONFIG.warm;
   const linkTarget = href || `/staff/leads/${lead.id}`;
 
   const customerName = lead.customer?.name || "Customer";
-  const customerPhone = lead.customer?.phone || "N/A";
+  const customerPhone = lead.customer?.phone || "No phone";
   const stageLabel = STAGE_LABELS[lead.stage] || lead.stage;
   const sourceLabel = SOURCE_LABELS[lead.source] || lead.source;
 
@@ -95,14 +92,13 @@ export function LeadCard({ lead, onClick, showAssignedRep, href }: LeadCardProps
   const maxBudget = formatCurrency(lead.budget_max);
   let budgetDisplay = "";
   if (minBudget && maxBudget) {
-    budgetDisplay = `${minBudget} - ${maxBudget}`;
+    budgetDisplay = `${minBudget} – ${maxBudget}`;
   } else if (minBudget) {
     budgetDisplay = `From ${minBudget}`;
   } else if (maxBudget) {
     budgetDisplay = `Up to ${maxBudget}`;
   }
 
-  // Format dates
   const createdDateStr = new Date(lead.created_at).toLocaleDateString("en-IN", {
     day: "numeric",
     month: "short",
@@ -126,67 +122,66 @@ export function LeadCard({ lead, onClick, showAssignedRep, href }: LeadCardProps
     : null;
 
   const cardContent = (
-    <div className="group relative flex flex-col justify-between rounded-xl border border-line bg-card p-4 transition-all duration-200 hover:border-accent/40 hover:shadow-md select-none font-sans cursor-pointer h-full">
+    <div className="group flex h-full cursor-pointer flex-col justify-between rounded-2xl border border-line bg-canvas p-4 font-sans transition-all duration-200 hover:-translate-y-0.5 hover:border-line-focus hover:shadow-bento select-none">
       <div className="space-y-3">
-        {/* Header: Customer Name & Status / Priority Badge */}
+        {/* Header: Avatar, Name, Phone & Priority/Status */}
         <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-inset border border-line text-ink-subtle shrink-0 group-hover:border-accent/30 group-hover:text-accent transition-colors">
-              <User className="h-4 w-4 stroke-[2px]" />
-            </div>
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-light font-heading text-xs font-bold text-accent">
+              {customerName.charAt(0).toUpperCase()}
+            </span>
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-ink truncate font-sans group-hover:text-accent transition-colors">
+              <h3 className="truncate font-heading text-sm font-bold text-ink transition-colors group-hover:text-accent">
                 {customerName}
               </h3>
-              <div className="flex items-center gap-1 text-xs text-ink-subtle">
-                <Phone className="h-3 w-3 shrink-0" />
+              <div className="flex items-center gap-1 font-mono text-[11px] text-ink-subtle">
+                <Phone className="size-3 shrink-0" />
                 <span className="truncate">{customerPhone}</span>
               </div>
             </div>
           </div>
 
-          {/* Badges based on stage status */}
           {isWon ? (
-            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 shrink-0">
-              <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-              <span>Won Deal</span>
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-light px-2.5 py-0.5 text-[10px] font-semibold text-success">
+              <CheckCircle2 className="size-3" />
+              <span>Won</span>
             </span>
           ) : isLost ? (
-            <span className="inline-flex items-center gap-1 rounded-md border border-rose-500/20 bg-rose-500/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400 shrink-0">
-              <XCircle className="h-3 w-3 text-rose-600 dark:text-rose-400" />
-              <span>Lost Lead</span>
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-danger-light px-2.5 py-0.5 text-[10px] font-semibold text-danger">
+              <XCircle className="size-3" />
+              <span>Lost</span>
             </span>
           ) : (
             <span
-              className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider ${priority.bgClass} ${priority.textClass} ${priority.borderClass} shrink-0`}
+              className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${priority.className}`}
             >
               {priority.label}
             </span>
           )}
         </div>
 
-        {/* WON CARD Variant Specific Details */}
+        {/* Won Details */}
         {isWon && (
-          <div className="rounded-md border border-emerald-500/20 bg-emerald-500/5 p-2.5 space-y-1.5 text-xs">
-            <div className="flex items-center justify-between gap-1">
-              <span className="font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
-                <CarIcon className="h-3.5 w-3.5" />
+          <div className="space-y-1.5 rounded-xl border border-line bg-card p-3 text-xs">
+            <div className="flex items-center gap-1.5 font-heading font-bold text-ink">
+              <CarIcon className="size-3.5 shrink-0 text-success" />
+              <span className="truncate">
                 {lead.won_car
                   ? `${lead.won_car.year} ${lead.won_car.make} ${lead.won_car.model}`
-                  : "Purchased Vehicle"}
+                  : "Purchased vehicle"}
               </span>
             </div>
 
             {lead.won_car?.reg_number && (
-              <p className="text-[11px] font-mono text-ink-subtle">
-                Reg: {lead.won_car.reg_number}
+              <p className="font-mono text-[11px] text-ink-subtle">
+                {lead.won_car.reg_number}
               </p>
             )}
 
             {lead.won_price && (
-              <div className="flex items-center justify-between text-xs pt-1 border-t border-emerald-500/15">
-                <span className="text-ink-subtle">Deal Amount:</span>
-                <span className="font-bold text-ink font-mono">
+              <div className="flex items-center justify-between border-t border-line pt-1.5">
+                <span className="text-[11px] text-ink-subtle">Deal value</span>
+                <span className="font-mono text-xs font-bold tabular-nums text-success">
                   {formatCurrency(lead.won_price)}
                 </span>
               </div>
@@ -194,47 +189,45 @@ export function LeadCard({ lead, onClick, showAssignedRep, href }: LeadCardProps
           </div>
         )}
 
-        {/* LOST CARD Variant Specific Details */}
+        {/* Lost Details */}
         {isLost && (
-          <div className="rounded-md border border-rose-500/20 bg-rose-500/5 p-2.5 space-y-1 text-xs">
-            <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 block">
-              Reason for Loss:
+          <div className="space-y-1 rounded-xl border border-line bg-card p-3 text-xs">
+            <span className="block text-[11px] font-semibold text-danger">
+              Reason for loss
             </span>
-            <p className="text-xs text-ink italic leading-relaxed">
-              &ldquo;{lead.lost_reason || "No reason specified"}&rdquo;
+            <p className="line-clamp-2 text-xs leading-relaxed text-ink-muted">
+              {lead.lost_reason || "No reason specified"}
             </p>
           </div>
         )}
 
-        {/* ACTIVE CARD Details (Stage, Source, Budget) */}
+        {/* Active Details */}
         {!isWon && !isLost && (
           <>
-            <div className="flex items-center gap-2 text-xs">
-              <span className="inline-flex items-center rounded-md bg-surface border border-line px-2 py-0.5 font-medium text-ink">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="inline-flex items-center rounded-full border border-line bg-card px-2.5 py-0.5 text-[11px] font-semibold text-ink">
                 {stageLabel}
               </span>
-              <span className="inline-flex items-center gap-1 text-ink-muted">
-                <Globe className="h-3 w-3 text-ink-subtle" />
-                {sourceLabel}
+              <span className="inline-flex items-center gap-1 text-[11px] text-ink-muted">
+                <Globe className="size-3 text-ink-subtle" />
+                <span>{sourceLabel}</span>
                 {lead.source_note && (
-                  <span className="text-ink-subtle italic">
-                    ({lead.source_note})
-                  </span>
+                  <span className="text-ink-subtle">({lead.source_note})</span>
                 )}
               </span>
             </div>
 
             {budgetDisplay && (
-              <div className="flex items-center gap-1.5 text-xs text-ink-muted bg-inset/50 rounded-md p-2 border border-line/40">
-                <IndianRupee className="h-3.5 w-3.5 text-accent shrink-0" />
-                <span className="font-semibold text-ink font-mono">
+              <div className="flex items-center gap-1.5 rounded-xl border border-line bg-card px-3 py-2 text-xs">
+                <IndianRupee className="size-3.5 shrink-0 text-ink-subtle" />
+                <span className="font-mono font-semibold tabular-nums text-ink">
                   {budgetDisplay}
                 </span>
               </div>
             )}
 
             {lead.remark && (
-              <p className="text-xs text-ink-subtle line-clamp-2 italic">
+              <p className="line-clamp-2 text-xs text-ink-muted">
                 &ldquo;{lead.remark}&rdquo;
               </p>
             )}
@@ -242,34 +235,31 @@ export function LeadCard({ lead, onClick, showAssignedRep, href }: LeadCardProps
         )}
       </div>
 
-      {/* Footer Date Line & Optional Assigned Rep Badge */}
-      <div className="mt-4 pt-3 border-t border-line/50 flex items-center justify-between gap-2 text-[11px] text-ink-subtle">
-        <div className="flex items-center gap-1 min-w-0">
-          <Calendar className="h-3 w-3 shrink-0" />
+      {/* Footer: Date & Assigned Rep */}
+      <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3 text-[11px] text-ink-subtle">
+        <div className="flex min-w-0 items-center gap-1 font-mono text-[10px]">
+          <Calendar className="size-3 shrink-0" />
           <span className="truncate">
-            {isWon && wonDateStr ? (
-              `Closed Won ${wonDateStr}`
-            ) : isLost && lostDateStr ? (
-              `Closed Lost ${lostDateStr}`
-            ) : (
-              `Added ${createdDateStr}`
-            )}
+            {isWon && wonDateStr
+              ? `Won ${wonDateStr}`
+              : isLost && lostDateStr
+                ? `Lost ${lostDateStr}`
+                : `Added ${createdDateStr}`}
           </span>
         </div>
 
-        {showAssignedRep && (
-          lead.assigned_rep?.name ? (
-            <span className="inline-flex items-center gap-1 font-semibold text-accent bg-accent/10 border border-accent/25 px-2 py-0.5 rounded-md text-[11px] shrink-0 max-w-[160px] shadow-2xs">
-              <User className="h-3 w-3 text-accent shrink-0 stroke-[2.25px]" />
-              <span className="truncate">Rep: {lead.assigned_rep.name}</span>
+        {showAssignedRep &&
+          (lead.assigned_rep?.name ? (
+            <span className="inline-flex max-w-[140px] shrink-0 items-center gap-1 rounded-full bg-accent-light px-2 py-0.5 text-[10px] font-semibold text-accent">
+              <User className="size-3 shrink-0" />
+              <span className="truncate">{lead.assigned_rep.name}</span>
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 font-medium text-ink-subtle bg-inset border border-line/60 px-2 py-0.5 rounded-md text-[11px] shrink-0 shadow-2xs">
-              <UserX className="h-3 w-3 text-ink-subtle/70 shrink-0 stroke-[2px]" />
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-inset px-2 py-0.5 text-[10px] font-medium text-ink-subtle">
+              <UserX className="size-3 shrink-0" />
               <span>Unassigned</span>
             </span>
-          )
-        )}
+          ))}
       </div>
     </div>
   );

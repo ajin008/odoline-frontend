@@ -2,23 +2,18 @@ import { Suspense } from "react";
 import { SettingsShell } from "@/src/features/settings/components/settings-shell";
 
 export const metadata = {
-  title: "Settings | Owner Terminal",
-  description: "Manage owner profile credentials and system data exports.",
+  title: "Settings | Odoline",
+  description:
+    "Manage your owner profile, showroom geofence, and department schedules.",
 };
 
-/**
- * Server Component: Owner Settings Page
- *
- * Keeps page.tsx pure Server-side (no 'use client' directive).
- * Mounts client-interactive SettingsShell wrapped in Suspense for searchParams hydration.
- */
 export default function SettingsPage() {
   return (
     <Suspense
       fallback={
-        <div className="w-full space-y-4 animate-pulse">
-          <div className="h-10 w-48 rounded-lg bg-inset border border-line/40" />
-          <div className="h-64 w-full rounded-xl bg-inset border border-line/40" />
+        <div className="w-full animate-pulse space-y-4">
+          <div className="h-10 w-48 rounded-xl border border-line bg-inset" />
+          <div className="h-64 w-full rounded-2xl border border-line bg-inset" />
         </div>
       }
     >

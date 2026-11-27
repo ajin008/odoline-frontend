@@ -14,22 +14,23 @@ export default function StaffLeadsPage() {
   return (
     <div className="w-full space-y-5 font-sans select-none">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line/60 pb-4">
-        <div className="space-y-1">
-          <h1 className="text-xl font-bold tracking-tight text-ink font-sans">
-            Customer Leads &amp; Enquiries
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+        <div className="min-w-0">
+          <h1 className="font-heading text-xl font-extrabold tracking-[-0.025em] text-ink sm:text-2xl">
+            Customer Leads
           </h1>
-          <p className="text-xs text-ink-muted">
-            Manage buyer leads, follow-ups, test drives, and customer contacts.
+          <p className="mt-0.5 text-xs text-ink-muted">
+            Manage buyer enquiries, follow-ups, test drives, and customer contacts.
           </p>
         </div>
 
         <button
+          type="button"
           onClick={() => setIsModalOpen(true)}
-          className="hidden sm:inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-xs font-semibold text-inverse shadow-sm hover:opacity-90 transition-opacity shrink-0 cursor-pointer"
+          className="hidden shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-cta px-4 py-2 text-xs font-semibold text-cta-ink shadow-bento transition-all hover:bg-cta-hover active:scale-[0.98] sm:inline-flex"
         >
-          <UserPlus className="h-4 w-4 stroke-[2.5px]" />
-          <span>Add Lead</span>
+          <UserPlus className="size-3.5" strokeWidth={2.25} />
+          <span>Add lead</span>
         </button>
       </div>
 

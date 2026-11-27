@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useLead } from "../hooks/use-lead";
 import { useLeadStageHistory } from "../hooks/use-lead-stage";
@@ -11,26 +11,21 @@ import { LeadFollowUps } from "./lead-follow-ups";
 import { LeadInterestedCars } from "./lead-interested-cars";
 import type { LeadPriority } from "../types/lead-types";
 import { CustomSelect } from "@/src/components/ui/custom-select";
-import { Badge } from "@/src/components/ui/badge";
 import {
   ArrowLeft,
   User,
   Phone,
   Globe,
-  IndianRupee,
   Calendar,
   MessageSquare,
   AlertTriangle,
   UserCheck,
-  History,
   CheckCircle2,
   XCircle,
-  ShieldCheck,
   ChevronDown,
   ChevronUp,
   Loader2,
   X,
-  Flame,
 } from "lucide-react";
 
 interface OwnerLeadDetailProps {
@@ -39,55 +34,47 @@ interface OwnerLeadDetailProps {
 
 const PRIORITY_CONFIG: Record<
   LeadPriority,
-  { label: string; bgClass: string; textClass: string; borderClass: string }
+  { label: string; className: string }
 > = {
   very_hot: {
-    label: "Very Hot",
-    bgClass: "bg-red-500/10",
-    textClass: "text-red-500",
-    borderClass: "border-red-500/20",
+    label: "Very hot",
+    className: "bg-danger-light text-danger",
   },
   hot: {
     label: "Hot",
-    bgClass: "bg-amber-500/10",
-    textClass: "text-amber-500",
-    borderClass: "border-amber-500/20",
+    className: "bg-warning-light text-warning",
   },
   warm: {
     label: "Warm",
-    bgClass: "bg-yellow-500/10",
-    textClass: "text-yellow-600 dark:text-yellow-400",
-    borderClass: "border-yellow-500/20",
+    className: "bg-highlight-light text-ink",
   },
   cold: {
     label: "Cold",
-    bgClass: "bg-blue-500/10",
-    textClass: "text-blue-500",
-    borderClass: "border-blue-500/20",
+    className: "bg-inset text-ink-muted",
   },
 };
 
 const STAGE_STEPS = [
-  { key: "new", label: "New Lead" },
+  { key: "new", label: "New" },
   { key: "contacted", label: "Contacted" },
-  { key: "test_drive", label: "Test Drive" },
+  { key: "test_drive", label: "Test drive" },
   { key: "discussion", label: "Discussion" },
   { key: "won", label: "Won" },
 ] as const;
 
 const STAGE_LABELS: Record<string, string> = {
-  new: "New Lead",
+  new: "New",
   contacted: "Contacted",
-  test_drive: "Test Drive",
+  test_drive: "Test drive",
   discussion: "Discussion",
   won: "Won",
   lost: "Lost",
 };
 
 const SOURCE_LABELS: Record<string, string> = {
-  walk_in: "Walk In",
+  walk_in: "Walk-in",
   whatsapp: "WhatsApp",
-  phone: "Phone Call",
+  phone: "Phone call",
   referral: "Referral",
   instagram: "Instagram",
   olx: "OLX",
@@ -114,17 +101,24 @@ export function OwnerLeadDetail({ leadId }: OwnerLeadDetailProps) {
   const [isAssignOpen, setIsAssignOpen] = useState(false);
   const [selectedStaffId, setSelectedStaffId] = useState("");
 
+  useEffect(() => {
+    if (!isAssignOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsAssignOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isAssignOpen]);
+
   if (isLoading) {
     return (
-      <div className="w-full space-y-5 font-sans select-none max-w-6xl">
-        <div className="flex items-center gap-3">
-          <div className="h-9 w-9 animate-pulse rounded-xl bg-inset border border-line" />
-          <div className="h-6 w-48 animate-pulse rounded-lg bg-inset border border-line" />
-        </div>
-        <div className="h-28 animate-pulse rounded-2xl bg-inset border border-line" />
+      <div className="w-full animate-pulse space-y-5 font-sans select-none">
+        <div className="h-5 w-32 rounded bg-inset" />
+        <div className="h-28 rounded-2xl border border-line bg-canvas" />
+        <div className="h-24 rounded-2xl border border-line bg-canvas" />
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div className="h-65 animate-pulse rounded-2xl bg-inset border border-line lg:col-span-7" />
-          <div className="h-65 animate-pulse rounded-2xl bg-inset border border-line lg:col-span-5" />
+          <div className="h-64 rounded-2xl border border-line bg-canvas lg:col-span-7" />
+          <div className="h-64 rounded-2xl border border-line bg-canvas lg:col-span-5" />
         </div>
       </div>
     );
@@ -132,24 +126,24 @@ export function OwnerLeadDetail({ leadId }: OwnerLeadDetailProps) {
 
   if (isError || !lead) {
     return (
-      <div className="w-full space-y-5 font-sans select-none max-w-6xl">
+      <div className="w-full space-y-5 font-sans select-none">
         <Link
           href="/owner/crm?tab=all"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-ink-subtle hover:text-ink transition-colors"
+          className="group inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted transition-colors hover:text-ink"
         >
-          <ArrowLeft className="h-4 w-4" />
-          Back to All Leads
+          <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
+          <span>Back to leads</span>
         </Link>
 
-        <div className="rounded-2xl border border-danger/20 bg-state-danger-light p-8 text-center max-w-md mx-auto space-y-3">
-          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-card border border-danger/20 text-danger">
-            <AlertTriangle className="h-5 w-5" />
+        <div className="mx-auto max-w-md space-y-3 rounded-2xl border border-danger/25 bg-danger-light p-8 text-center">
+          <div className="mx-auto grid size-10 place-items-center rounded-xl bg-card text-danger">
+            <AlertTriangle className="size-5" />
           </div>
-          <h3 className="text-base font-bold text-danger font-sans">
-            Lead Not Found
-          </h3>
-          <p className="text-xs text-ink-subtle">
-            The requested lead does not exist or has been removed.
+          <h2 className="font-heading text-base font-bold text-danger">
+            Lead not found
+          </h2>
+          <p className="text-xs text-ink-muted">
+            This lead doesn&apos;t exist or has been removed.
           </p>
         </div>
       </div>
@@ -158,7 +152,7 @@ export function OwnerLeadDetail({ leadId }: OwnerLeadDetailProps) {
 
   const priority = PRIORITY_CONFIG[lead.priority] || PRIORITY_CONFIG.warm;
   const customerName = lead.customer?.name || "Customer";
-  const customerPhone = lead.customer?.phone || "N/A";
+  const customerPhone = lead.customer?.phone || "No phone";
   const stageLabel = STAGE_LABELS[lead.stage] || lead.stage;
   const sourceLabel = SOURCE_LABELS[lead.source] || lead.source;
 
@@ -170,7 +164,7 @@ export function OwnerLeadDetail({ leadId }: OwnerLeadDetailProps) {
   const maxBudget = formatCurrency(lead.budget_max);
   let budgetDisplay = "Not specified";
   if (minBudget && maxBudget) {
-    budgetDisplay = `${minBudget} - ${maxBudget}`;
+    budgetDisplay = `${minBudget} – ${maxBudget}`;
   } else if (minBudget) {
     budgetDisplay = `From ${minBudget}`;
   } else if (maxBudget) {
@@ -185,15 +179,14 @@ export function OwnerLeadDetail({ leadId }: OwnerLeadDetailProps) {
     minute: "2-digit",
   });
 
+  const stageOrder = ["new", "contacted", "test_drive", "discussion", "won"];
+  const currentStageIdx = stageOrder.indexOf(lead.stage);
+
   const getStepStatus = (stepKey: string) => {
     if (isLost) return "lost";
     if (lead.stage === stepKey) return "current";
-
-    const stageOrder = ["new", "contacted", "test_drive", "discussion", "won"];
-    const currentIndex = stageOrder.indexOf(lead.stage);
     const stepIndex = stageOrder.indexOf(stepKey);
-
-    if (currentIndex > stepIndex || lead.stage === "won") return "completed";
+    if (currentStageIdx > stepIndex || lead.stage === "won") return "completed";
     return "upcoming";
   };
 
@@ -212,67 +205,71 @@ export function OwnerLeadDetail({ leadId }: OwnerLeadDetailProps) {
   };
 
   return (
-    <div className="w-full space-y-5 font-sans select-none max-w-6xl">
-      {/* ------------------------------------------------------------- */}
-      {/* BREADCRUMB & TOP HEADER UNIT                                  */}
-      {/* ------------------------------------------------------------- */}
-      <div className="rounded-2xl border border-line/60 bg-card p-4 sm:p-5 space-y-3.5">
-        {/* Row 1: Breadcrumb Navigation Link */}
-        <div className="flex items-center justify-between gap-2 border-b border-line/40 pb-2.5">
-          <Link
-            href="/owner/crm?tab=all"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-subtle hover:text-accent transition-colors group cursor-pointer min-w-0"
-          >
-            <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5 shrink-0" />
-            <span>Sales &amp; CRM</span>
-            <span>/</span>
-            <span>Leads</span>
-            <span>/</span>
-            <span className="text-ink font-bold truncate">{customerName}</span>
-          </Link>
+    <div className="w-full space-y-5 font-sans select-none">
+      {/* Back Link */}
+      <div className="flex items-center justify-between gap-3">
+        <Link
+          href="/owner/crm?tab=all"
+          className="group inline-flex items-center gap-1.5 rounded-lg text-xs font-semibold text-ink-muted transition-colors hover:text-ink"
+        >
+          <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
+          <span>Back to leads</span>
+        </Link>
 
-          <Badge variant="success" className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            <span>Read-Only Owner View</span>
-          </Badge>
-        </div>
+        <span className="rounded-full border border-line bg-canvas px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle">
+          Owner view
+        </span>
+      </div>
 
-        {/* Row 2: Customer Title + Badges + Unified Staff Action Card */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-0.5">
-          {/* Title & Badges */}
-          <div className="space-y-1.5 min-w-0">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink font-sans truncate">
-                {customerName}
-              </h1>
-
-              <span
-                className={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${priority.bgClass} ${priority.textClass} ${priority.borderClass}`}
-              >
-                {priority.label}
-              </span>
-
-              <Badge variant="neutral" className="px-2.5 py-0.5 text-xs font-semibold">
-                {stageLabel}
-              </Badge>
+      {/* Header Card */}
+      <section className="rounded-2xl border border-line bg-canvas p-5">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+          <div className="flex min-w-0 items-center gap-3.5">
+            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-accent-light font-heading text-base font-extrabold text-accent">
+              {customerName.charAt(0).toUpperCase()}
+            </span>
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="truncate font-heading text-xl font-extrabold tracking-[-0.025em] text-ink sm:text-2xl">
+                  {customerName}
+                </h1>
+                {!isTerminal && (
+                  <span
+                    className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${priority.className}`}
+                  >
+                    {priority.label}
+                  </span>
+                )}
+                <span
+                  className={[
+                    "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+                    isWon
+                      ? "bg-success-light text-success"
+                      : isLost
+                        ? "bg-danger-light text-danger"
+                        : "border border-line bg-card text-ink",
+                  ].join(" ")}
+                >
+                  {stageLabel}
+                </span>
+              </div>
+              <p className="truncate font-mono text-[11px] text-ink-subtle">
+                {customerPhone} · Added {createdDateStr}
+              </p>
             </div>
-
-            <p className="text-[11px] text-ink-subtle font-mono truncate">
-              ID: <span className="font-mono text-ink-muted">{lead.id}</span>
-            </p>
           </div>
 
-          {/* Unified Single Staff Card + Reassign Action Button */}
-          <div className="flex items-center gap-3 bg-inset/70 border border-line/60 p-2 pl-3.5 rounded-xl shrink-0 w-full md:w-auto justify-between md:justify-start">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-card border border-line/60 text-accent shrink-0">
-                <UserCheck className="h-4 w-4" />
-              </div>
-              <div className="min-w-0 text-left">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-ink-subtle block">
-                  {isTerminal ? "Worked by" : "Assigned Staff"}
+          {/* Assigned Staff + Reassign Control */}
+          <div className="flex w-full shrink-0 items-center justify-between gap-3 rounded-xl border border-line bg-card p-2.5 pl-3.5 md:w-auto md:justify-start">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-inset text-ink-muted">
+                <UserCheck className="size-4" strokeWidth={1.75} />
+              </span>
+              <div className="min-w-0">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle">
+                  {isTerminal ? "Worked by" : "Assigned to"}
                 </span>
-                <span className="text-xs font-bold text-ink truncate block">
+                <span className="block truncate text-xs font-bold text-ink">
                   {lead.assigned_rep?.name || "Unassigned"}
                 </span>
               </div>
@@ -285,103 +282,119 @@ export function OwnerLeadDetail({ leadId }: OwnerLeadDetailProps) {
                   setSelectedStaffId(lead.assigned_to || "");
                   setIsAssignOpen(true);
                 }}
-                className="flex items-center gap-1.5 rounded-lg bg-accent text-inverse hover:opacity-90 px-3 py-1.5 text-xs font-bold transition-all cursor-pointer shrink-0"
+                className="shrink-0 cursor-pointer rounded-full bg-cta px-3.5 py-1.5 text-xs font-semibold text-cta-ink transition-all hover:bg-cta-hover active:scale-[0.98]"
               >
-                <span>Reassign</span>
+                Reassign
               </button>
             )}
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* ------------------------------------------------------------- */}
-      {/* SALES PIPELINE STAGE STEPPER BANNER & AUDIT LOG               */}
-      {/* ------------------------------------------------------------- */}
-      <div className="rounded-2xl border border-line/60 bg-card p-4 sm:p-5 space-y-4">
-        <div className="flex items-center justify-between gap-2 border-b border-line/50 pb-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted flex items-center gap-2">
-            <History className="h-4 w-4 text-accent" />
-            Sales Pipeline Stage Audit Trail
-          </h3>
+      {/* Pipeline Journey Line & Stage History */}
+      <section className="space-y-4 rounded-2xl border border-line bg-canvas p-5">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h2 className="font-heading text-[15px] font-bold tracking-tight text-ink">
+              Sales pipeline
+            </h2>
+            <p className="text-xs text-ink-subtle">
+              Current stage and transition history
+            </p>
+          </div>
 
           <button
             type="button"
             onClick={() => setIsAuditExpanded((prev) => !prev)}
-            className="flex items-center gap-1 text-xs font-bold text-accent hover:underline cursor-pointer"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:border-line-focus hover:text-ink"
           >
             <span>
-              {isAuditExpanded ? "Hide Stage History" : "View Stage History"}
+              {isAuditExpanded
+                ? "Hide history"
+                : `Stage history (${stageHistory.length})`}
             </span>
             {isAuditExpanded ? (
-              <ChevronUp className="h-3.5 w-3.5" />
+              <ChevronUp className="size-3.5" />
             ) : (
-              <ChevronDown className="h-3.5 w-3.5" />
+              <ChevronDown className="size-3.5" />
             )}
           </button>
         </div>
 
-        {/* Responsive Visual Stage Stepper */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1 overflow-x-auto no-scrollbar">
-          {STAGE_STEPS.map((step) => {
-            const status = getStepStatus(step.key);
+        {/* Signature Continuous-Line Stage Track */}
+        <div className="rounded-xl border border-line bg-card px-4 py-5 sm:px-6">
+          <ol className="flex items-center">
+            {STAGE_STEPS.map((step, i) => {
+              const status = getStepStatus(step.key);
+              const isCompleted = status === "completed";
+              const isCurrent = status === "current";
+              const isLostState = status === "lost";
 
-            let containerClass = "bg-inset/60 border-line/60 text-ink-subtle";
-            let icon = null;
-
-            if (status === "completed") {
-              containerClass =
-                "bg-success-light border-success/20 text-success font-bold";
-              icon = (
-                <CheckCircle2 className="h-3.5 w-3.5 text-success shrink-0" />
+              return (
+                <li
+                  key={step.key}
+                  className="flex flex-1 flex-col items-center last:flex-none"
+                >
+                  <div className="flex w-full items-center">
+                    <span
+                      className={[
+                        "size-3.5 shrink-0 rounded-full transition-all",
+                        isCompleted
+                          ? "bg-accent"
+                          : isCurrent
+                            ? isWon
+                              ? "bg-success ring-4 ring-success-light"
+                              : "bg-highlight ring-4 ring-highlight/25"
+                            : isLostState
+                              ? "bg-danger/40"
+                              : "border-2 border-line bg-card",
+                      ].join(" ")}
+                    />
+                    {i < STAGE_STEPS.length - 1 && (
+                      <span
+                        className={[
+                          "h-0.5 flex-1",
+                          isCompleted ? "bg-accent" : "bg-line",
+                        ].join(" ")}
+                      />
+                    )}
+                  </div>
+                </li>
               );
-            } else if (status === "current") {
-              containerClass =
-                "bg-accent-light border-accent/30 text-accent font-bold";
-              icon = <Flame className="h-3.5 w-3.5 text-accent shrink-0" />;
-            } else if (status === "lost") {
-              containerClass =
-                "bg-danger-light border-danger/20 text-danger font-bold opacity-60";
-              icon = <XCircle className="h-3.5 w-3.5 text-danger shrink-0" />;
-            }
+            })}
+          </ol>
 
-            return (
-              <div
-                key={step.key}
-                className={`flex flex-col items-center justify-center p-2.5 rounded-xl border text-center text-xs transition-all ${containerClass}`}
-              >
-                <div className="flex items-center gap-1 text-[10px] uppercase font-bold tracking-wider">
-                  {icon}
-                  <span>
-                    {status === "completed"
-                      ? "Done"
-                      : status === "current"
-                      ? "Active Stage"
-                      : status === "lost"
-                      ? "Terminated"
-                      : "Upcoming"}
-                  </span>
-                </div>
-                <span className="mt-1 truncate font-semibold">
+          <div className="mt-3 flex justify-between gap-2 text-[11px]">
+            {STAGE_STEPS.map((step) => {
+              const status = getStepStatus(step.key);
+              return (
+                <span
+                  key={step.key}
+                  className={[
+                    "truncate",
+                    status === "current"
+                      ? "font-bold text-ink"
+                      : status === "completed"
+                        ? "font-medium text-ink-muted"
+                        : "text-ink-subtle",
+                  ].join(" ")}
+                >
                   {step.label}
                 </span>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
 
-        {/* Collapsible Stage Audit History Table */}
+        {/* Collapsible Stage History */}
         {isAuditExpanded && (
-          <div className="pt-2 border-t border-line/50 space-y-2">
-            <h4 className="text-xs font-bold text-ink uppercase tracking-wider">
-              Stage History Transitions ({stageHistory.length})
-            </h4>
-
+          <div className="space-y-2 border-t border-line pt-4">
             {stageHistory.length === 0 ? (
-              <p className="text-xs text-ink-subtle italic py-2">
-                No stage history recorded yet.
+              <p className="py-2 text-xs text-ink-subtle">
+                No stage changes recorded yet.
               </p>
             ) : (
-              <div className="max-h-48 overflow-y-auto rounded-xl border border-line/60 bg-inset/30 divide-y divide-line/40 text-xs">
+              <div className="max-h-52 divide-y divide-line overflow-y-auto rounded-xl border border-line bg-card text-xs">
                 {stageHistory.map((h) => {
                   const transitionDateStr = new Date(
                     h.created_at
@@ -396,28 +409,28 @@ export function OwnerLeadDetail({ leadId }: OwnerLeadDetailProps) {
                   return (
                     <div
                       key={h.id}
-                      className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-inset/60"
+                      className="flex flex-col justify-between gap-2 p-3.5 sm:flex-row sm:items-center"
                     >
                       <div className="space-y-0.5">
-                        <div className="flex items-center gap-2 font-semibold text-ink">
-                          <span className="uppercase text-[10px] text-ink-subtle">
+                        <div className="flex items-center gap-2 font-mono text-[11px] font-semibold">
+                          <span className="uppercase text-ink-subtle">
                             {h.from_stage || "None"}
                           </span>
-                          <span>→</span>
-                          <span className="uppercase text-[10px] text-accent font-bold">
+                          <span className="text-ink-subtle">→</span>
+                          <span className="uppercase text-accent">
                             {h.to_stage}
                           </span>
                         </div>
                         {h.notes && (
-                          <p className="text-[11px] text-ink-muted italic">
+                          <p className="text-xs text-ink-muted">
                             &ldquo;{h.notes}&rdquo;
                           </p>
                         )}
                       </div>
 
-                      <div className="text-[11px] text-ink-subtle sm:text-right shrink-0">
+                      <div className="shrink-0 text-[11px] text-ink-subtle sm:text-right">
                         <p className="font-medium text-ink">
-                          Changed by: {h.changed_by?.name || "System"}
+                          {h.changed_by?.name || "System"}
                         </p>
                         <p className="font-mono text-[10px]">
                           {transitionDateStr}
@@ -430,140 +443,124 @@ export function OwnerLeadDetail({ leadId }: OwnerLeadDetailProps) {
             )}
           </div>
         )}
-      </div>
+      </section>
 
-      {/* ------------------------------------------------------------- */}
-      {/* MAIN TWO-COLUMN LAYOUT (60% / 40% Desktop Split)               */}
-      {/* ------------------------------------------------------------- */}
+      {/* Main 2-Column Split */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Left Column: Customer Details, Budget, Interested Vehicles (60%) */}
+        {/* Left Column (7/12): Buyer Details, Budget & Interested Cars */}
         <div className="space-y-5 lg:col-span-7">
-          {/* Customer Information Card */}
-          <div className="rounded-2xl border border-line/60 bg-card p-5 space-y-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted flex items-center gap-2">
-              <User className="h-4 w-4 text-accent" />
-              Customer Information
-            </h3>
+          <section className="space-y-4 rounded-2xl border border-line bg-canvas p-5">
+            <h2 className="font-heading text-[15px] font-bold tracking-tight text-ink">
+              Buyer &amp; requirements
+            </h2>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-              <div className="space-y-1">
-                <span className="text-ink-subtle">Full Name</span>
-                <p className="font-semibold text-ink text-sm">{customerName}</p>
-              </div>
-
-              <div className="space-y-1">
-                <span className="text-ink-subtle">Mobile Phone</span>
-                <div className="flex items-center gap-2">
+            {/* Hairline 2x2 Spec-Sheet Grid */}
+            <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2">
+              <div className="space-y-1 bg-card p-3.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle">
+                  Mobile phone
+                </span>
+                <div>
                   <a
                     href={`tel:${customerPhone}`}
-                    className="font-semibold text-ink hover:text-accent font-mono text-sm flex items-center gap-1.5 transition-colors"
+                    className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-ink transition-colors hover:text-accent"
                   >
-                    <Phone className="h-3.5 w-3.5 text-accent" />
-                    {customerPhone}
+                    <Phone className="size-3.5 text-ink-subtle" />
+                    <span>{customerPhone}</span>
                   </a>
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <span className="text-ink-subtle">Lead Source</span>
-                <p className="font-semibold text-ink flex items-center gap-1.5">
-                  <Globe className="h-3.5 w-3.5 text-ink-subtle" />
-                  {sourceLabel}
+              <div className="space-y-1 bg-card p-3.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle">
+                  Target budget
+                </span>
+                <p className="font-heading text-sm font-extrabold tabular-nums text-ink">
+                  {budgetDisplay}
+                </p>
+              </div>
+
+              <div className="space-y-1 bg-card p-3.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle">
+                  Lead source
+                </span>
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                  <Globe className="size-3.5 text-ink-subtle" />
+                  <span>{sourceLabel}</span>
                   {lead.source_note && (
-                    <span className="text-ink-subtle font-normal">
+                    <span className="font-normal text-ink-subtle">
                       ({lead.source_note})
                     </span>
                   )}
                 </p>
               </div>
 
-              <div className="space-y-1">
-                <span className="text-ink-subtle">Created On</span>
-                <p className="font-semibold text-ink flex items-center gap-1.5">
-                  <Calendar className="h-3.5 w-3.5 text-ink-subtle" />
-                  {createdDateStr}
+              <div className="space-y-1 bg-card p-3.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle">
+                  Created on
+                </span>
+                <p className="flex items-center gap-1.5 font-mono text-xs font-medium text-ink">
+                  <Calendar className="size-3.5 text-ink-subtle" />
+                  <span>{createdDateStr}</span>
                 </p>
               </div>
             </div>
-          </div>
 
-          {/* Budget & Requirements Card */}
-          <div className="rounded-2xl border border-line/60 bg-card p-5 space-y-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted flex items-center gap-2">
-              <IndianRupee className="h-4 w-4 text-accent" />
-              Budget &amp; Requirements
-            </h3>
-
-            <div className="space-y-3 text-xs">
-              <div className="space-y-1">
-                <span className="text-ink-subtle">Target Budget Range</span>
-                <p className="font-bold text-ink text-base font-mono">
-                  {budgetDisplay}
-                </p>
-              </div>
-
-              {/* Won Deal Summary Card */}
-              {isWon && (
-                <div className="rounded-xl border border-success/20 bg-success-light p-4 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-success flex items-center gap-1.5 text-xs">
-                      <CheckCircle2 className="h-4 w-4 text-success" />
-                      Closed Won Deal
+            {/* Won Deal Summary */}
+            {isWon && (
+              <div className="space-y-2 rounded-xl border border-success/20 bg-success-light p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-1.5 text-xs font-bold text-success">
+                    <CheckCircle2 className="size-4" />
+                    Closed won deal
+                  </span>
+                  {lead.won_price && (
+                    <span className="font-heading text-sm font-extrabold tabular-nums text-success">
+                      {formatCurrency(lead.won_price)}
                     </span>
-                    {lead.won_price && (
-                      <span className="font-bold font-mono text-sm text-success">
-                        {formatCurrency(lead.won_price)}
-                      </span>
-                    )}
-                  </div>
-
-                  {lead.won_car && (
-                    <div className="pt-2 border-t border-success/20 text-xs text-ink space-y-1">
-                      <p className="font-bold">
-                        Purchased Vehicle: {lead.won_car.year}{" "}
-                        {lead.won_car.make} {lead.won_car.model}
-                      </p>
-                      <p className="font-mono text-ink-subtle text-[11px]">
-                        Registration: {lead.won_car.reg_number}
-                      </p>
-                    </div>
                   )}
                 </div>
-              )}
 
-              {/* Lost Lead Summary Card */}
-              {isLost && (
-                <div className="rounded-xl border border-danger/20 bg-danger-light p-4 space-y-1.5">
-                  <span className="font-bold text-danger flex items-center gap-1.5 text-xs">
-                    <XCircle className="h-4 w-4 text-danger" />
-                    Closed Lost Lead
-                  </span>
-                  <p className="text-xs text-ink italic leading-relaxed">
-                    Reason: &ldquo;
-                    {lead.lost_reason || "No specific reason logged."}&rdquo;
-                  </p>
-                </div>
-              )}
-
-              {lead.remark ? (
-                <div className="space-y-1">
-                  <span className="text-ink-subtle flex items-center gap-1">
-                    <MessageSquare className="h-3.5 w-3.5" />
-                    Initial Remark / Notes
-                  </span>
-                  <div className="rounded-xl border border-line/60 bg-inset/50 p-3 text-ink text-xs leading-relaxed font-medium">
-                    {lead.remark}
+                {lead.won_car && (
+                  <div className="space-y-0.5 border-t border-success/20 pt-2 text-xs text-ink">
+                    <p className="font-semibold">
+                      {lead.won_car.year} {lead.won_car.make} {lead.won_car.model}
+                    </p>
+                    <p className="font-mono text-[11px] text-ink-muted">
+                      {lead.won_car.reg_number}
+                    </p>
                   </div>
-                </div>
-              ) : (
-                <p className="text-ink-subtle italic">
-                  No initial remark provided.
-                </p>
-              )}
-            </div>
-          </div>
+                )}
+              </div>
+            )}
 
-          {/* Interested Vehicles Component (Read-Only) */}
+            {/* Lost Summary */}
+            {isLost && (
+              <div className="space-y-1.5 rounded-xl border border-danger/20 bg-danger-light p-4">
+                <span className="flex items-center gap-1.5 text-xs font-bold text-danger">
+                  <XCircle className="size-4" />
+                  Closed lost
+                </span>
+                <p className="text-xs leading-relaxed text-ink">
+                  {lead.lost_reason || "No specific reason logged."}
+                </p>
+              </div>
+            )}
+
+            {/* Initial Remark */}
+            {lead.remark && (
+              <div className="space-y-1.5">
+                <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle">
+                  <MessageSquare className="size-3" />
+                  Initial notes
+                </span>
+                <div className="rounded-xl border border-line bg-card p-3.5 text-xs leading-relaxed text-ink">
+                  {lead.remark}
+                </div>
+              </div>
+            )}
+          </section>
+
           <LeadInterestedCars
             leadId={lead.id}
             interestedCars={lead.interested_cars}
@@ -571,16 +568,14 @@ export function OwnerLeadDetail({ leadId }: OwnerLeadDetailProps) {
           />
         </div>
 
-        {/* Right Column: Follow-ups & Activity Timeline (40%) */}
+        {/* Right Column (5/12): Follow-ups & Activity Timeline */}
         <div className="space-y-5 lg:col-span-5">
-          {/* Follow-up Schedule Section (Read-Only) */}
           <LeadFollowUps
             leadId={lead.id}
             nextFollowUp={lead.next_follow_up}
             readOnly={true}
           />
 
-          {/* Activity Audit Log & Timeline Component (Read-Only) */}
           <LeadActivityTimeline
             leadId={lead.id}
             customerPhone={lead.customer?.phone}
@@ -589,43 +584,48 @@ export function OwnerLeadDetail({ leadId }: OwnerLeadDetailProps) {
         </div>
       </div>
 
-      {/* ------------------------------------------------------------- */}
-      {/* OWNER REASSIGNMENT MODAL                                      */}
-      {/* ------------------------------------------------------------- */}
+      {/* Owner Reassignment Modal */}
       {isAssignOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-2xl border border-line bg-card p-5 shadow-xl space-y-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={() => setIsAssignOpen(false)}
+        >
+          <div
+            className="w-full max-w-md space-y-4 rounded-2xl border border-line bg-elevated p-5 shadow-float"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between border-b border-line pb-3">
-              <h4 className="text-sm font-bold text-ink flex items-center gap-2">
-                <UserCheck className="h-4 w-4 text-accent" />
-                Reassign Sales Representative
-              </h4>
+              <h3 className="flex items-center gap-2 font-heading text-base font-bold text-ink">
+                <UserCheck className="size-4 text-accent" />
+                Reassign lead
+              </h3>
               <button
                 type="button"
                 onClick={() => setIsAssignOpen(false)}
-                className="text-ink-subtle hover:text-ink transition-colors p-1 cursor-pointer"
+                className="cursor-pointer rounded-full p-1 text-ink-subtle transition-colors hover:bg-inset hover:text-ink"
+                aria-label="Close modal"
               >
-                <X className="h-4 w-4" />
+                <X className="size-4" />
               </button>
             </div>
 
             <form onSubmit={handleAssignSubmit} className="space-y-4">
               <div className="space-y-2">
-                <label className="text-xs font-semibold text-ink-muted">
-                  Select Active Sales Representative *
+                <label className="block text-xs font-medium text-ink">
+                  Sales representative
                 </label>
                 <CustomSelect
                   options={staffList.map((staff) => ({
                     value: staff.id,
                     label: staff.name,
                     description: staff.position || "Sales Executive",
-                    icon: <User className="h-3.5 w-3.5 text-accent" />,
+                    icon: <User className="size-3.5 text-ink-muted" />,
                   }))}
                   value={selectedStaffId}
                   onChange={(val) => setSelectedStaffId(val)}
-                  placeholder="Select sales staff member..."
+                  placeholder="Select sales staff member…"
                   className="w-full"
-                  buttonClassName="w-full h-10 bg-inset text-xs font-bold text-ink rounded-xl border border-line hover:border-line hover:bg-card transition-all"
+                  buttonClassName="w-full h-10 bg-card text-xs font-semibold text-ink rounded-xl border border-line hover:border-line-focus transition-colors"
                 />
               </div>
 
@@ -633,19 +633,19 @@ export function OwnerLeadDetail({ leadId }: OwnerLeadDetailProps) {
                 <button
                   type="button"
                   onClick={() => setIsAssignOpen(false)}
-                  className="rounded-lg border border-line px-3.5 py-2 text-xs font-medium text-ink hover:bg-hover transition-colors cursor-pointer"
+                  className="cursor-pointer rounded-full border border-line bg-card px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-line-focus"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={assignMutation.isPending || !selectedStaffId}
-                  className="flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-inverse shadow-sm hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer"
+                  className="flex cursor-pointer items-center gap-1.5 rounded-full bg-cta px-4 py-2 text-xs font-semibold text-cta-ink shadow-bento transition-all hover:bg-cta-hover disabled:opacity-50"
                 >
                   {assignMutation.isPending && (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                   )}
-                  <span>Confirm Reassignment</span>
+                  <span>Confirm reassignment</span>
                 </button>
               </div>
             </form>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { BookingStatus } from "../types/booking-types";
 import { getBookingMilestones } from "../utils/booking-progress";
-import { Check, XCircle, Clock, ChevronRight, Lock } from "lucide-react";
+import { Check, XCircle, Lock } from "lucide-react";
 
 interface BookingProgressBarProps {
   status: BookingStatus;
@@ -26,25 +26,24 @@ export function BookingProgressBar({
 
   if (isCancelled) {
     return (
-      <div className="rounded-2xl border-none bg-[#ffe4e6] p-4 sm:p-5 flex items-start gap-3.5 text-xs text-[#9f1239] select-none shadow-xs font-sans">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#fecdd3] text-[#be123c] shrink-0">
-          <XCircle className="h-5 w-5" />
-        </div>
+      <div className="flex items-start gap-3.5 rounded-2xl border border-danger/25 bg-danger-light p-4 font-sans text-xs select-none sm:p-5">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-card text-danger">
+          <XCircle className="size-4.5" strokeWidth={2} />
+        </span>
         <div className="space-y-1">
-          <div className="font-bold text-sm text-[#9f1239]">
-            Booking Transaction Cancelled
+          <div className="font-heading text-sm font-bold text-danger">
+            Booking cancelled
           </div>
-          <div className="text-xs text-[#be123c] leading-relaxed font-medium">
+          <div className="text-xs leading-relaxed text-ink">
             {cancelReason
               ? `Reason: ${cancelReason}`
-              : "This booking agreement was marked as cancelled. No further pipeline stage progression is available."}
+              : "This booking was marked as cancelled. No further stage actions are available."}
           </div>
         </div>
       </div>
     );
   }
 
-  // Active step index for mobile step counter
   const activeIndex = stages.findIndex(
     (s) =>
       pathname &&
@@ -52,29 +51,25 @@ export function BookingProgressBar({
   );
 
   return (
-    <div className="rounded-2xl border border-line bg-card p-3.5 sm:p-5 shadow-xs font-sans select-none space-y-3">
-      {/* Header */}
+    <div className="space-y-3 rounded-2xl border border-line bg-canvas p-4 font-sans select-none sm:p-5">
       <div className="flex items-center justify-between gap-2">
-        <div className="text-[11px] font-bold text-ink-subtle uppercase tracking-wider flex items-center gap-1.5 min-w-0">
-          <Clock className="h-3.5 w-3.5 text-accent shrink-0" />
-          <span className="sm:hidden font-extrabold text-ink truncate">Stage Documents</span>
-          <span className="hidden sm:inline truncate">Booking Lifecycle Stage Documents</span>
-        </div>
-        <span className="text-[11px] font-medium text-ink-muted hidden sm:inline">
-          Click milestone tabs to view or edit stage documents
+        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+          Booking stages
         </span>
-        <span className="text-[10px] font-mono font-bold text-accent bg-accent/10 px-2.5 py-0.5 rounded-full sm:hidden shrink-0">
-          {activeIndex >= 0 ? `Step ${activeIndex + 1} of 4` : "4 Steps"}
+        <span className="hidden text-xs text-ink-muted sm:inline">
+          Select a stage to view or update documents
+        </span>
+        <span className="shrink-0 rounded-full bg-accent-light px-2.5 py-0.5 font-mono text-[10px] font-semibold text-accent sm:hidden">
+          {activeIndex >= 0 ? `Step ${activeIndex + 1} of 4` : "4 steps"}
         </span>
       </div>
 
-      {/* 2x2 Grid on Mobile, 4-Col Grid on Tablet & Desktop */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
+      {/* 4-Step Navigable Milestone Cards */}
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {stages.map((stage, idx) => {
           const isDone = stage.state === "done";
           const isClickable = stage.isClickable;
 
-          // Determine if this stage is the active route in current pathname
           const stageHref =
             bookingId && isClickable
               ? `${basePath}/${bookingId}/${stage.id}`
@@ -88,93 +83,76 @@ export function BookingProgressBar({
 
           const cardContent = (
             <div
-              className={`relative flex items-center gap-2 sm:gap-2.5 p-2.5 sm:p-3 rounded-xl border-0 transition-all h-full shadow-xs ${
+              className={[
+                "flex h-full items-center gap-2.5 rounded-xl border p-3 transition-all",
                 isActiveRoute
-                  ? "bg-sky-100/90 text-sky-950"
+                  ? "border-transparent bg-cta text-cta-ink shadow-bento"
                   : isDone
-                  ? "bg-emerald-100/90 text-emerald-950"
-                  : isClickable
-                  ? "bg-inset/70 text-ink hover:bg-inset"
-                  : "bg-inset/30 text-ink-subtle opacity-40 cursor-not-allowed select-none"
-              }`}
-              title={
-                !isClickable
-                  ? "Available after vehicle delivery"
-                  : undefined
-              }
-            >
-              {/* Icon / Number Indicator */}
-              <div
-                className={`flex h-6 sm:h-7 w-6 sm:w-7 items-center justify-center rounded-lg font-mono text-[11px] sm:text-xs font-bold shrink-0 transition-colors ${
-                  isActiveRoute
-                    ? "bg-sky-700 text-white shadow-xs font-extrabold"
-                    : isDone
-                    ? "bg-emerald-700 text-white shadow-xs"
+                    ? "border-line bg-card text-ink hover:border-line-focus"
                     : isClickable
-                    ? "bg-card border border-line text-ink-subtle font-bold"
-                    : "bg-card border border-line text-ink-subtle opacity-60"
-                }`}
+                      ? "border-line bg-card/70 text-ink-muted hover:border-line-focus hover:bg-card hover:text-ink"
+                      : "cursor-not-allowed border-line/60 bg-inset/60 text-ink-subtle opacity-55",
+              ].join(" ")}
+              title={!isClickable ? "Available after vehicle delivery" : undefined}
+            >
+              {/* Step Circle */}
+              <span
+                className={[
+                  "grid size-7 shrink-0 place-items-center rounded-full font-mono text-[11px] font-bold",
+                  isActiveRoute
+                    ? "bg-cta-ink/15 text-cta-ink"
+                    : isDone
+                      ? "bg-success-light text-success"
+                      : "border border-line bg-canvas text-ink-subtle",
+                ].join(" ")}
               >
                 {isDone ? (
-                  <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4 stroke-[2.5]" />
+                  <Check className="size-3.5" strokeWidth={2.5} />
                 ) : !isClickable ? (
-                  <Lock className="h-3 w-3 sm:h-3.5 sm:w-3.5 opacity-70" />
+                  <Lock className="size-3" />
                 ) : (
-                  <span>{idx + 1}</span>
+                  idx + 1
                 )}
-              </div>
+              </span>
 
-              {/* Stage Info */}
-              <div className="space-y-0.5 min-w-0 flex-1">
-                <div className="text-[11px] sm:text-xs font-bold tracking-tight leading-tight flex items-center justify-between gap-1">
-                  <span
-                    className={`line-clamp-2 ${
-                      isActiveRoute
-                        ? "text-sky-950 font-extrabold"
-                        : isDone
-                        ? "text-emerald-950 font-extrabold"
-                        : ""
-                    }`}
-                  >
+              {/* Label + Status */}
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="truncate text-xs font-bold leading-tight">
                     {stage.label}
                   </span>
                   {isActiveRoute && (
-                    <span className="h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-sky-700 animate-pulse shrink-0 hidden xs:block" />
+                    <span
+                      aria-hidden="true"
+                      className="size-1.5 shrink-0 rounded-full bg-highlight"
+                    />
                   )}
                 </div>
-
-                {/* Status Badge */}
-                <div>
-                  {isActiveRoute ? (
-                    <span className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-md bg-sky-700 text-white font-mono font-black text-[8px] sm:text-[9px] tracking-wider shadow-xs">
-                      <span>• ACTIVE</span>
-                    </span>
-                  ) : isDone ? (
-                    <span className="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-extrabold text-emerald-900 tracking-wider">
-                      <span>DONE</span>
-                    </span>
-                  ) : isClickable ? (
-                    <span className="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-semibold text-ink-subtle tracking-wider">
-                      <span>OPEN</span>
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-medium text-ink-subtle/70 tracking-wider">
-                      <span>LOCKED</span>
-                    </span>
-                  )}
-                </div>
+                <span
+                  className={[
+                    "block font-mono text-[10px] uppercase tracking-[0.08em]",
+                    isActiveRoute
+                      ? "text-cta-ink/75"
+                      : isDone
+                        ? "text-success"
+                        : "text-ink-subtle",
+                  ].join(" ")}
+                >
+                  {isActiveRoute
+                    ? "Viewing"
+                    : isDone
+                      ? "Done"
+                      : isClickable
+                        ? "Open"
+                        : "Locked"}
+                </span>
               </div>
-
-              {/* Arrow Connector for Desktop */}
-              {idx < stages.length - 1 && (
-                <ChevronRight className="h-4 w-4 text-line shrink-0 hidden lg:block absolute -right-3 top-1/2 -translate-y-1/2 z-10" />
-              )}
             </div>
           );
 
           if (stageHref) {
             return (
-              <Link key={stage.id} href={stageHref} className="block group">
+              <Link key={stage.id} href={stageHref} className="group block">
                 {cardContent}
               </Link>
             );

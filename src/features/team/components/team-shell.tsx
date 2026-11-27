@@ -12,8 +12,8 @@ import { BarChart3, CheckCircle2, UserX, UserPlus } from "lucide-react";
 
 const TEAM_TABS = [
   { key: "overview", label: "Overview", icon: BarChart3 },
-  { key: "active", label: "Active Staff", icon: CheckCircle2 },
-  { key: "inactive", label: "Inactive Staff", icon: UserX },
+  { key: "active", label: "Active staff", icon: CheckCircle2 },
+  { key: "inactive", label: "Inactive", icon: UserX },
 ] as const;
 
 type TeamTabKey = (typeof TEAM_TABS)[number]["key"];
@@ -32,11 +32,9 @@ export function TeamShell() {
   const [selectedStaffId, setSelectedStaffId] = useState<string | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
-  // Fetch staff list for active tab
   const staffStatusFilter = activeTab === "inactive" ? "inactive" : "active";
   const { data: staffList = [], isLoading } = useStaff(staffStatusFilter);
 
-  // Derive current selected staff dynamically from updated staffList query data
   const currentStaff = selectedStaffId
     ? staffList.find((s) => s.id === selectedStaffId) || null
     : null;
@@ -44,7 +42,7 @@ export function TeamShell() {
   useEffect(() => {
     if (tabParam && TEAM_TABS.some((t) => t.key === tabParam)) {
       setActiveTab(tabParam);
-      setSelectedStaffId(null); // reset detail view on tab switch
+      setSelectedStaffId(null);
     }
   }, [tabParam]);
 
@@ -55,41 +53,47 @@ export function TeamShell() {
   };
 
   return (
-    <div className="w-full space-y-4 select-none font-sans max-w-5xl">
-      {/* ------------------------------------------------------------- */}
-      {/* TEAM HEADER & SUBTABS NAVIGATION (FIXED/STICKY AT TOP)        */}
-      {/* ------------------------------------------------------------- */}
-      <div className="sticky -top-4 z-20 bg-card/95 backdrop-blur-md -mx-4 sm:-mx-6 px-4 sm:px-6 pt-1 sm:pt-2 pb-3 border-b border-line/40 space-y-2.5">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-ink font-sans">
-            Team &amp; Attendance Hub
-          </h1>
-          <p className="mt-0.5 text-xs font-medium text-ink-muted">
-            Manage dealership staff members, attendance logs, department assignments, and active staff profiles.
-          </p>
+    <div className="w-full space-y-5 font-sans select-none">
+      {/* Sticky Header & Segmented Tabs */}
+      <div className="sticky -top-5 z-20 -mx-4 space-y-4 border-b border-line bg-card/95 px-4 pb-4 pt-1 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-7 lg:px-7">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="font-heading text-xl font-extrabold tracking-[-0.025em] text-ink sm:text-2xl">
+              Team &amp; Attendance
+            </h1>
+            <p className="mt-0.5 text-xs text-ink-muted">
+              Manage staff profiles, daily attendance, roles, and department assignments.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsAddModalOpen(true)}
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-cta px-4 py-2 text-xs font-semibold text-cta-ink shadow-bento transition-all hover:bg-cta-hover active:scale-[0.98] sm:text-[13px]"
+          >
+            <UserPlus className="size-4" strokeWidth={2} />
+            <span>Add staff</span>
+          </button>
         </div>
 
-        {/* Subtabs Bar below heading */}
-        <div className="flex h-9 items-center gap-1 overflow-x-auto rounded-lg bg-inset p-1 border border-line/40 w-full sm:w-fit no-scrollbar shrink-0">
+        {/* Subtabs Segmented Pill Control */}
+        <div className="no-scrollbar flex w-full shrink-0 items-center gap-1 overflow-x-auto rounded-full border border-line bg-canvas p-1 sm:w-fit">
           {TEAM_TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.key;
             return (
               <button
                 key={tab.key}
+                type="button"
                 onClick={() => handleTabChange(tab.key)}
                 className={[
-                  "flex-1 sm:flex-initial h-full text-center rounded-md px-3 sm:px-4 flex items-center justify-center gap-1.5 sm:gap-2 text-xs font-bold tracking-tight font-sans transition-all duration-200 cursor-pointer whitespace-nowrap",
+                  "flex flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-semibold transition-all sm:flex-initial",
                   isActive
-                    ? "bg-accent text-inverse font-bold"
-                    : "text-ink-muted hover:text-ink font-medium",
+                    ? "bg-cta text-cta-ink shadow-bento"
+                    : "text-ink-muted hover:text-ink",
                 ].join(" ")}
               >
-                <Icon
-                  className={`h-3.5 w-3.5 ${
-                    isActive ? "stroke-[2.5px]" : "stroke-[2px]"
-                  }`}
-                />
+                <Icon className="size-3.5 shrink-0" strokeWidth={isActive ? 2.25 : 1.75} />
                 <span>{tab.label}</span>
               </button>
             );
@@ -97,55 +101,34 @@ export function TeamShell() {
         </div>
       </div>
 
-      {/* ------------------------------------------------------------- */}
-      {/* ACTIVE SUBTAB CONTENT VIEW                                    */}
-      {/* ------------------------------------------------------------- */}
+      {/* Active Tab Content */}
       <div className="pt-0.5">
         {selectedStaffId && currentStaff ? (
-          /* In-Page Subtab Detail View */
           <StaffDetailView
             staff={currentStaff}
             onBack={() => setSelectedStaffId(null)}
           />
         ) : activeTab === "overview" ? (
-          /* OVERVIEW SUBTAB */
           <TeamOverview onSelectStaff={(id) => setSelectedStaffId(id)} />
         ) : (
-          /* ACTIVE / INACTIVE STAFF SUBTABS */
-          <div className="space-y-4">
-            {/* Add Staff Top Action Bar */}
-            {activeTab === "active" && (
-              <div className="flex justify-end pb-1">
-                <button
-                  type="button"
-                  onClick={() => setIsAddModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-bold text-inverse hover:bg-accent-hover active:scale-[0.98] transition-all cursor-pointer"
-                >
-                  <UserPlus className="h-4 w-4 stroke-[2.5px]" />
-                  <span>Add Staff</span>
-                </button>
-              </div>
-            )}
-
-            <StaffList
-              staffList={staffList}
-              isLoading={isLoading}
-              emptyTitle={
-                activeTab === "active"
-                  ? "No active staff members found"
-                  : "No inactive staff members"
-              }
-              emptyDescription={
-                activeTab === "active"
-                  ? "Add your team members to set up their PIN logins, roles, and department assignments."
-                  : "Staff members marked as resigned will appear in this inactive list."
-              }
-              onSelectStaff={(staff) => setSelectedStaffId(staff.id)}
-              onAddClick={
-                activeTab === "active" ? () => setIsAddModalOpen(true) : undefined
-              }
-            />
-          </div>
+          <StaffList
+            staffList={staffList}
+            isLoading={isLoading}
+            emptyTitle={
+              activeTab === "active"
+                ? "No active staff yet"
+                : "No inactive staff"
+            }
+            emptyDescription={
+              activeTab === "active"
+                ? "Add team members to set up their PIN logins, roles, and departments."
+                : "Staff members marked as inactive will appear here."
+            }
+            onSelectStaff={(staff) => setSelectedStaffId(staff.id)}
+            onAddClick={
+              activeTab === "active" ? () => setIsAddModalOpen(true) : undefined
+            }
+          />
         )}
       </div>
 

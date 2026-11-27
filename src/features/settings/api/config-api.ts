@@ -2,6 +2,13 @@
 import { apiClient } from "@/src/lib/api-client";
 import { endpoints } from "@/src/lib/endpoints";
 
+export interface ShowroomSubscription {
+  plan: "trial" | "standard";
+  status: "provisioning" | "active" | "suspended" | "failed";
+  starts_at: string;
+  ends_at: string;
+}
+
 export interface ShowroomConfig {
   showroom_name: string;
   showroom_address: string;
@@ -13,6 +20,7 @@ export interface ShowroomConfig {
   latitude: number | null;
   longitude: number | null;
   geofence_radius_meters: number;
+  subscription?: ShowroomSubscription | null;
 }
 
 export interface UpdateGeofencePayload {

@@ -1,9 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ownerNavItems } from "./nav-items";
-import { ShieldCheck, MapPin } from "lucide-react";
 import { useDashboardStats } from "@/src/features/dashboard/hooks/use-dashboard-stats";
+import { BRAND } from "@/src/config/brand";
 
 export function OwnerSidebar() {
   const pathname = usePathname();
@@ -11,61 +13,81 @@ export function OwnerSidebar() {
   const inStockCount = stats?.total_stock ?? 0;
 
   return (
-    <aside className="flex h-full flex-col bg-[#0f1012] text-white border border-[#1f2023] rounded-xl shadow-bento overflow-hidden select-none">
-      {/* Brand Identity Branding Header (Updated with Image & Fixed Typography) */}
-      <div className="flex h-18 items-center px-6 border-b border-[#1f2023]">
-        <div className="flex items-center gap-2.5">
-          <Image
-            src="/icons/icon-192.png"
-            alt="Odoline Logo"
-            width={28}
-            height={28}
-            className="rounded-md object-contain"
-            priority
+    <aside className="relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-footer-line bg-footer text-footer-ink shadow-bento select-none">
+      {/* Subtle odometer tick strip matching the login brand panel */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 flex h-2.5 items-start justify-between px-4 text-footer-muted opacity-25"
+      >
+        {Array.from({ length: 21 }, (_, i) => (
+          <span
+            key={i}
+            className={`w-px bg-current ${i % 5 === 0 ? "h-2.5" : "h-1.5"}`}
           />
-          <span className="font-heading text-[15px] font-semibold tracking-tight text-white">
-            Odoline
-          </span>
-        </div>
+        ))}
       </div>
 
-      {/* Dynamic Navigation Layout System */}
-      <nav className="flex-1 px-3 py-4">
+      {/* Brand Header */}
+      <div className="flex h-16 items-center justify-between border-b border-footer-line px-5 pt-1">
+        <Link
+          href="/owner/dashboard"
+          className="inline-flex items-center gap-2.5 rounded-lg font-heading text-[17px] font-extrabold tracking-tight text-footer-ink transition-opacity hover:opacity-90"
+        >
+          <Image
+            src="/icons/icon-192.png"
+            alt="Odoline"
+            width={28}
+            height={28}
+            className="size-7 rounded-lg object-contain"
+            priority
+          />
+          <span>Odoline</span>
+        </Link>
+        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-footer-muted">
+          Owner
+        </span>
+      </div>
+
+      {/* Primary Navigation (preserves full 7-item order) */}
+      <nav aria-label="Showroom navigation" className="flex-1 overflow-y-auto px-3 py-4">
         <ul className="space-y-1">
           {ownerNavItems.map((item) => {
-            const active = pathname.startsWith(item.href);
+            const active =
+              item.href === "/owner/inventory"
+                ? pathname.startsWith("/owner/inventory") || pathname.startsWith("/owner/cars")
+                : pathname.startsWith(item.href);
             const Icon = item.icon;
 
             return (
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  aria-current={active ? "page" : undefined}
                   className={[
-                    "group flex items-center justify-between rounded-lg px-3.5 py-2.5 text-[13px] font-semibold transition-all duration-200 ease-out active:scale-[0.98]",
+                    "group flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13px] transition-all duration-150 active:scale-[0.98]",
                     active
-                      ? "bg-accent text-white shadow-sm"
-                      : "text-slate-400 hover:bg-white/10 hover:text-white",
+                      ? "bg-footer-ink font-bold text-footer shadow-bento"
+                      : "font-medium text-footer-muted hover:bg-footer-line hover:text-footer-ink",
                   ].join(" ")}
                 >
-                  <div className="flex items-center gap-3">
+                  <span className="flex min-w-0 items-center gap-3">
                     <Icon
                       className={[
-                        "h-4 w-4 shrink-0 transition-all duration-200",
-                        active
-                          ? "text-white stroke-[2.5px]"
-                          : "text-slate-400 group-hover:text-white",
+                        "size-4 shrink-0 transition-colors",
+                        active ? "text-footer" : "text-footer-muted group-hover:text-footer-ink",
                       ].join(" ")}
+                      strokeWidth={active ? 2.25 : 1.75}
                     />
-                    <span>{item.label}</span>
-                  </div>
+                    <span className="truncate">{item.label}</span>
+                  </span>
 
                   {item.label === "Inventory" && (
                     <span
                       className={[
-                        "px-1.5 py-0.5 text-[10px] font-bold rounded-md font-mono transition-colors duration-200",
+                        "rounded-full px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums",
                         active
-                          ? "bg-white/20 text-white"
-                          : "bg-white/10 text-slate-300",
+                          ? "bg-footer/10 text-footer"
+                          : "bg-footer-line text-footer-muted group-hover:text-footer-ink",
                       ].join(" ")}
                     >
                       {inStockCount}
@@ -78,23 +100,18 @@ export function OwnerSidebar() {
         </ul>
       </nav>
 
-      {/* Internal Showroom Context Block */}
-      <div className="p-4 border-t border-[#1f2023] bg-[#090a0b]/60 space-y-2.5">
-        <div className="flex items-center gap-2 text-slate-300">
-          <MapPin className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-          <span className="text-xs font-semibold tracking-tight text-white">
-            Main Showroom
-          </span>
-        </div>
-
-        <div className="flex items-center justify-between rounded-lg bg-[#161719] border border-[#232428] p-2 shadow-sm">
-          <div className="flex items-center gap-1.5">
-            <div className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-[10px] font-bold tracking-wide uppercase text-slate-300">
-              Terminal Online
-            </span>
+      {/* Showroom Footer Context */}
+      <div className="border-t border-footer-line px-4 py-3.5">
+        <div className="flex items-center gap-2.5 rounded-xl border border-footer-line px-3 py-2">
+          <span className="size-2 shrink-0 rounded-full bg-success" aria-hidden="true" />
+          <div className="min-w-0">
+            <div className="truncate text-xs font-semibold text-footer-ink">
+              Main Showroom
+            </div>
+            <div className="truncate font-mono text-[10px] text-footer-muted">
+              {BRAND.companyName}
+            </div>
           </div>
-          <ShieldCheck className="h-3.5 w-3.5 text-slate-400" />
         </div>
       </div>
     </aside>

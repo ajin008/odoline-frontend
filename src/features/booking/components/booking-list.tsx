@@ -14,13 +14,7 @@ import {
   AlertTriangle,
   Flame,
   Truck,
-  CheckCircle2,
   Search,
-  IndianRupee,
-  PiggyBank,
-  Clock,
-  RotateCcw,
-  FileText,
   X,
 } from "lucide-react";
 
@@ -36,16 +30,23 @@ interface BookingListProps {
   role?: string;
 }
 
+const BOOKING_TABS: Array<{
+  key: Exclude<BookingTab, "completed">;
+  label: string;
+  icon: typeof Flame;
+}> = [
+  { key: "prebooked", label: "Prebooked", icon: Flame },
+  { key: "delivered", label: "RC pending", icon: Truck },
+  { key: "cancelled", label: "Cancelled", icon: CalendarX },
+];
+
 export function BookingList({
   basePath = "/staff/booking",
   role,
 }: BookingListProps = {}) {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const isOwner = role === "owner" || basePath.startsWith("/owner");
   const [selectedTab, setSelectedTab] = useState<BookingTab>("prebooked");
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Derived state during render: completed tab is no longer on booking list
   const activeTab: BookingTab =
     selectedTab === "completed" ? "prebooked" : selectedTab;
 
@@ -89,7 +90,6 @@ export function BookingList({
     return data?.pages.flatMap((page) => page.items) ?? [];
   }, [data]);
 
-  // Client-side search filtering
   const filteredBookings = useMemo(() => {
     if (!searchQuery.trim()) return allBookings;
     const q = searchQuery.toLowerCase().trim();
@@ -112,7 +112,6 @@ export function BookingList({
     });
   }, [allBookings, searchQuery]);
 
-  // KPI Summary calculations
   const kpiStats = useMemo(() => {
     let agreedSum = 0;
     let paidSum = 0;
@@ -164,277 +163,209 @@ export function BookingList({
 
   return (
     <div className="space-y-5 font-sans select-none">
-      {/* 1. KPI Executive Summary Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-        {/* Card 1: Count */}
-        <div className="rounded-2xl border border-line bg-card p-3 sm:p-4 space-y-1">
-          <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-bold text-ink-subtle uppercase tracking-wider">
-            <span>
-              {activeTab === "prebooked"
-                ? "Prebooked"
-                : activeTab === "delivered"
-                ? "RC Pending"
+      {/* 1. KPI Summary Strip */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 sm:gap-4">
+        {/* Card 1: Count (Featured) */}
+        <div className="rounded-2xl border border-transparent bg-accent-light p-4 sm:p-5">
+          <div className="text-xs font-medium text-ink-muted">
+            {activeTab === "prebooked"
+              ? "Prebooked"
+              : activeTab === "delivered"
+                ? "RC pending"
                 : "Cancelled"}
-            </span>
-            {activeTab === "prebooked" ? (
-              <Flame className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-accent" />
-            ) : activeTab === "delivered" ? (
-              <Truck className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-purple-500" />
-            ) : (
-              <CalendarX className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-rose-500" />
-            )}
           </div>
-          <div className="text-lg sm:text-2xl font-bold font-mono text-ink">
+          <div className="mt-3 font-heading text-2xl font-extrabold leading-none tracking-[-0.03em] tabular-nums text-ink sm:text-[1.75rem]">
             {kpiStats.count}
+          </div>
+          <div className="mt-1.5 text-[11px] text-ink-subtle">
+            {activeTab === "prebooked"
+              ? "Active bookings"
+              : activeTab === "delivered"
+                ? "Delivered, awaiting RC"
+                : "Cancelled bookings"}
           </div>
         </div>
 
-        {/* Card 2: Total Value */}
-        <div className="rounded-2xl border border-line bg-card p-3 sm:p-4 space-y-1">
-          <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-bold text-ink-subtle uppercase tracking-wider">
-            <span>Total Agreed</span>
-            <IndianRupee className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-accent" />
-          </div>
-          <div className="text-lg sm:text-2xl font-bold font-mono text-ink truncate">
+        {/* Card 2: Total Agreed */}
+        <div className="rounded-2xl border border-line bg-canvas p-4 sm:p-5">
+          <div className="text-xs font-medium text-ink-muted">Total agreed</div>
+          <div className="mt-3 truncate font-heading text-2xl font-extrabold leading-none tracking-[-0.03em] tabular-nums text-ink sm:text-[1.75rem]">
             {formatCurrency(kpiStats.agreedSum)}
           </div>
+          <div className="mt-1.5 text-[11px] text-ink-subtle">Deal value</div>
         </div>
 
         {activeTab === "prebooked" ? (
           <>
-            {/* Card 3: Advances Collected */}
-            <div
-              className="rounded-2xl border-0 p-3 sm:p-4 space-y-1"
-              style={{ backgroundColor: "#d8f1b7" }}
-            >
-              <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-bold text-emerald-900 uppercase tracking-wider">
-                <span>Advance Paid</span>
-                <PiggyBank className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-800" />
-              </div>
-              <div className="text-lg sm:text-2xl font-bold font-mono text-emerald-950 truncate">
+            <div className="rounded-2xl border border-line bg-canvas p-4 sm:p-5">
+              <div className="text-xs font-medium text-ink-muted">Advance paid</div>
+              <div className="mt-3 truncate font-heading text-2xl font-extrabold leading-none tracking-[-0.03em] tabular-nums text-success sm:text-[1.75rem]">
                 {formatCurrency(kpiStats.paidSum)}
               </div>
+              <div className="mt-1.5 text-[11px] text-ink-subtle">Collected so far</div>
             </div>
 
-            {/* Card 4: Outstanding Balance */}
-            <div
-              className="rounded-2xl border-0 p-3 sm:p-4 space-y-1"
-              style={{ backgroundColor: "#fae9cf" }}
-            >
-              <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-bold text-amber-900 uppercase tracking-wider">
-                <span>Pending Balance</span>
-                <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-800" />
-              </div>
-              <div className="text-lg sm:text-2xl font-bold font-mono text-amber-950 truncate">
+            <div className="rounded-2xl border border-line bg-canvas p-4 sm:p-5">
+              <div className="text-xs font-medium text-ink-muted">Pending balance</div>
+              <div className="mt-3 truncate font-heading text-2xl font-extrabold leading-none tracking-[-0.03em] tabular-nums text-ink sm:text-[1.75rem]">
                 {formatCurrency(kpiStats.balanceSum)}
               </div>
-              {kpiStats.balanceOverdueCount > 0 && (
-                <div className="text-[10px] font-bold text-amber-900 font-sans truncate">
-                  {kpiStats.balanceOverdueCount} balance overdue
-                </div>
-              )}
+              <div
+                className={[
+                  "mt-1.5 truncate text-[11px]",
+                  kpiStats.balanceOverdueCount > 0
+                    ? "font-semibold text-warning"
+                    : "text-ink-subtle",
+                ].join(" ")}
+              >
+                {kpiStats.balanceOverdueCount > 0
+                  ? `${kpiStats.balanceOverdueCount} balance overdue`
+                  : "Receivable on delivery"}
+              </div>
             </div>
           </>
         ) : activeTab === "delivered" ? (
           <>
-            {/* Card 3: Total Paid / Collected */}
-            <div
-              className="rounded-2xl border-0 p-3 sm:p-4 space-y-1"
-              style={{ backgroundColor: "#d8f1b7" }}
-            >
-              <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-bold text-emerald-900 uppercase tracking-wider">
-                <span>Total Collected</span>
-                <CheckCircle2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-800" />
-              </div>
-              <div className="text-lg sm:text-2xl font-bold font-mono text-emerald-950 truncate">
+            <div className="rounded-2xl border border-line bg-canvas p-4 sm:p-5">
+              <div className="text-xs font-medium text-ink-muted">Total collected</div>
+              <div className="mt-3 truncate font-heading text-2xl font-extrabold leading-none tracking-[-0.03em] tabular-nums text-success sm:text-[1.75rem]">
                 {formatCurrency(kpiStats.paidSum)}
               </div>
+              <div className="mt-1.5 text-[11px] text-ink-subtle">Settled amount</div>
             </div>
 
-            {/* Card 4: RC Pending / Overdue Status */}
-            <div
-              className="rounded-2xl border-0 p-3 sm:p-4 space-y-1 transition-colors"
-              style={{
-                backgroundColor:
-                  kpiStats.rcOverdueCount > 0 ? "#fae9cf" : "#e0f2fe",
-              }}
-            >
-              <div
-                className={`flex items-center justify-between text-[10px] sm:text-[11px] font-bold uppercase tracking-wider ${
-                  kpiStats.rcOverdueCount > 0
-                    ? "text-amber-900"
-                    : "text-sky-900"
-                }`}
-              >
-                <span>RC Transfer</span>
-                {kpiStats.rcOverdueCount > 0 ? (
-                  <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-800" />
-                ) : (
-                  <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-sky-800" />
-                )}
+            <div className="rounded-2xl border border-line bg-canvas p-4 sm:p-5">
+              <div className="text-xs font-medium text-ink-muted">RC transfer</div>
+              <div className="mt-3 truncate font-heading text-2xl font-extrabold leading-none tracking-[-0.03em] tabular-nums text-ink sm:text-[1.75rem]">
+                {kpiStats.count}
               </div>
               <div
-                className={`text-sm sm:text-base font-bold font-sans truncate mt-1 ${
+                className={[
+                  "mt-1.5 truncate text-[11px]",
                   kpiStats.rcOverdueCount > 0
-                    ? "text-amber-950"
-                    : "text-sky-950"
-                }`}
+                    ? "font-semibold text-warning"
+                    : "text-ink-subtle",
+                ].join(" ")}
               >
                 {kpiStats.rcOverdueCount > 0
-                  ? `${kpiStats.count} awaiting · ${kpiStats.rcOverdueCount} overdue`
-                  : `${kpiStats.count} awaiting RC`}
+                  ? `${kpiStats.rcOverdueCount} overdue`
+                  : "Awaiting transfer"}
               </div>
             </div>
           </>
         ) : (
           <>
-            {/* Card 3: Total Retained (Cancelled Tab) */}
-            <div
-              className="rounded-2xl border-0 p-3 sm:p-4 space-y-1"
-              style={{ backgroundColor: "#fddede" }}
-            >
-              <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-bold text-rose-900 uppercase tracking-wider">
-                <span>Total Retained</span>
-                <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-rose-800" />
-              </div>
-              <div className="text-lg sm:text-2xl font-bold font-mono text-rose-950 truncate">
+            <div className="rounded-2xl border border-line bg-canvas p-4 sm:p-5">
+              <div className="text-xs font-medium text-ink-muted">Total retained</div>
+              <div className="mt-3 truncate font-heading text-2xl font-extrabold leading-none tracking-[-0.03em] tabular-nums text-danger sm:text-[1.75rem]">
                 {formatCurrency(kpiStats.retainedSum)}
               </div>
+              <div className="mt-1.5 text-[11px] text-ink-subtle">Cancellation charges</div>
             </div>
 
-            {/* Card 4: Total Refunded (Cancelled Tab) */}
-            <div
-              className="rounded-2xl border-0 p-3 sm:p-4 space-y-1"
-              style={{ backgroundColor: "#e0f2fe" }}
-            >
-              <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-bold text-sky-900 uppercase tracking-wider">
-                <span>Total Refunded</span>
-                <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-sky-800" />
-              </div>
-              <div className="text-lg sm:text-2xl font-bold font-mono text-sky-950 truncate">
+            <div className="rounded-2xl border border-line bg-canvas p-4 sm:p-5">
+              <div className="text-xs font-medium text-ink-muted">Total refunded</div>
+              <div className="mt-3 truncate font-heading text-2xl font-extrabold leading-none tracking-[-0.03em] tabular-nums text-ink sm:text-[1.75rem]">
                 {formatCurrency(kpiStats.refundedSum)}
               </div>
+              <div className="mt-1.5 text-[11px] text-ink-subtle">Returned to buyers</div>
             </div>
           </>
         )}
       </div>
 
-      {/* 2. Controls & Search Toolbar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-b border-line/60 pb-3">
-        {/* Status Subtabs (Three Tabs: Prebooked / RC Pending / Cancelled) */}
-        <div className="grid grid-cols-3 sm:flex h-9 items-center gap-1 rounded-xl bg-inset p-1 border border-line/40 w-full sm:w-fit shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab("prebooked");
-              setSearchQuery("");
-            }}
-            className={`h-full text-center rounded-lg px-1.5 sm:px-3.5 flex items-center justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-bold tracking-tight transition-all duration-200 cursor-pointer whitespace-nowrap ${
-              activeTab === "prebooked"
-                ? "bg-accent text-inverse shadow-xs font-bold"
-                : "text-ink-muted hover:text-ink hover:bg-card/50 font-medium"
-            }`}
-          >
-            <Flame className="h-3.5 w-3.5 shrink-0" />
-            <span>Prebooked</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab("delivered");
-              setSearchQuery("");
-            }}
-            className={`h-full text-center rounded-lg px-1.5 sm:px-3.5 flex items-center justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-bold tracking-tight transition-all duration-200 cursor-pointer whitespace-nowrap ${
-              activeTab === "delivered"
-                ? "bg-accent text-inverse shadow-xs font-bold"
-                : "text-ink-muted hover:text-ink hover:bg-card/50 font-medium"
-            }`}
-          >
-            <Truck className="h-3.5 w-3.5 shrink-0" />
-            <span>RC Pending</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab("cancelled");
-              setSearchQuery("");
-            }}
-            className={`h-full text-center rounded-lg px-1.5 sm:px-3.5 flex items-center justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-bold tracking-tight transition-all duration-200 cursor-pointer whitespace-nowrap ${
-              activeTab === "cancelled"
-                ? "bg-slate-700 text-white dark:bg-slate-800 shadow-xs font-bold"
-                : "text-ink-muted hover:text-ink hover:bg-card/50 font-medium"
-            }`}
-          >
-            <CalendarX className="h-3.5 w-3.5 shrink-0" />
-            <span>Cancelled</span>
-          </button>
+      {/* 2. Tabs & Search Toolbar */}
+      <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="grid w-full shrink-0 grid-cols-3 items-center gap-1 rounded-full border border-line bg-canvas p-1 sm:flex sm:w-fit">
+          {BOOKING_TABS.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => {
+                  setActiveTab(tab.key);
+                  setSearchQuery("");
+                }}
+                className={[
+                  "flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-semibold transition-all sm:px-4 sm:text-xs",
+                  isActive
+                    ? "bg-cta text-cta-ink shadow-bento"
+                    : "text-ink-muted hover:text-ink",
+                ].join(" ")}
+              >
+                <Icon className="size-3.5 shrink-0" strokeWidth={isActive ? 2.25 : 1.75} />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Search Input Box */}
+        {/* Search Input */}
         <div className="relative flex-1 sm:max-w-xs">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-ink-subtle" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-3.5 -translate-y-1/2 text-ink-subtle" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search booking #, customer, car, reg..."
-            className="w-full h-9 pl-9 pr-8 text-xs font-medium bg-card border border-line rounded-xl text-ink placeholder:text-ink-subtle focus:outline-none focus:border-accent transition-colors"
+            placeholder="Search booking #, buyer, car, reg…"
+            className="h-9 w-full rounded-full border border-line bg-canvas pl-9 pr-9 text-xs font-medium text-ink placeholder:text-ink-subtle transition-colors focus:border-accent focus:bg-card focus:outline-none focus:ring-4 focus:ring-accent-light"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-subtle hover:text-ink"
+              aria-label="Clear search"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-full p-1 text-ink-subtle transition-colors hover:bg-inset hover:text-ink"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="size-3.5" />
             </button>
           )}
         </div>
       </div>
 
-      {/* 3. DESKTOP DATA TABLE VIEW (hidden md:block) */}
-      <div className="hidden md:block rounded-2xl border border-line bg-card overflow-hidden shadow-xs">
+      {/* 3. Desktop Table (lg+ where sidebar + table have comfortable width) */}
+      <div className="hidden overflow-hidden rounded-2xl border border-line bg-canvas lg:block">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse min-w-[700px]">
+          <table className="w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-line/60 bg-inset/60 text-[11px] font-bold text-ink-subtle uppercase tracking-wider">
-                <th className="py-3 px-4">Booking Ref</th>
-                <th className="py-3 px-4">Customer</th>
-                <th className="py-3 px-4">Booked Vehicle</th>
-                <th className="py-3 px-4">Financial Overview</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Action</th>
+              <tr className="border-b border-line bg-card/80 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+                <th className="whitespace-nowrap px-3.5 py-3 font-semibold">Booking ref</th>
+                <th className="whitespace-nowrap px-3.5 py-3 font-semibold">Buyer</th>
+                <th className="whitespace-nowrap px-3.5 py-3 font-semibold">Vehicle</th>
+                <th className="whitespace-nowrap px-3.5 py-3 font-semibold">Payment</th>
+                <th className="whitespace-nowrap px-3.5 py-3 font-semibold">Status</th>
+                <th className="w-9 px-3 py-3">
+                  <span className="sr-only">Open</span>
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line/40">
-              {/* Skeletons Loading State */}
+            <tbody className="divide-y divide-line">
               {isLoading &&
                 Array.from({ length: 5 }).map((_, i) => (
                   <tr key={i} className="animate-pulse">
                     <td className="p-4">
-                      <div className="h-4 w-20 bg-inset rounded" />
+                      <div className="h-4 w-20 rounded bg-inset" />
                     </td>
                     <td className="p-4">
-                      <div className="h-4 w-28 bg-inset rounded" />
+                      <div className="h-4 w-28 rounded bg-inset" />
                     </td>
                     <td className="p-4">
-                      <div className="h-4 w-32 bg-inset rounded" />
+                      <div className="h-4 w-32 rounded bg-inset" />
                     </td>
                     <td className="p-4">
-                      <div className="h-4 w-40 bg-inset rounded" />
+                      <div className="h-4 w-40 rounded bg-inset" />
                     </td>
                     <td className="p-4">
-                      <div className="h-4 w-16 bg-inset rounded" />
+                      <div className="h-4 w-16 rounded bg-inset" />
                     </td>
                     <td className="p-4 text-right">
-                      <div className="h-4 w-6 bg-inset rounded ml-auto" />
+                      <div className="ml-auto h-4 w-6 rounded bg-inset" />
                     </td>
                   </tr>
                 ))}
 
-              {/* Data Rows */}
               {!isLoading &&
                 !isError &&
                 filteredBookings.length > 0 &&
@@ -452,83 +383,79 @@ export function BookingList({
 
         {/* Error State */}
         {isError && !isLoading && (
-          <div className="p-8 text-center space-y-3">
-            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-rose-500/10 text-rose-500">
-              <AlertTriangle className="h-5 w-5" />
+          <div className="space-y-3 p-10 text-center">
+            <div className="mx-auto grid size-10 place-items-center rounded-xl bg-danger-light text-danger">
+              <AlertTriangle className="size-5" />
             </div>
             <div className="space-y-1">
-              <h3 className="text-sm font-bold text-ink">
-                Failed to load bookings
+              <h3 className="font-heading text-sm font-bold text-ink">
+                Couldn&apos;t load bookings
               </h3>
-              <p className="text-xs text-ink-subtle">
-                An error occurred while communicating with the server.
+              <p className="text-xs text-ink-muted">
+                Something went wrong while contacting the server.
               </p>
             </div>
             <button
               type="button"
               onClick={() => refetch()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-card border border-line text-xs font-semibold text-ink hover:bg-inset transition-colors"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-cta px-4 py-1.5 text-xs font-semibold text-cta-ink transition-colors hover:bg-cta-hover"
             >
-              Try Again
+              Try again
             </button>
           </div>
         )}
 
         {/* Empty State */}
         {!isLoading && !isError && filteredBookings.length === 0 && (
-          <div className="p-8 text-center space-y-3 bg-inset/30">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-card border border-line text-ink-subtle">
+          <div className="space-y-2.5 p-10 text-center">
+            <div className="mx-auto grid size-10 place-items-center rounded-xl border border-line bg-card text-ink-muted">
               {activeTab === "prebooked" ? (
-                <Flame className="h-6 w-6 text-accent" />
+                <Flame className="size-5" strokeWidth={1.75} />
               ) : activeTab === "delivered" ? (
-                <Truck className="h-6 w-6 text-purple-500" />
+                <Truck className="size-5" strokeWidth={1.75} />
               ) : (
-                <CalendarX className="h-6 w-6 text-rose-500" />
+                <CalendarX className="size-5" strokeWidth={1.75} />
               )}
             </div>
-            <div className="space-y-1">
-              <h3 className="text-sm font-bold text-ink">
-                {searchQuery
-                  ? "No matching bookings found"
-                  : activeTab === "prebooked"
-                  ? "No prebooked bookings yet"
+            <h3 className="font-heading text-base font-bold tracking-tight text-ink">
+              {searchQuery
+                ? "No matching bookings"
+                : activeTab === "prebooked"
+                  ? "No prebooked cars yet"
                   : activeTab === "delivered"
-                  ? "No RC-pending bookings yet"
-                  : "No cancelled bookings yet"}
-              </h3>
-              <p className="text-xs text-ink-subtle max-w-sm mx-auto">
-                {searchQuery
-                  ? `No records match "${searchQuery}". Try clearing the search term.`
-                  : activeTab === "prebooked"
-                  ? "When leads are closed as won and prebooked, their booking records will appear in this table."
+                    ? "No RC transfers pending"
+                    : "No cancelled bookings"}
+            </h3>
+            <p className="mx-auto max-w-sm text-xs text-ink-muted">
+              {searchQuery
+                ? `No records match "${searchQuery}". Try clearing your search.`
+                : activeTab === "prebooked"
+                  ? "When enquiries convert to bookings, they will appear here."
                   : activeTab === "delivered"
-                  ? "Vehicles that have been delivered to customers awaiting RC transfer will be listed here."
-                  : "Cancelled vehicle bookings and refund details will be listed here."}
-              </p>
-            </div>
+                    ? "Delivered cars waiting for RC transfer completion will appear here."
+                    : "Cancelled bookings and refund records will appear here."}
+            </p>
           </div>
         )}
       </div>
 
-      {/* 4. MOBILE NATIVE CARD STACK VIEW (block md:hidden) */}
-      <div className="block md:hidden space-y-3">
-        {/* Mobile Skeletons Loading State */}
+      {/* 4. Mobile & Tablet Card Stack (< lg) */}
+      <div className="block space-y-3 lg:hidden">
         {isLoading &&
           Array.from({ length: 3 }).map((_, i) => (
             <div
               key={i}
-              className="rounded-2xl border border-line bg-card p-4 space-y-3 animate-pulse"
+              className="animate-pulse space-y-3 rounded-2xl border border-line bg-canvas p-4"
             >
               <div className="flex items-center justify-between">
-                <div className="h-4 w-20 bg-inset rounded" />
-                <div className="h-4 w-16 bg-inset rounded" />
+                <div className="h-4 w-20 rounded bg-inset" />
+                <div className="h-4 w-16 rounded bg-inset" />
               </div>
-              <div className="h-12 w-full bg-inset rounded-xl" />
-              <div className="h-8 w-full bg-inset rounded" />
+              <div className="h-12 w-full rounded-xl bg-inset" />
+              <div className="h-8 w-full rounded bg-inset" />
             </div>
           ))}
 
-        {/* Mobile Data Cards */}
         {!isLoading &&
           !isError &&
           filteredBookings.length > 0 &&
@@ -541,42 +468,39 @@ export function BookingList({
             />
           ))}
 
-        {/* Mobile Empty State */}
         {!isLoading && !isError && filteredBookings.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-line bg-inset/40 p-6 text-center space-y-3">
-            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-card border border-line text-ink-subtle">
+          <div className="space-y-2.5 rounded-2xl border border-dashed border-line bg-canvas p-8 text-center">
+            <div className="mx-auto grid size-10 place-items-center rounded-xl border border-line bg-card text-ink-muted">
               {activeTab === "prebooked" ? (
-                <Flame className="h-5 w-5 text-accent" />
+                <Flame className="size-5" strokeWidth={1.75} />
               ) : activeTab === "delivered" ? (
-                <Truck className="h-5 w-5 text-purple-500" />
+                <Truck className="size-5" strokeWidth={1.75} />
               ) : (
-                <CalendarX className="h-5 w-5 text-rose-500" />
+                <CalendarX className="size-5" strokeWidth={1.75} />
               )}
             </div>
-            <div className="space-y-1">
-              <h3 className="text-xs font-bold text-ink">
-                {searchQuery ? "No matching bookings" : "No bookings found"}
-              </h3>
-              <p className="text-[11px] text-ink-subtle">
-                {searchQuery
-                  ? `No records match "${searchQuery}"`
-                  : "No booking records available for this tab."}
-              </p>
-            </div>
+            <h3 className="font-heading text-sm font-bold text-ink">
+              {searchQuery ? "No matching bookings" : "No bookings here yet"}
+            </h3>
+            <p className="text-xs text-ink-muted">
+              {searchQuery
+                ? `No records match "${searchQuery}".`
+                : "Booking records for this stage will appear here."}
+            </p>
           </div>
         )}
       </div>
 
-      {/* 5. Infinite Scroll Trigger / Footer */}
-      <div ref={sentinelRef} className="py-4 text-center">
+      {/* 5. Infinite Scroll Footer */}
+      <div ref={sentinelRef} className="py-3 text-center">
         {isFetchingNextPage && (
           <div className="inline-flex items-center gap-2 text-xs font-medium text-ink-muted">
-            <Loader2 className="h-4 w-4 animate-spin text-accent" />
-            <span>Loading more bookings...</span>
+            <Loader2 className="size-4 animate-spin text-accent" />
+            <span>Loading more bookings…</span>
           </div>
         )}
         {!hasNextPage && allBookings.length > 0 && !isLoading && (
-          <p className="text-xs text-ink-subtle">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-subtle">
             All {allBookings.length} bookings loaded
           </p>
         )}

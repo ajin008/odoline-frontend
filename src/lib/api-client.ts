@@ -50,8 +50,35 @@ apiClient.interceptors.response.use(
     }
 
     const status = error.response.status;
+    const errorCode = (
+      error.response.data as { error?: { code?: string } } | undefined
+    )?.error?.code;
     const isRefreshCall = originalRequest.url?.includes("/auth/refresh");
     const isLoginCall = originalRequest.url?.includes("/auth/login");
+
+    // Manual showroom shutdown (403 TENANT_SUSPENDED): immediately route
+    // showroom users to the calm /subscription-expired screen (never touch /platform/*).
+    // On /login, only redirect if the user explicitly submitted POST /auth/login
+    // (not on the background GET /auth/me check, so "Back to Login" always works).
+    if (status === 403 && errorCode === "TENANT_SUSPENDED") {
+      try {
+        const queryClient = getQueryClient();
+        queryClient.setQueryData(queryKeys.me, null);
+      } catch {}
+
+      if (typeof window !== "undefined") {
+        const path = window.location.pathname;
+        const onLoginBackgroundCheck = path === "/login" && !isLoginCall;
+        if (
+          path !== "/subscription-expired" &&
+          !path.startsWith("/platform") &&
+          !onLoginBackgroundCheck
+        ) {
+          window.location.assign("/subscription-expired");
+        }
+      }
+      return Promise.reject(error);
+    }
 
     // Only 401 triggers refresh. 403 = "logged in but not allowed" → let it fail.
     // isRefreshCall guard = don't refresh a failed refresh (kills the infinite loop).
@@ -96,6 +123,7 @@ apiClient.interceptors.response.use(
       if (
         typeof window !== "undefined" &&
         window.location.pathname !== "/login" &&
+        window.location.pathname !== "/subscription-expired" &&
         !window.location.pathname.startsWith("/platform")
       ) {
         window.location.href = "/login";

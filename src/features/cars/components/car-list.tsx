@@ -2,9 +2,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 import { useInfiniteCars } from "../hooks/use-infinite-cars";
 import { CarCard } from "./car-card";
-import { PackageOpen, SearchX, Loader2 } from "lucide-react";
+import { PackageOpen, SearchX, Loader2, Plus } from "lucide-react";
 
 export function CarList({
   statuses,
@@ -24,9 +25,6 @@ export function CarList({
     isFetchingNextPage,
   } = useInfiniteCars({ statuses, sort, search });
 
-  // Sentinel for the IntersectionObserver — when it scrolls into view, load
-  // the next page. Guarded so we never fire while a fetch is already in
-  // flight or once the last page has been reached.
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -48,12 +46,19 @@ export function CarList({
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {[1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className="h-[280px] animate-pulse rounded-2xl bg-inset border border-line"
-          />
+            className="overflow-hidden rounded-2xl border border-line bg-canvas"
+          >
+            <div className="aspect-video w-full animate-pulse bg-inset" />
+            <div className="space-y-3 p-4">
+              <div className="h-3 w-16 animate-pulse rounded bg-inset" />
+              <div className="h-5 w-32 animate-pulse rounded bg-inset" />
+              <div className="h-3 w-24 animate-pulse rounded bg-inset" />
+            </div>
+          </div>
         ))}
       </div>
     );
@@ -61,9 +66,9 @@ export function CarList({
 
   if (isError) {
     return (
-      <div className="p-4 rounded-xl border border-danger/20 bg-state-danger-light">
-        <p className="text-sm font-medium text-danger font-sans">
-          Could not safely sync database status pools. Please check logs.
+      <div className="rounded-2xl border border-danger/25 bg-danger-light p-4">
+        <p className="text-sm font-medium text-danger">
+          Couldn&apos;t load inventory right now. Please refresh and try again.
         </p>
       </div>
     );
@@ -74,41 +79,45 @@ export function CarList({
   if (cars.length === 0) {
     if (search?.trim()) {
       return (
-        <div className="rounded-2xl border border-dashed border-ink-subtle/30 bg-card p-12 text-center max-w-md mx-auto my-6 select-none">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-inset text-ink-subtle border border-line mx-auto mb-4">
-            <SearchX className="h-5 w-5 stroke-[1.5px]" />
+        <div className="mx-auto my-8 max-w-md rounded-2xl border border-dashed border-line bg-canvas p-10 text-center select-none">
+          <div className="mx-auto mb-3.5 grid size-10 place-items-center rounded-xl border border-line bg-card text-ink-muted">
+            <SearchX className="size-5" strokeWidth={1.75} />
           </div>
-          <p className="text-sm font-semibold text-ink font-sans tracking-tight">
-            No car found
+          <p className="font-heading text-base font-bold tracking-tight text-ink">
+            No matching cars
           </p>
-          <p className="mt-1 text-xs text-ink-subtle font-sans">
-            No results for &ldquo;{search}&rdquo;. Try a different make or
-            model.
+          <p className="mt-1 text-xs text-ink-muted">
+            No results for &ldquo;{search}&rdquo;. Try a different make or model.
           </p>
         </div>
       );
     }
 
     return (
-      <div className="rounded-2xl border border-dashed border-ink-subtle/30 bg-card p-12 text-center max-w-md mx-auto my-6 select-none">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-inset text-ink-subtle border border-line mx-auto mb-4">
-          <PackageOpen className="h-5 w-5 stroke-[1.5px]" />
+      <div className="mx-auto my-8 max-w-md rounded-2xl border border-dashed border-line bg-canvas p-10 text-center select-none">
+        <div className="mx-auto mb-3.5 grid size-10 place-items-center rounded-xl border border-line bg-card text-ink-muted">
+          <PackageOpen className="size-5" strokeWidth={1.75} />
         </div>
-        <p className="text-sm font-semibold text-ink font-sans tracking-tight">
-          No cars registered here
+        <p className="font-heading text-base font-bold tracking-tight text-ink">
+          No cars here yet
         </p>
-        <p className="mt-1 text-xs text-ink-subtle font-sans">
-          New terminal arrivals added by managers will display inside this
-          container category.
+        <p className="mt-1 text-xs text-ink-muted">
+          Add your first car to start tracking its documents, refurbishment, and sale.
         </p>
+        <Link
+          href="/owner/cars/add"
+          className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-cta px-4 py-2 text-xs font-semibold text-cta-ink shadow-bento transition-all hover:bg-cta-hover active:scale-[0.98]"
+        >
+          <Plus className="size-3.5" strokeWidth={2.25} />
+          <span>Add car</span>
+        </Link>
       </div>
     );
   }
 
   return (
     <div>
-      {/* Shifted seamlessly into modern 4-column architectural layout */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {cars.map((car) => (
           <CarCard key={car.id} car={car} />
         ))}
@@ -117,12 +126,12 @@ export function CarList({
       {/* Infinite-scroll sentinel + status row */}
       <div ref={sentinelRef} className="flex items-center justify-center py-8">
         {isFetchingNextPage ? (
-          <div className="flex items-center gap-2 text-xs font-medium text-ink-subtle font-sans">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Loading more…
+          <div className="flex items-center gap-2 text-xs font-medium text-ink-subtle">
+            <Loader2 className="size-4 animate-spin" />
+            <span>Loading more…</span>
           </div>
         ) : !hasNextPage ? (
-          <p className="text-[11px] font-mono uppercase tracking-widest text-ink-subtle">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-subtle">
             End of list
           </p>
         ) : null}

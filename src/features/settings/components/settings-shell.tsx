@@ -11,7 +11,7 @@ import { DepartmentSettings } from "./department-settings";
 const SETTINGS_TABS = [
   { key: "profile", label: "Profile", icon: User },
   { key: "showroom", label: "Geofence", icon: MapPin },
-  { key: "department", label: "Department", icon: Layers },
+  { key: "department", label: "Departments", icon: Layers },
 ] as const;
 
 type SettingsTabKey = (typeof SETTINGS_TABS)[number]["key"];
@@ -40,39 +40,35 @@ export function SettingsShell() {
   };
 
   return (
-    <div className="w-full space-y-4 select-none font-sans">
-      {/* Settings Header & Navigation Bar (Pinned/Sticky at Top) */}
-      <div className="sticky -top-4 z-20 bg-card/95 backdrop-blur-md -mx-4 sm:-mx-6 px-4 sm:px-6 pt-1 sm:pt-2 pb-3 border-b border-line/40 space-y-2.5">
+    <div className="w-full space-y-5 font-sans select-none">
+      {/* Sticky Header & Segmented Tabs */}
+      <div className="sticky -top-5 z-20 -mx-4 space-y-4 border-b border-line bg-card/95 px-4 pb-4 pt-1 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-7 lg:px-7">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-ink font-sans">
-            Terminal Settings
+          <h1 className="font-heading text-xl font-extrabold tracking-[-0.025em] text-ink sm:text-2xl">
+            Settings
           </h1>
-          <p className="mt-0.5 text-xs font-medium text-ink-muted">
-            Manage owner profile credentials, showroom geofences, departments, and security privileges.
+          <p className="mt-0.5 text-xs text-ink-muted">
+            Manage your owner profile, showroom geofence, and department schedules.
           </p>
         </div>
 
-        {/* Minimalist Sub-tabs Navigation */}
-        <div className="flex h-9 items-center gap-1 overflow-x-auto rounded-lg bg-inset p-1 border border-line/40 w-full sm:w-fit no-scrollbar shrink-0">
+        <div className="no-scrollbar flex w-full shrink-0 items-center gap-1 overflow-x-auto rounded-full border border-line bg-canvas p-1 sm:w-fit">
           {SETTINGS_TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.key;
             return (
               <button
                 key={tab.key}
+                type="button"
                 onClick={() => handleTabChange(tab.key)}
                 className={[
-                  "flex-1 sm:flex-initial h-full text-center rounded-md px-3 sm:px-4 flex items-center justify-center gap-1.5 sm:gap-2 text-xs font-bold tracking-tight font-sans transition-all duration-200 cursor-pointer whitespace-nowrap",
+                  "flex flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-semibold transition-all sm:flex-initial",
                   isActive
-                    ? "bg-accent text-inverse font-bold"
-                    : "text-ink-muted hover:text-ink font-medium",
+                    ? "bg-cta text-cta-ink shadow-bento"
+                    : "text-ink-muted hover:text-ink",
                 ].join(" ")}
               >
-                <Icon
-                  className={`h-3.5 w-3.5 ${
-                    isActive ? "stroke-[2.5px]" : "stroke-[2px]"
-                  }`}
-                />
+                <Icon className="size-3.5 shrink-0" strokeWidth={isActive ? 2.25 : 1.75} />
                 <span>{tab.label}</span>
               </button>
             );
@@ -80,7 +76,7 @@ export function SettingsShell() {
         </div>
       </div>
 
-      {/* Active Tab View Content */}
+      {/* Active Tab View */}
       <div className="pt-0.5">
         {activeTab === "profile" && <ProfileSettings />}
         {activeTab === "showroom" && <ShowroomSetupSettings />}

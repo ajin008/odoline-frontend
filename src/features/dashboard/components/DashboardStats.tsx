@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Car, CalendarCheck, Truck, Wrench, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useDashboardStats } from "../hooks/use-dashboard-stats";
 
 export function DashboardStats() {
@@ -11,67 +11,71 @@ export function DashboardStats() {
 
   const statsList = [
     {
-      label: "Total Stock",
+      label: "Total stock",
       value: data?.total_stock ?? 0,
-      icon: Car,
-      color: "text-blue-600 bg-blue-500/10 border-blue-500/20",
+      note: "Ready for sale",
       href: "/owner/inventory?tab=in_stock",
+      featured: true,
     },
     {
       label: "Booked",
       value: data?.booked ?? 0,
-      icon: CalendarCheck,
-      color: "text-purple-600 bg-purple-500/10 border-purple-500/20",
+      note: "Reserved by buyers",
       href: "/owner/inventory?tab=booked",
+      featured: false,
     },
     {
-      label: "In Refurbish",
+      label: "In refurbishment",
       value: data?.in_refurbishment ?? 0,
-      icon: Wrench,
-      color: "text-amber-600 bg-amber-500/10 border-amber-500/20",
+      note: "Work in progress",
       href: "/owner/inventory?tab=in_refurbishment",
+      featured: false,
     },
     {
       label: "Delivered",
       value: data?.delivered_this_month ?? 0,
-      icon: Truck,
-      color: "text-emerald-600 bg-emerald-500/10 border-emerald-500/20",
+      note: "This month",
       href: "/owner/inventory?tab=delivered",
+      featured: false,
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 select-none font-sans">
-      {statsList.map((stat) => {
-        const Icon = stat.icon;
-        return (
+    <section aria-label="Showroom stock summary" className="select-none">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+        {statsList.map((stat) => (
           <Link
             key={stat.label}
             href={stat.href}
-            className="group relative flex flex-col justify-between rounded-xl border border-line bg-card p-4 transition-all duration-200 hover:border-accent/50 hover:shadow-sm active:scale-[0.98]"
+            className={[
+              "group flex flex-col justify-between rounded-2xl border p-4 transition-colors sm:p-5",
+              stat.featured
+                ? "border-transparent bg-accent-light hover:border-line-focus"
+                : "border-line bg-canvas hover:border-line-focus",
+            ].join(" ")}
           >
-            <div className="flex items-center justify-between">
-              <div className={`flex h-8 w-8 items-center justify-center rounded-lg border ${stat.color} shrink-0`}>
-                <Icon className="h-4 w-4 stroke-[2.25px]" />
-              </div>
-              <ArrowUpRight className="h-4 w-4 text-ink-subtle opacity-40 group-hover:opacity-100 group-hover:text-accent transition-all" />
-            </div>
-
-            <div className="mt-3 space-y-0.5">
-              <span className="text-[11px] font-semibold text-ink-muted group-hover:text-ink transition-colors block truncate">
+            <div className="flex items-center justify-between gap-2">
+              <span className="truncate text-xs font-medium text-ink-muted transition-colors group-hover:text-ink">
                 {stat.label}
               </span>
+              <ArrowUpRight className="size-4 shrink-0 text-ink-subtle transition-all duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
+            </div>
+
+            <div className="mt-3 sm:mt-4">
               {isLoading ? (
-                <div className="h-7 w-12 animate-pulse rounded-md bg-inset" />
+                <div className="h-7 w-14 animate-pulse rounded-lg bg-inset" />
               ) : (
-                <span className="font-heading text-2xl font-extrabold tracking-tight text-ink block leading-none">
+                <div className="font-heading text-2xl font-extrabold leading-none tracking-[-0.03em] tabular-nums text-ink sm:text-[1.85rem]">
                   {stat.value}
-                </span>
+                </div>
               )}
+              <div className="mt-1.5 truncate text-[11px] text-ink-subtle">
+                {stat.note}
+              </div>
             </div>
           </Link>
-        );
-      })}
-    </div>
+        ))}
+      </div>
+    </section>
   );
 }

@@ -1,45 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import { Plus, ArrowUpRight } from "lucide-react";
+import { Plus, ArrowRight, Car } from "lucide-react";
 
 export function QuickActions() {
   return (
-    <section className="select-none font-sans space-y-3">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-line/40 pb-2">
-        <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-ink-muted">
-          Terminal Actions
-        </h2>
-        <span className="text-[10px] font-mono text-ink-subtle uppercase">
-          Intake Shortcut
-        </span>
+    <section aria-label="Quick actions" className="select-none">
+      <div className="flex flex-col justify-between gap-3 rounded-2xl border border-line bg-canvas p-4 sm:flex-row sm:items-center sm:px-5">
+        <div className="flex min-w-0 items-center gap-3.5">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-card text-ink">
+            <Car className="size-4.5" strokeWidth={1.75} />
+          </span>
+          <div className="min-w-0">
+            <h2 className="font-heading text-[15px] font-bold tracking-tight text-ink">
+              Add a car to stock
+            </h2>
+            <p className="truncate text-xs text-ink-muted">
+              Record purchase price, seller details, and vehicle documents.
+            </p>
+          </div>
+        </div>
+
+        <Link
+          href="/owner/cars/add"
+          className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-cta px-4 py-2.5 text-xs font-semibold text-cta-ink shadow-bento transition-all hover:bg-cta-hover active:scale-[0.98] sm:text-[13px]"
+        >
+          <Plus className="size-4" strokeWidth={2.25} />
+          <span>Add car</span>
+          <ArrowRight className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+        </Link>
       </div>
-
-      {/* Action Button: Flat clean button without shadow */}
-      <Link
-        href="/owner/cars/add"
-        className="group relative flex items-center justify-between rounded-lg border border-accent md:border-line/40 bg-accent md:bg-card p-3.5 sm:p-4 text-inverse md:text-ink transition-all duration-200 hover:border-accent/50 md:hover:bg-accent/5 active:scale-[0.98]"
-      >
-        <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-md bg-white/20 md:bg-accent text-white md:text-inverse transition-transform duration-200 group-hover:scale-105">
-            <Plus className="h-4 w-4 sm:h-4.5 sm:w-4.5 stroke-[2.5px]" />
-          </div>
-          <div>
-            <span className="text-sm font-bold block transition-colors">
-              Add New Stock Entry
-            </span>
-            <span className="hidden md:block text-xs text-ink-subtle">
-              Register purchase, seller verification, and initial intake metrics
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1.5 font-bold text-xs text-white/90 md:text-accent">
-          <span className="hidden sm:inline">Start Intake</span>
-          <ArrowUpRight className="h-4 w-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200" />
-        </div>
-      </Link>
     </section>
   );
 }

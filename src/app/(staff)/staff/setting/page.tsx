@@ -8,82 +8,57 @@ import { StaffMyPerformance } from "@/src/features/sales/components/staff-my-per
 
 type SettingsSubtab = "profile" | "attendance" | "performance";
 
+const SUBTABS = [
+  { key: "profile" as const, label: "Profile", icon: User },
+  { key: "attendance" as const, label: "Attendance", icon: Calendar },
+  { key: "performance" as const, label: "Performance", icon: TrendingUp },
+] as const;
+
 export default function StaffSettingPage() {
   const [activeSubtab, setActiveSubtab] = useState<SettingsSubtab>("profile");
 
   return (
     <div className="w-full space-y-5 font-sans select-none">
-      {/* 1. Header Section */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line/60 pb-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-ink font-sans">
-              Staff Settings &amp; Profile
-            </h1>
-          </div>
-          <p className="text-xs text-ink-subtle">
-            Manage your personal profile, department shift schedule, and monthly
-            attendance heatmap.
+      {/* Sticky Header & Segmented Tabs */}
+      <div className="sticky -top-5 z-20 -mx-4 space-y-4 border-b border-line bg-card/95 px-4 pb-4 pt-1 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-7 lg:px-7">
+        <div>
+          <h1 className="font-heading text-xl font-extrabold tracking-[-0.025em] text-ink sm:text-2xl">
+            Settings &amp; Profile
+          </h1>
+          <p className="mt-0.5 text-xs text-ink-muted">
+            View your profile, shift schedule, monthly attendance, and personal sales performance.
           </p>
+        </div>
+
+        <div className="no-scrollbar flex w-full shrink-0 items-center gap-1 overflow-x-auto rounded-full border border-line bg-canvas p-1 sm:w-fit">
+          {SUBTABS.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeSubtab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setActiveSubtab(tab.key)}
+                className={[
+                  "flex flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-semibold transition-all sm:flex-initial",
+                  isActive
+                    ? "bg-cta text-cta-ink shadow-bento"
+                    : "text-ink-muted hover:text-ink",
+                ].join(" ")}
+              >
+                <Icon
+                  className="size-3.5 shrink-0"
+                  strokeWidth={isActive ? 2.25 : 1.75}
+                />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* 2. Segmented Subtabs Control Bar (Responsive w-fit on Desktop, Full-width scrollable on Mobile) */}
-      <div className="flex h-9 items-center gap-1 overflow-x-auto rounded-lg bg-inset p-1 border border-line/40 w-full sm:w-fit no-scrollbar shrink-0">
-        <button
-          type="button"
-          onClick={() => setActiveSubtab("profile")}
-          className={`flex-1 sm:flex-initial min-w-0 h-full text-center rounded-md px-2 sm:px-4 flex items-center justify-center gap-1.5 sm:gap-2 text-xs font-bold tracking-tight transition-all duration-200 cursor-pointer whitespace-nowrap ${
-            activeSubtab === "profile"
-              ? "bg-accent text-inverse shadow-xs"
-              : "text-ink-muted hover:text-ink"
-          }`}
-        >
-          <User
-            className={`h-3.5 w-3.5 shrink-0 ${
-              activeSubtab === "profile" ? "stroke-[2.5px]" : "stroke-[2px]"
-            }`}
-          />
-          <span>Profile</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveSubtab("attendance")}
-          className={`flex-1 sm:flex-initial min-w-0 h-full text-center rounded-md px-2 sm:px-4 flex items-center justify-center gap-1.5 sm:gap-2 text-xs font-bold tracking-tight transition-all duration-200 cursor-pointer whitespace-nowrap ${
-            activeSubtab === "attendance"
-              ? "bg-accent text-inverse shadow-xs"
-              : "text-ink-muted hover:text-ink"
-          }`}
-        >
-          <Calendar
-            className={`h-3.5 w-3.5 shrink-0 ${
-              activeSubtab === "attendance" ? "stroke-[2.5px]" : "stroke-[2px]"
-            }`}
-          />
-          <span>Attendance</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveSubtab("performance")}
-          className={`flex-1 sm:flex-initial min-w-0 h-full text-center rounded-md px-2 sm:px-4 flex items-center justify-center gap-1.5 sm:gap-2 text-xs font-bold tracking-tight transition-all duration-200 cursor-pointer whitespace-nowrap ${
-            activeSubtab === "performance"
-              ? "bg-accent text-inverse shadow-xs"
-              : "text-ink-muted hover:text-ink"
-          }`}
-        >
-          <TrendingUp
-            className={`h-3.5 w-3.5 shrink-0 ${
-              activeSubtab === "performance" ? "stroke-[2.5px]" : "stroke-[2px]"
-            }`}
-          />
-          <span>Performance</span>
-        </button>
-      </div>
-
-      {/* 3. Subtab Active Content */}
-      <div className="pt-1">
+      {/* Active Subtab */}
+      <div className="pt-0.5">
         {activeSubtab === "profile" && <StaffMyProfile />}
         {activeSubtab === "attendance" && <StaffAttendanceHeatmap isMe={true} />}
         {activeSubtab === "performance" && <StaffMyPerformance />}

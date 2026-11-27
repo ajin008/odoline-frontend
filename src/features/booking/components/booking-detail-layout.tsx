@@ -17,9 +17,7 @@ import { CancelBookingModal } from "./cancel-booking-modal";
 import {
   ArrowLeft,
   User,
-  Car as CarIcon,
   Calendar,
-  Building2,
   ExternalLink,
   ChevronRight,
   XCircle,
@@ -51,7 +49,7 @@ function formatDateIST(dateStr: string | null | undefined): string {
 
 function getInitials(name: string | null | undefined): string {
   if (!name) return "CU";
-  const parts = name.trim().split(" ");
+  const parts = name.trim().split(/\s+/);
   if (parts.length >= 2) {
     return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
   }
@@ -71,20 +69,18 @@ export function BookingDetailLayout({
 
   if (isLoading) {
     return (
-      <div className="w-full space-y-5 font-sans select-none">
-        <div className="flex items-center gap-3">
-          <div className="h-9 w-9 animate-pulse rounded-xl bg-inset border border-line" />
-          <div className="h-6 w-48 animate-pulse rounded-lg bg-inset border border-line" />
-        </div>
-        <div className="h-24 animate-pulse rounded-2xl bg-inset border border-line" />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-8 space-y-5">
-            <div className="h-48 animate-pulse rounded-2xl bg-inset border border-line" />
-            <div className="h-48 animate-pulse rounded-2xl bg-inset border border-line" />
+      <div className="w-full animate-pulse space-y-5 font-sans select-none">
+        <div className="h-5 w-40 rounded bg-inset" />
+        <div className="h-24 rounded-2xl border border-line bg-canvas" />
+        <div className="h-24 rounded-2xl border border-line bg-canvas" />
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="space-y-5 lg:col-span-8">
+            <div className="h-48 rounded-2xl border border-line bg-canvas" />
+            <div className="h-48 rounded-2xl border border-line bg-canvas" />
           </div>
-          <div className="lg:col-span-4 space-y-4">
-            <div className="h-36 animate-pulse rounded-2xl bg-inset border border-line" />
-            <div className="h-36 animate-pulse rounded-2xl bg-inset border border-line" />
+          <div className="space-y-4 lg:col-span-4">
+            <div className="h-36 rounded-2xl border border-line bg-canvas" />
+            <div className="h-36 rounded-2xl border border-line bg-canvas" />
           </div>
         </div>
       </div>
@@ -94,33 +90,31 @@ export function BookingDetailLayout({
   if (isError || !booking) {
     return (
       <div className="w-full space-y-5 font-sans select-none">
-        <div className="flex items-center gap-3">
-          <Link
-            href={basePath}
-            className="flex h-9 w-9 items-center justify-center rounded-xl bg-card border border-line text-ink hover:bg-inset transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
-          <span className="text-sm font-bold text-ink">Back to Bookings</span>
-        </div>
+        <Link
+          href={basePath}
+          className="group inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted transition-colors hover:text-ink"
+        >
+          <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
+          <span>Back to bookings</span>
+        </Link>
 
-        <div className="rounded-2xl border border-dashed border-rose-500/30 bg-rose-500/5 p-8 text-center space-y-3">
-          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-rose-500/10 text-rose-500">
-            <AlertTriangle className="h-5 w-5" />
+        <div className="mx-auto max-w-md space-y-3 rounded-2xl border border-danger/25 bg-danger-light p-8 text-center">
+          <div className="mx-auto grid size-10 place-items-center rounded-xl bg-card text-danger">
+            <AlertTriangle className="size-5" />
           </div>
           <div className="space-y-1">
-            <h3 className="text-sm font-bold text-ink font-sans">
-              Booking Not Found or Access Denied
-            </h3>
-            <p className="text-xs text-ink-subtle max-w-sm mx-auto">
-              This booking record does not exist or is not accessible.
+            <h2 className="font-heading text-base font-bold text-ink">
+              Booking not found
+            </h2>
+            <p className="text-xs text-ink-muted">
+              This booking doesn&apos;t exist or you don&apos;t have access to it.
             </p>
           </div>
           <Link
             href={basePath}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent text-inverse text-xs font-bold transition-opacity hover:opacity-95"
+            className="inline-flex items-center gap-1.5 rounded-full bg-cta px-4 py-2 text-xs font-semibold text-cta-ink shadow-bento transition-all hover:bg-cta-hover"
           >
-            Return to Booking List
+            Return to bookings
           </Link>
         </div>
       </div>
@@ -130,150 +124,129 @@ export function BookingDetailLayout({
   const statusConfig = getBookingStatusConfig(booking.status);
 
   const leadHref = readOnly
-    ? `/owner/crm`
+    ? booking.lead?.id
+      ? `/owner/crm/leads/${booking.lead.id}`
+      : `/owner/crm`
     : booking.lead?.id
-    ? `/staff/leads/${booking.lead.id}`
-    : null;
+      ? `/staff/leads/${booking.lead.id}`
+      : null;
 
   const carHref = readOnly
     ? booking.car?.id
       ? `/owner/cars/${booking.car.id}/intake`
       : `/owner/inventory`
     : booking.car?.id
-    ? `/staff/stock/${booking.car.id}`
-    : null;
+      ? `/staff/stock/${booking.car.id}`
+      : null;
 
-  // Determine current stage name for breadcrumbs
   let currentStageName = "Agreement";
   if (pathname?.endsWith("/order") || pathname?.includes("/order/")) {
-    currentStageName = "Order Form";
+    currentStageName = "Order form";
   } else if (
     pathname?.endsWith("/settlement") ||
     pathname?.includes("/settlement/") ||
     pathname?.endsWith("/delivery") ||
     pathname?.includes("/delivery/")
   ) {
-    currentStageName = "Settlement & Delivery";
+    currentStageName = "Settlement & delivery";
   } else if (pathname?.endsWith("/close") || pathname?.includes("/close/")) {
-    currentStageName = "Close (RC Transfer)";
+    currentStageName = "Close (RC transfer)";
   }
+
+  const rcBadge =
+    booking.status === "delivered"
+      ? getRcTransferBadgeConfig(booking.car?.delivered_at, booking.updated_at)
+      : null;
+
+  const balanceOverdueBadge = getBalanceOverdueBadgeConfig(
+    booking.status,
+    booking.prebooked_at,
+    booking.balance_due_days,
+    booking.balance_due
+  );
 
   return (
     <div className="w-full space-y-5 font-sans select-none">
-      {/* 1. Header Toolbar & Breadcrumb */}
-      <div className="space-y-3 border-b border-line/60 pb-4">
-        {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs font-medium text-ink-subtle">
+      {/* 1. Breadcrumb & Booking Header */}
+      <div className="space-y-3">
+        <div className="flex items-center gap-1.5 text-xs text-ink-subtle">
           <Link
             href={basePath}
-            className="hover:text-ink transition-colors flex items-center gap-1"
+            className="group inline-flex items-center gap-1 font-semibold text-ink-muted transition-colors hover:text-ink"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
+            <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
             <span>Bookings</span>
           </Link>
-          <ChevronRight className="h-3.5 w-3.5 text-line" />
-          <span className="font-mono text-ink font-bold">
+          <ChevronRight className="size-3.5 text-ink-subtle" />
+          <span className="font-mono font-semibold text-ink">
             {booking.booking_number}
           </span>
-          <ChevronRight className="h-3.5 w-3.5 text-line" />
-          <span className="text-accent font-semibold">{currentStageName}</span>
+          <ChevronRight className="size-3.5 text-ink-subtle" />
+          <span className="text-ink-muted">{currentStageName}</span>
         </div>
 
-        {/* Title & Actions Bar */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink font-mono">
-                {booking.booking_number}
-              </h1>
-              <span
-                className={`inline-flex items-center px-3 py-1 rounded-lg text-xs font-extrabold ${statusConfig.badgeColor}`}
-              >
-                {statusConfig.label}
-              </span>
-              {booking.status === "delivered" && (
+        <section className="rounded-2xl border border-line bg-canvas p-5">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="font-mono text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+                  {booking.booking_number}
+                </h1>
                 <span
-                  className={`inline-flex items-center px-3 py-1 rounded-lg text-xs font-extrabold ${
-                    getRcTransferBadgeConfig(
-                      booking.car?.delivered_at,
-                      booking.updated_at
-                    ).badgeColor
-                  }`}
+                  className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusConfig.badgeColor}`}
                 >
-                  {
-                    getRcTransferBadgeConfig(
-                      booking.car?.delivered_at,
-                      booking.updated_at
-                    ).label
-                  }
+                  {statusConfig.label}
                 </span>
-              )}
-              {getBalanceOverdueBadgeConfig(
-                booking.status,
-                booking.prebooked_at,
-                booking.balance_due_days,
-                booking.balance_due
-              ) && (
-                <span
-                  className={`inline-flex items-center px-3 py-1 rounded-lg text-xs font-extrabold ${
-                    getBalanceOverdueBadgeConfig(
-                      booking.status,
-                      booking.prebooked_at,
-                      booking.balance_due_days,
-                      booking.balance_due
-                    )!.badgeColor
-                  }`}
-                >
-                  {
-                    getBalanceOverdueBadgeConfig(
-                      booking.status,
-                      booking.prebooked_at,
-                      booking.balance_due_days,
-                      booking.balance_due
-                    )!.label
-                  }
+                {rcBadge && (
+                  <span
+                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${rcBadge.badgeColor}`}
+                  >
+                    {rcBadge.label}
+                  </span>
+                )}
+                {balanceOverdueBadge && (
+                  <span
+                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${balanceOverdueBadge.badgeColor}`}
+                  >
+                    {balanceOverdueBadge.label}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-ink-muted">
+                <span className="inline-flex items-center gap-1">
+                  <Calendar className="size-3.5 text-ink-subtle" />
+                  <span>Booked on {formatDateIST(booking.prebooked_at)}</span>
                 </span>
-              )}
+                {booking.rep?.name && (
+                  <>
+                    <span aria-hidden="true" className="text-ink-subtle">
+                      ·
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-medium text-ink">
+                      <User className="size-3.5 text-ink-subtle" />
+                      <span>By {booking.rep.name}</span>
+                    </span>
+                  </>
+                )}
+              </div>
             </div>
 
-            {/* Header Action Button (Cancel booking - right aligned) */}
             {booking.status === "prebooked" && !readOnly && (
               <button
                 type="button"
                 onClick={() => setIsCancelModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 hover:bg-rose-500/20 text-xs font-semibold transition-colors cursor-pointer shadow-xs shrink-0 ml-auto"
-                title="Cancel Booking"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-danger-light px-4 py-2 text-xs font-semibold text-danger transition-colors hover:bg-danger hover:text-inverse"
               >
-                <XCircle className="h-4 w-4" />
-                <span>Cancel Booking</span>
+                <XCircle className="size-3.5" />
+                <span>Cancel booking</span>
               </button>
             )}
           </div>
-
-
-
-          <div className="text-xs text-ink-subtle flex items-center gap-2 flex-wrap font-medium">
-            <div className="flex items-center gap-1">
-              <Calendar className="h-3.5 w-3.5 text-ink-subtle" />
-              <span>
-                Prebooking Agreement executed on{" "}
-                {formatDateIST(booking.prebooked_at)}
-              </span>
-            </div>
-            {booking.rep?.name && (
-              <>
-                <span>•</span>
-                <div className="flex items-center gap-1 font-semibold text-ink">
-                  <User className="h-3.5 w-3.5 text-accent" />
-                  <span>Booked by {booking.rep.name}</span>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
+        </section>
       </div>
 
-      {/* 2. Lifecycle Progress Pipeline Navigation Bar */}
+      {/* 2. Stage Progress Navigation */}
       <BookingProgressBar
         status={booking.status}
         cancelReason={booking.cancel_reason}
@@ -283,86 +256,59 @@ export function BookingDetailLayout({
       />
 
       {/* 3. Master 2-Column Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* ================= LEFT / STAGE CONTENT COLUMN (8 cols) ================= */}
-        <div className="lg:col-span-8 space-y-5">{children}</div>
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+        {/* Left Stage Content (8 cols) */}
+        <div className="space-y-5 lg:col-span-8">{children}</div>
 
-        {/* ================= RIGHT / SIDEBAR COLUMN (4 cols) ================= */}
-        <div className="lg:col-span-4 space-y-4">
-          {/* Sidebar 1: Buyer Profile Bento Card */}
-          <div className="rounded-2xl border border-line bg-card p-4 space-y-4 shadow-xs">
-            <div className="flex items-center justify-between border-b border-line/40 pb-3">
-              <div className="flex items-center gap-2">
-                <User className="h-4 w-4 text-accent" />
-                <h3 className="text-xs font-bold text-ink uppercase tracking-wider">
-                  Buyer Profile
-                </h3>
-              </div>
+        {/* Right Context Sidebar (4 cols) */}
+        <div className="space-y-4 lg:col-span-4">
+          {/* Buyer Profile Card */}
+          <section className="space-y-3.5 rounded-2xl border border-line bg-canvas p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+                Buyer
+              </h3>
               {leadHref && (
                 <Link
                   href={leadHref}
-                  className="text-[11px] font-semibold text-accent hover:underline flex items-center gap-1"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
                 >
-                  <span>View Lead</span>
-                  <ExternalLink className="h-3 w-3" />
+                  <span>View lead</span>
+                  <ExternalLink className="size-3" />
                 </Link>
               )}
             </div>
 
-            {leadHref ? (
-              <Link
-                href={leadHref}
-                className="flex items-start gap-3 p-2 -mx-2 rounded-xl hover:bg-inset transition-colors group cursor-pointer"
-              >
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent/10 border border-accent/20 text-accent font-bold text-sm shrink-0 group-hover:bg-accent group-hover:text-inverse transition-colors">
-                  {getInitials(booking.customer?.name)}
+            <div className="flex items-center gap-3 rounded-xl border border-line bg-card p-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-light font-heading text-xs font-bold text-accent">
+                {getInitials(booking.customer?.name)}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="truncate font-heading text-sm font-bold text-ink">
+                  {booking.customer?.name || "Buyer unlinked"}
                 </div>
-
-                <div className="space-y-1 min-w-0 flex-1">
-                  <div className="font-bold text-ink text-sm truncate group-hover:text-accent transition-colors flex items-center gap-1.5">
-                    <span>{booking.customer?.name || "Customer Unlinked"}</span>
-                    <ChevronRight className="h-3.5 w-3.5 text-ink-subtle opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+                {booking.customer?.phone && (
+                  <div className="font-mono text-xs text-ink-muted">
+                    {booking.customer.phone}
                   </div>
-                  {booking.customer?.phone && (
-                    <div className="font-mono text-xs font-semibold text-ink-muted">
-                      {booking.customer.phone}
-                    </div>
-                  )}
-                </div>
-              </Link>
-            ) : (
-              <div className="flex items-start gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent/10 border border-accent/20 text-accent font-bold text-sm shrink-0">
-                  {getInitials(booking.customer?.name)}
-                </div>
-                <div className="space-y-1 min-w-0 flex-1">
-                  <div className="font-bold text-ink text-sm truncate">
-                    {booking.customer?.name || "Customer Unlinked"}
-                  </div>
-                  {booking.customer?.phone && (
-                    <div className="font-mono text-xs font-semibold text-ink-muted">
-                      {booking.customer.phone}
-                    </div>
-                  )}
-                </div>
+                )}
               </div>
-            )}
+            </div>
 
-            {/* Quick Action Links */}
             {booking.customer?.phone && (
-              <div className="grid grid-cols-2 gap-2 pt-1 border-t border-line/40">
+              <div className="grid grid-cols-2 gap-2">
                 <a
                   href={`tel:${booking.customer.phone}`}
-                  className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-inset border border-line/60 text-xs font-semibold text-ink hover:bg-card hover:border-accent transition-all"
+                  className="flex items-center justify-center gap-1.5 rounded-full border border-line bg-card px-3 py-2 text-xs font-semibold text-ink transition-colors hover:border-line-focus"
                 >
                   <Image
                     src="/icons/phonecall-icon.png"
-                    alt="Call"
-                    width={16}
-                    height={16}
-                    className="h-4 w-4 shrink-0 object-contain"
+                    alt=""
+                    width={15}
+                    height={15}
+                    className="size-3.5 shrink-0 object-contain"
                   />
-                  <span>Call Buyer</span>
+                  <span>Call buyer</span>
                 </a>
                 <a
                   href={`https://wa.me/91${booking.customer.phone.replace(
@@ -371,128 +317,87 @@ export function BookingDetailLayout({
                   )}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition-all"
+                  className="flex items-center justify-center gap-1.5 rounded-full bg-success-light px-3 py-2 text-xs font-semibold text-success transition-opacity hover:opacity-85"
                 >
                   <Image
                     src="/icons/whatsappIcon.png"
-                    alt="WhatsApp"
-                    width={16}
-                    height={16}
-                    className="h-4 w-4 shrink-0 object-contain"
+                    alt=""
+                    width={15}
+                    height={15}
+                    className="size-3.5 shrink-0 object-contain"
                   />
                   <span>WhatsApp</span>
                 </a>
               </div>
             )}
-          </div>
+          </section>
 
-          {/* Sidebar 2: Booked Vehicle Bento Card */}
-          <div className="rounded-2xl border border-line bg-card p-4 space-y-3.5 shadow-xs">
-            <div className="flex items-center justify-between border-b border-line/40 pb-3">
-              <div className="flex items-center gap-2">
-                <CarIcon className="h-4 w-4 text-accent" />
-                <h3 className="text-xs font-bold text-ink uppercase tracking-wider">
-                  Booked Vehicle
-                </h3>
-              </div>
+          {/* Booked Vehicle Card */}
+          <section className="space-y-3 rounded-2xl border border-line bg-canvas p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+                Booked vehicle
+              </h3>
               {carHref && (
                 <Link
                   href={carHref}
-                  className="text-[11px] font-semibold text-accent hover:underline flex items-center gap-1"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
                 >
-                  <span>View Car</span>
-                  <ExternalLink className="h-3 w-3" />
+                  <span>View car</span>
+                  <ExternalLink className="size-3" />
                 </Link>
               )}
             </div>
 
-            {carHref ? (
-              <Link
-                href={carHref}
-                className="block space-y-2 text-xs p-2 -mx-2 rounded-xl hover:bg-inset transition-colors group cursor-pointer"
-              >
-                <div className="font-bold text-ink text-sm leading-snug group-hover:text-accent transition-colors flex items-center justify-between gap-1">
-                  <span>
-                    {`${booking.car?.year || ""} ${booking.car?.make || ""} ${
-                      booking.car?.model || "Vehicle"
-                    }`}
-                  </span>
-                  <ChevronRight className="h-4 w-4 text-ink-subtle opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
-                </div>
-
-                {booking.car?.reg_number && (
-                  <div>
-                    <span className="inline-block px-2 py-0.5 rounded text-[11px] font-mono font-bold uppercase bg-inset text-ink-muted border border-line/60">
-                      {booking.car.reg_number}
-                    </span>
-                  </div>
-                )}
-
-                {booking.car?.selling_price && (
-                  <div className="bg-inset/50 p-2.5 rounded-xl border border-line/40 flex items-center justify-between text-xs">
-                    <span className="text-ink-subtle">Asking Stock Price:</span>
-                    <span className="font-mono font-bold text-ink">
-                      {formatCurrency(booking.car.selling_price)}
-                    </span>
-                  </div>
-                )}
-              </Link>
-            ) : (
-              <div className="space-y-2 text-xs">
-                <div className="font-bold text-ink text-sm leading-snug">
-                  {booking.car
-                    ? `${booking.car.year} ${booking.car.make} ${booking.car.model}`
-                    : "Vehicle Unlinked"}
-                </div>
-
-                {booking.car?.reg_number && (
-                  <div>
-                    <span className="inline-block px-2 py-0.5 rounded text-[11px] font-mono font-bold uppercase bg-inset text-ink-muted border border-line/60">
-                      {booking.car.reg_number}
-                    </span>
-                  </div>
-                )}
-
-                {booking.car?.selling_price && (
-                  <div className="bg-inset/50 p-2.5 rounded-xl border border-line/40 flex items-center justify-between text-xs">
-                    <span className="text-ink-subtle">Asking Stock Price:</span>
-                    <span className="font-mono font-bold text-ink">
-                      {formatCurrency(booking.car.selling_price)}
-                    </span>
-                  </div>
-                )}
+            <div className="space-y-2.5 rounded-xl border border-line bg-card p-3.5 text-xs">
+              <div className="font-heading text-sm font-bold leading-snug text-ink">
+                {booking.car
+                  ? `${booking.car.year} ${booking.car.make} ${booking.car.model}`
+                  : "Vehicle unlinked"}
               </div>
-            )}
-          </div>
 
-          {/* Sidebar 3: Showroom Seller Bento Card */}
-          <div className="rounded-2xl border border-line bg-card p-4 space-y-3 shadow-xs">
-            <div className="flex items-center gap-2 border-b border-line/40 pb-3">
-              <Building2 className="h-4 w-4 text-accent" />
-              <h3 className="text-xs font-bold text-ink uppercase tracking-wider">
-                Showroom (Seller)
-              </h3>
+              {booking.car?.reg_number && (
+                <span className="inline-block rounded-md border border-line bg-canvas px-2 py-0.5 font-mono text-[11px] font-semibold uppercase text-ink-muted">
+                  {booking.car.reg_number}
+                </span>
+              )}
+
+              {booking.car?.selling_price && (
+                <div className="flex items-center justify-between border-t border-line pt-2.5">
+                  <span className="text-ink-subtle">Asking price</span>
+                  <span className="font-heading text-sm font-extrabold tabular-nums text-ink">
+                    {formatCurrency(booking.car.selling_price)}
+                  </span>
+                </div>
+              )}
             </div>
+          </section>
 
-            <div className="space-y-1.5 text-xs">
-              <div className="font-bold text-ink text-sm">
+          {/* Showroom Seller Card */}
+          <section className="space-y-2.5 rounded-2xl border border-line bg-canvas p-4 sm:p-5">
+            <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+              Showroom (seller)
+            </h3>
+
+            <div className="space-y-1.5 rounded-xl border border-line bg-card p-3.5 text-xs">
+              <div className="font-heading text-sm font-bold text-ink">
                 {booking.seller?.name || "Odoline Showroom"}
               </div>
               {booking.seller?.address && (
-                <div className="text-ink-muted text-[11px] leading-relaxed">
+                <p className="text-[11px] leading-relaxed text-ink-muted">
                   {booking.seller.address}
-                </div>
+                </p>
               )}
               {booking.seller?.phone && (
-                <div className="font-mono text-ink-subtle text-[11px] pt-1 border-t border-line/30">
-                  Contact:{" "}
+                <div className="border-t border-line pt-2 font-mono text-[11px] text-ink-subtle">
+                  Phone:{" "}
                   <span className="font-semibold text-ink">
                     {booking.seller.phone}
                   </span>
                 </div>
               )}
             </div>
-          </div>
+          </section>
         </div>
       </div>
 

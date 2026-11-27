@@ -28,47 +28,39 @@ interface LeadDetailProps {
 
 const PRIORITY_CONFIG: Record<
   LeadPriority,
-  { label: string; bgClass: string; textClass: string; borderClass: string }
+  { label: string; badgeClass: string }
 > = {
   very_hot: {
-    label: "Very Hot",
-    bgClass: "bg-red-500/10",
-    textClass: "text-red-500",
-    borderClass: "border-red-500/20",
+    label: "Very hot",
+    badgeClass: "bg-danger-light text-danger",
   },
   hot: {
     label: "Hot",
-    bgClass: "bg-amber-500/10",
-    textClass: "text-amber-500",
-    borderClass: "border-amber-500/20",
+    badgeClass: "bg-warning-light text-warning",
   },
   warm: {
     label: "Warm",
-    bgClass: "bg-yellow-500/10",
-    textClass: "text-yellow-600 dark:text-yellow-400",
-    borderClass: "border-yellow-500/20",
+    badgeClass: "bg-highlight text-ink",
   },
   cold: {
     label: "Cold",
-    bgClass: "bg-blue-500/10",
-    textClass: "text-blue-500",
-    borderClass: "border-blue-500/20",
+    badgeClass: "bg-accent-light text-accent",
   },
 };
 
 const STAGE_LABELS: Record<string, string> = {
-  new: "New Lead",
+  new: "New lead",
   contacted: "Contacted",
-  test_drive: "Test Drive",
+  test_drive: "Test drive",
   discussion: "Discussion",
   won: "Won",
   lost: "Lost",
 };
 
 const SOURCE_LABELS: Record<string, string> = {
-  walk_in: "Walk In",
+  walk_in: "Walk-in",
   whatsapp: "WhatsApp",
-  phone: "Phone Call",
+  phone: "Phone call",
   referral: "Referral",
   instagram: "Instagram",
   olx: "OLX",
@@ -78,7 +70,7 @@ const SOURCE_LABELS: Record<string, string> = {
 function formatCurrency(amountStr: string | null): string {
   if (!amountStr) return "";
   const num = Number(amountStr);
-  if (isNaN(num)) return amountStr;
+  if (Number.isNaN(num)) return amountStr;
   if (num >= 100000) {
     return `₹${(num / 100000).toFixed(1)}L`;
   }
@@ -92,15 +84,15 @@ export function LeadDetail({ leadId }: LeadDetailProps) {
 
   if (isLoading) {
     return (
-      <div className="w-full space-y-5 font-sans select-none">
+      <div className="w-full animate-pulse space-y-5 font-sans select-none">
         <div className="flex items-center gap-3">
-          <div className="h-9 w-9 animate-pulse rounded-xl bg-inset border border-line" />
-          <div className="h-6 w-48 animate-pulse rounded-lg bg-inset border border-line" />
+          <div className="size-9 rounded-full border border-line bg-canvas" />
+          <div className="h-6 w-48 rounded-lg bg-inset" />
         </div>
-        <div className="h-28 animate-pulse rounded-2xl bg-inset border border-line" />
+        <div className="h-28 rounded-2xl border border-line bg-canvas" />
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div className="h-65 animate-pulse rounded-2xl bg-inset border border-line lg:col-span-7" />
-          <div className="h-65 animate-pulse rounded-2xl bg-inset border border-line lg:col-span-5" />
+          <div className="h-64 rounded-2xl border border-line bg-canvas lg:col-span-7" />
+          <div className="h-64 rounded-2xl border border-line bg-canvas lg:col-span-5" />
         </div>
       </div>
     );
@@ -111,21 +103,21 @@ export function LeadDetail({ leadId }: LeadDetailProps) {
       <div className="w-full space-y-5 font-sans select-none">
         <Link
           href="/staff/leads"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-ink-subtle hover:text-ink transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted transition-colors hover:text-ink"
         >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Leads
+          <ArrowLeft className="size-3.5" />
+          <span>Back to leads</span>
         </Link>
 
-        <div className="rounded-2xl border border-danger/20 bg-state-danger-light p-8 text-center max-w-md mx-auto space-y-3">
-          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-card border border-danger/20 text-danger">
-            <AlertTriangle className="h-5 w-5" />
+        <div className="mx-auto max-w-md space-y-3 rounded-2xl border border-danger/25 bg-danger-light p-8 text-center">
+          <div className="mx-auto grid size-10 place-items-center rounded-xl bg-danger text-inverse">
+            <AlertTriangle className="size-5" />
           </div>
-          <h3 className="text-base font-bold text-danger font-sans">
-            Lead Not Found
+          <h3 className="font-heading text-base font-bold text-ink">
+            Lead not found
           </h3>
-          <p className="text-xs text-ink-subtle">
-            The lead does not exist or you do not have permission to view it.
+          <p className="text-xs text-ink-muted">
+            This lead does not exist or you do not have permission to view it.
           </p>
         </div>
       </div>
@@ -139,17 +131,17 @@ export function LeadDetail({ leadId }: LeadDetailProps) {
   const sourceLabel = SOURCE_LABELS[lead.source] || lead.source;
   const isTerminal = lead.stage === "won" || lead.stage === "lost";
 
-  // Permission check for editing: CRO or assigned Sales rep, provided lead is not closed (won/lost)
   const canEdit =
     !isTerminal &&
     user?.role !== "owner" &&
-    (user?.role === "cro" || (user?.role === "sales" && lead.assigned_to === user.id));
+    (user?.role === "cro" ||
+      (user?.role === "sales" && lead.assigned_to === user.id));
 
   const minBudget = formatCurrency(lead.budget_min);
   const maxBudget = formatCurrency(lead.budget_max);
   let budgetDisplay = "Not specified";
   if (minBudget && maxBudget) {
-    budgetDisplay = `${minBudget} - ${maxBudget}`;
+    budgetDisplay = `${minBudget} – ${maxBudget}`;
   } else if (minBudget) {
     budgetDisplay = `From ${minBudget}`;
   } else if (maxBudget) {
@@ -166,136 +158,148 @@ export function LeadDetail({ leadId }: LeadDetailProps) {
 
   return (
     <div className="w-full space-y-5 font-sans select-none">
-      {/* Top Bar Navigation (Native Mobile App Header feel) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line/60 pb-3 sm:pb-4">
-        <div className="flex items-center gap-3 min-w-0">
+      {/* Header */}
+      <div className="flex flex-col justify-between gap-3 border-b border-line pb-4 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 items-center gap-3">
           <Link
             href="/staff/leads"
-            className="flex h-9 w-9 items-center justify-center rounded-xl bg-card border border-line text-ink-subtle hover:bg-hover hover:text-ink transition-colors shrink-0"
+            className="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-canvas text-ink-muted transition-colors hover:bg-inset hover:text-ink"
+            aria-label="Back to leads"
           >
-            <ArrowLeft className="h-4.5 w-4.5" />
+            <ArrowLeft className="size-4" />
           </Link>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-ink font-sans truncate">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="truncate font-heading text-lg font-extrabold tracking-[-0.025em] text-ink sm:text-xl">
                 {customerName}
               </h1>
               <span
-                className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider ${priority.bgClass} ${priority.textClass} ${priority.borderClass}`}
+                className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] ${priority.badgeClass}`}
               >
                 {priority.label}
               </span>
-              <span className="inline-flex items-center rounded-md bg-surface border border-line px-2 py-0.5 text-[11px] sm:text-xs font-medium text-ink">
+              <span className="inline-flex items-center whitespace-nowrap rounded-full border border-line bg-canvas px-2.5 py-0.5 text-[11px] font-semibold text-ink-muted">
                 {stageLabel}
               </span>
             </div>
-            <p className="text-[11px] sm:text-xs text-ink-subtle mt-0.5 font-mono truncate">
-              ID: <span className="font-mono">{lead.id.length > 12 ? `${lead.id.slice(0, 8)}...` : lead.id}</span>
+            <p className="mt-0.5 truncate font-mono text-[11px] text-ink-subtle">
+              Lead #{lead.id.length > 12 ? `${lead.id.slice(0, 8)}` : lead.id}
             </p>
           </div>
         </div>
 
-        {/* Action Controls Header */}
         {canEdit && (
           <button
             type="button"
             onClick={() => setIsEditOpen(true)}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-card border border-line hover:border-accent/40 text-ink-subtle hover:text-accent text-xs font-semibold active:scale-95 transition-all cursor-pointer shrink-0"
+            className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-line bg-canvas px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-inset active:scale-95"
           >
-            <Edit3 className="h-3.5 w-3.5" />
-            <span>Edit Details</span>
+            <Edit3 className="size-3.5" />
+            <span>Edit details</span>
           </button>
         )}
       </div>
 
-      {/* Buyer Stage Stepper Pipeline Component */}
+      {/* Stage Stepper */}
       <LeadStageControl lead={lead} />
 
-      {/* Main Grid Section (60/40 Ratio on Desktop & Tablet Views) */}
+      {/* Main 7/5 Grid */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Left Column: Customer Details, Budget, and Interested Vehicles (60% Width) */}
+        {/* Left Column */}
         <div className="space-y-5 lg:col-span-7">
-          {/* Customer Information Card */}
-          <div className="rounded-xl border border-line bg-card p-5 space-y-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted flex items-center gap-2">
-              <User className="h-4 w-4 text-accent" />
-              Customer Information
+          {/* Customer Information */}
+          <section className="space-y-4 rounded-2xl border border-line bg-canvas p-5">
+            <h3 className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+              <User className="size-3.5 text-ink-muted" />
+              <span>Customer information</span>
             </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-              <div className="space-y-1">
-                <span className="text-ink-subtle">Full Name</span>
-                <p className="font-semibold text-ink text-sm">{customerName}</p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-line bg-card p-3.5">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle">
+                  Full name
+                </span>
+                <p className="mt-1 text-sm font-semibold text-ink">
+                  {customerName}
+                </p>
               </div>
 
-              <div className="space-y-1">
-                <span className="text-ink-subtle">Mobile Phone</span>
-                <div className="flex items-center gap-2">
-                  <a
-                    href={`tel:${customerPhone}`}
-                    className="font-semibold text-accent hover:underline text-sm flex items-center gap-1.5"
-                  >
-                    <Phone className="h-3.5 w-3.5" />
-                    {customerPhone}
-                  </a>
-                </div>
+              <div className="rounded-xl border border-line bg-card p-3.5">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle">
+                  Mobile phone
+                </span>
+                <a
+                  href={`tel:${customerPhone}`}
+                  className="mt-1 inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-accent tabular-nums hover:underline"
+                >
+                  <Phone className="size-3.5 shrink-0" />
+                  <span>{customerPhone}</span>
+                </a>
               </div>
 
-              <div className="space-y-1">
-                <span className="text-ink-subtle">Lead Source</span>
-                <p className="font-semibold text-ink flex items-center gap-1.5">
-                  <Globe className="h-3.5 w-3.5 text-ink-subtle" />
-                  {sourceLabel}
+              <div className="rounded-xl border border-line bg-card p-3.5">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle">
+                  Lead source
+                </span>
+                <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-ink">
+                  <Globe className="size-3.5 shrink-0 text-ink-subtle" />
+                  <span>{sourceLabel}</span>
                   {lead.source_note && (
-                    <span className="text-ink-subtle font-normal">
+                    <span className="font-normal text-ink-muted">
                       ({lead.source_note})
                     </span>
                   )}
                 </p>
               </div>
 
-              <div className="space-y-1">
-                <span className="text-ink-subtle">Created On</span>
-                <p className="font-semibold text-ink flex items-center gap-1.5">
-                  <Calendar className="h-3.5 w-3.5 text-ink-subtle" />
-                  {createdDateStr}
+              <div className="rounded-xl border border-line bg-card p-3.5">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle">
+                  Created on
+                </span>
+                <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-ink tabular-nums">
+                  <Calendar className="size-3.5 shrink-0 text-ink-subtle" />
+                  <span>{createdDateStr}</span>
                 </p>
               </div>
             </div>
-          </div>
+          </section>
 
-          {/* Budget & Requirements Card */}
-          <div className="rounded-xl border border-line bg-card p-5 space-y-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted flex items-center gap-2">
-              <IndianRupee className="h-4 w-4 text-accent" />
-              Budget &amp; Requirements
+          {/* Budget & Requirements */}
+          <section className="space-y-4 rounded-2xl border border-line bg-canvas p-5">
+            <h3 className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+              <IndianRupee className="size-3.5 text-ink-muted" />
+              <span>Budget &amp; requirements</span>
             </h3>
 
-            <div className="space-y-3 text-xs">
-              <div className="space-y-1">
-                <span className="text-ink-subtle">Target Budget Range</span>
-                <p className="font-semibold text-ink text-sm font-mono">
+            <div className="space-y-3">
+              <div className="rounded-xl border border-line bg-card p-3.5">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle">
+                  Target budget range
+                </span>
+                <p className="mt-1 font-heading text-base font-bold text-ink tabular-nums">
                   {budgetDisplay}
                 </p>
               </div>
 
               {lead.remark ? (
-                <div className="space-y-1">
-                  <span className="text-ink-subtle flex items-center gap-1">
-                    <MessageSquare className="h-3.5 w-3.5" />
-                    Initial Remark / Notes
+                <div className="space-y-1.5">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle">
+                    <MessageSquare className="size-3" />
+                    <span>Initial remark</span>
                   </span>
-                  <div className="rounded-lg border border-line/60 bg-inset p-3 text-ink text-xs leading-relaxed">
+                  <div className="rounded-xl border border-line bg-card p-3.5 text-xs leading-relaxed text-ink">
                     {lead.remark}
                   </div>
                 </div>
               ) : (
-                <p className="text-ink-subtle italic">No remark provided.</p>
+                <p className="text-xs italic text-ink-subtle">
+                  No remark provided.
+                </p>
               )}
             </div>
-          </div>
+          </section>
 
-          {/* Interested Vehicles Component (M:N Lead ↔ Car Junction) */}
+          {/* Interested Vehicles */}
           <LeadInterestedCars
             leadId={lead.id}
             interestedCars={lead.interested_cars}
@@ -303,16 +307,14 @@ export function LeadDetail({ leadId }: LeadDetailProps) {
           />
         </div>
 
-        {/* Right Column: Follow-ups Schedule & Activity Timeline (40% Width) */}
+        {/* Right Column */}
         <div className="space-y-5 lg:col-span-5">
-          {/* Follow-up Schedule Section */}
           <LeadFollowUps
             leadId={lead.id}
             nextFollowUp={lead.next_follow_up}
             readOnly={isTerminal}
           />
 
-          {/* Activity Audit Log & Timeline Component */}
           <LeadActivityTimeline
             leadId={lead.id}
             customerPhone={lead.customer?.phone}

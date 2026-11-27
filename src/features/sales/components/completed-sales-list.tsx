@@ -13,6 +13,7 @@ import {
   Calendar,
   Loader2,
   ArrowUpRight,
+  X,
 } from "lucide-react";
 
 function formatClosedDate(dateStr?: string | null): string {
@@ -64,7 +65,6 @@ export function CompletedSalesList() {
     return data?.pages.flatMap((page) => page.items) ?? [];
   }, [data]);
 
-  // Client-side search filtering
   const filteredBookings = useMemo(() => {
     if (!searchQuery.trim()) return allBookings;
     const q = searchQuery.toLowerCase().trim();
@@ -91,22 +91,24 @@ export function CompletedSalesList() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 gap-3 rounded-2xl bg-card border border-line p-8">
-        <Loader2 className="h-8 w-8 animate-spin text-accent" />
-        <p className="text-xs font-semibold text-ink-subtle">
-          Loading completed sales records...
-        </p>
+      <div className="space-y-3">
+        {[1, 2, 3].map((i) => (
+          <div
+            key={i}
+            className="h-24 animate-pulse rounded-2xl border border-line bg-canvas p-4"
+          />
+        ))}
       </div>
     );
   }
 
   if (isError) {
     return (
-      <div className="rounded-2xl bg-rose-500/10 border border-rose-500/20 p-6 text-center space-y-2">
-        <p className="text-sm font-bold text-rose-600 dark:text-rose-400">
-          Failed to load completed sales records
+      <div className="rounded-2xl border border-danger/25 bg-danger-light p-5 text-center">
+        <p className="text-sm font-bold text-danger">
+          Couldn&apos;t load completed sales
         </p>
-        <p className="text-xs text-ink-muted">
+        <p className="mt-1 text-xs text-ink-muted">
           Please check your connection and try again.
         </p>
       </div>
@@ -114,51 +116,46 @@ export function CompletedSalesList() {
   }
 
   return (
-    <div className="w-full space-y-5">
-      {/* ------------------------------------------------------------- */}
-      {/* SEARCH BAR & CONTROLS                                         */}
-      {/* ------------------------------------------------------------- */}
-      <div className="relative">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-subtle pointer-events-none" />
+    <div className="w-full space-y-4">
+      {/* Search Bar */}
+      <div className="relative max-w-lg">
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-subtle" />
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search by booking #, customer, car make/model, reg number, or sales rep..."
-          className="w-full rounded-xl bg-card border border-line pl-10 pr-16 py-2.5 text-xs font-medium text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-accent/30 transition-all"
+          placeholder="Search booking #, buyer, car, reg. no., or sales rep…"
+          className="h-10 w-full rounded-full border border-line bg-canvas pl-10 pr-10 text-xs font-medium text-ink placeholder:text-ink-subtle transition-colors focus:border-accent focus:bg-card focus:outline-none focus:ring-4 focus:ring-accent-light"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={() => setSearchQuery("")}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-accent hover:text-accent/80 bg-accent/10 px-2.5 py-1 rounded-lg border border-accent/20 transition-colors cursor-pointer"
+            aria-label="Clear search"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-full p-1 text-ink-subtle transition-colors hover:bg-inset hover:text-ink"
           >
-            Clear
+            <X className="size-3.5" />
           </button>
         )}
       </div>
 
-      {/* ------------------------------------------------------------- */}
-      {/* COMPLETED SALES RECORDS LIST                                  */}
-      {/* ------------------------------------------------------------- */}
+      {/* Completed Sales List */}
       {filteredBookings.length === 0 ? (
-        <div className="rounded-2xl bg-card border border-line p-12 text-center space-y-3">
-          <div className="h-12 w-12 rounded-full bg-inset border border-line flex items-center justify-center text-ink-subtle mx-auto">
-            <Receipt className="h-6 w-6" />
+        <div className="mx-auto my-6 max-w-md space-y-2.5 rounded-2xl border border-dashed border-line bg-canvas p-10 text-center">
+          <div className="mx-auto grid size-10 place-items-center rounded-xl border border-line bg-card text-ink-muted">
+            <Receipt className="size-5" strokeWidth={1.75} />
           </div>
-          <h3 className="text-sm font-bold text-ink">
-            {searchQuery
-              ? "No matching sales records"
-              : "No completed sales yet"}
+          <h3 className="font-heading text-base font-bold tracking-tight text-ink">
+            {searchQuery ? "No matching sales" : "No completed sales yet"}
           </h3>
-          <p className="text-xs text-ink-muted max-w-sm mx-auto">
+          <p className="text-xs text-ink-muted">
             {searchQuery
-              ? `No completed sales matching "${searchQuery}". Try a different keyword.`
-              : "Completed sales with finalized RC transfers will be listed here automatically."}
+              ? `No completed sales matching "${searchQuery}". Try another keyword.`
+              : "Closed sales with completed RC transfers will appear here automatically."}
           </p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-canvas">
           {filteredBookings.map((booking) => {
             const car = booking.car;
             const customer = booking.customer;
@@ -179,83 +176,79 @@ export function CompletedSalesList() {
               <Link
                 key={booking.id}
                 href={dossierHref}
-                className="group block rounded-xl bg-card border border-line/70 hover:border-accent/40 p-4 shadow-2xs hover:shadow-bento transition-all duration-200"
+                className="group block p-4 transition-colors hover:bg-card/80 sm:px-5"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  {/* Left Column: Booking #, Car, Customer */}
-                  <div className="space-y-2 min-w-0 flex-1">
-                    {/* Header line: Booking # & Status Badge */}
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-mono text-xs font-extrabold text-accent bg-accent/10 px-2 py-0.5 rounded-md border border-accent/20">
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                  {/* Left: Booking #, Car, Buyer & Rep */}
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-accent-light px-2.5 py-0.5 font-mono text-[11px] font-bold text-accent">
                         {booking.booking_number}
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                        <CheckCircle2 className="h-3 w-3" />
-                        <span>Closed &amp; Sold</span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-success-light px-2.5 py-0.5 text-[10px] font-semibold text-success">
+                        <CheckCircle2 className="size-3" />
+                        <span>Sold</span>
                       </span>
-                      <span className="text-[11px] text-ink-subtle font-medium flex items-center gap-1">
-                        <Calendar className="h-3 w-3 text-ink-subtle/70" />
+                      <span className="inline-flex items-center gap-1 font-mono text-[11px] text-ink-subtle">
+                        <Calendar className="size-3" />
                         <span>Closed {closedDate}</span>
                       </span>
                     </div>
 
-                    {/* Car details */}
-                    <div className="flex items-center gap-2 text-sm font-bold text-ink">
-                      <CarIcon className="h-4 w-4 text-ink-subtle shrink-0" />
-                      <span className="truncate">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <CarIcon className="size-4 shrink-0 text-ink-subtle" />
+                      <span className="truncate font-heading text-sm font-extrabold tracking-tight text-ink">
                         {car
                           ? `${car.year} ${car.make} ${car.model}`
                           : "Vehicle N/A"}
                       </span>
                       {car?.reg_number && (
-                        <span className="text-xs font-mono font-semibold text-ink-subtle uppercase bg-inset px-1.5 py-0.5 rounded border border-line/60 shrink-0">
+                        <span className="shrink-0 rounded-md border border-line bg-card px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-ink-muted">
                           {car.reg_number}
                         </span>
                       )}
                     </div>
 
-                    {/* Customer & Rep info */}
-                    <div className="flex items-center gap-4 text-xs text-ink-muted flex-wrap">
-                      <div className="flex items-center gap-1">
-                        <User className="h-3.5 w-3.5 text-ink-subtle shrink-0" />
-                        <span className="font-semibold text-ink-subtle">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
+                      <span className="inline-flex items-center gap-1">
+                        <User className="size-3.5 shrink-0 text-ink-subtle" />
+                        <span className="font-medium text-ink">
                           {customer?.name || "Customer N/A"}
                         </span>
                         {customer?.phone && (
-                          <span className="font-mono text-ink-subtle/80">
-                            ({customer.phone})
+                          <span className="font-mono text-[11px] text-ink-subtle">
+                            · {customer.phone}
                           </span>
                         )}
-                      </div>
+                      </span>
 
-                      <div className="flex items-center gap-1 text-ink-subtle">
-                        <span className="text-line">·</span>
-                        <span>Sold by:</span>
+                      <span className="text-ink-subtle">
+                        Sold by{" "}
                         <span className="font-semibold text-ink">
                           {rep?.name || "Unassigned"}
                         </span>
-                      </div>
+                      </span>
                     </div>
                   </div>
 
-                  {/* Right Column: Financials & Action Icon */}
-                  <div className="flex items-center justify-between sm:justify-end gap-6 pt-2 sm:pt-0 border-t sm:border-t-0 border-line/40 shrink-0">
-                    <div className="text-left sm:text-right space-y-0.5">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-ink-subtle">
-                        Sale Value
+                  {/* Right: Sale Value & Arrow */}
+                  <div className="flex shrink-0 items-center justify-between gap-5 border-t border-line pt-3 sm:justify-end sm:border-t-0 sm:pt-0">
+                    <div className="text-left sm:text-right">
+                      <div className="text-[11px] font-medium text-ink-subtle">
+                        Sale value
                       </div>
-                      <div className="text-base font-extrabold font-mono text-ink">
+                      <div className="font-heading text-base font-extrabold tracking-tight tabular-nums text-ink">
                         ₹{formatIndianNumber(saleValue)}
                       </div>
-                      <div className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center sm:justify-end gap-1">
-                        <CheckCircle2 className="h-3 w-3" />
+                      <div className="mt-0.5 inline-flex items-center gap-1 font-mono text-[11px] font-semibold tabular-nums text-success">
+                        <CheckCircle2 className="size-3" />
                         <span>Collected ₹{formatIndianNumber(collected)}</span>
                       </div>
                     </div>
 
-                    <div className="h-8 w-8 rounded-lg bg-inset group-hover:bg-accent group-hover:text-inverse text-ink-subtle flex items-center justify-center transition-colors shrink-0">
-                      <ArrowUpRight className="h-4 w-4" />
-                    </div>
+                    <span className="grid size-8 shrink-0 place-items-center rounded-full border border-line bg-card text-ink-subtle transition-colors group-hover:border-line-focus group-hover:bg-cta group-hover:text-cta-ink">
+                      <ArrowUpRight className="size-4" />
+                    </span>
                   </div>
                 </div>
               </Link>
@@ -264,23 +257,21 @@ export function CompletedSalesList() {
         </div>
       )}
 
-      {/* Sentinel element for infinite scroll */}
       <div ref={sentinelRef} className="h-4 w-full" />
 
-      {/* Infinite Scroll loading indicator */}
       {isFetchingNextPage && (
         <div className="flex justify-center py-4">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-ink-subtle bg-card px-4 py-2 rounded-full border border-line shadow-2xs">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" />
-            <span>Loading more sales records...</span>
+          <div className="inline-flex items-center gap-2 rounded-full border border-line bg-card px-4 py-2 text-xs font-medium text-ink-subtle">
+            <Loader2 className="size-3.5 animate-spin text-accent" />
+            <span>Loading more sales…</span>
           </div>
         </div>
       )}
 
       {!hasNextPage && allBookings.length > 0 && (
-        <div className="text-center py-3 text-xs font-medium text-ink-subtle">
-          All {allBookings.length} completed sales records loaded
-        </div>
+        <p className="py-2 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-ink-subtle">
+          All {allBookings.length} completed sales loaded
+        </p>
       )}
     </div>
   );

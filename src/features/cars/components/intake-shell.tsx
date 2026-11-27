@@ -14,7 +14,6 @@ import { RefurbishmentTab } from "./refurbishment-tab";
 import { CarPhotoGallery } from "./car-photo-gallery";
 import { useCarPhotos } from "../hooks/use-car-photos";
 import { ConfirmModal } from "@/src/components/ui/confirm-modal";
-
 import { CarSubtabSkeleton } from "./car-subtab-skeleton";
 
 const DELETABLE_STATUSES = [
@@ -25,7 +24,7 @@ const DELETABLE_STATUSES = [
 ];
 
 const TABS = [
-  { key: "vehicle", label: "Vehicle & Seller" },
+  { key: "vehicle", label: "Vehicle & seller" },
   { key: "documents", label: "Documents" },
   { key: "photos", label: "Photos" },
   { key: "refurbishment", label: "Refurbishment" },
@@ -41,7 +40,13 @@ export function IntakeShell({ carId }: { carId: string }) {
 
   const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("vehicle");
 
-  const uploadedTypes = new Set((documents as GroupedDocType[]).map((d) => d.doc_type || (d as unknown as { document_type?: string }).document_type));
+  const uploadedTypes = new Set(
+    (documents as GroupedDocType[]).map(
+      (d) =>
+        d.doc_type ||
+        (d as unknown as { document_type?: string }).document_type
+    )
+  );
   const pendingDocsCount =
     typeof car?.pending_docs_count === "number"
       ? car.pending_docs_count
@@ -52,7 +57,9 @@ export function IntakeShell({ carId }: { carId: string }) {
   const isDocsComplete = car?.progress_summary?.documents
     ? car.progress_summary.documents.hard_docs_complete !== false &&
       car.progress_summary.documents.is_complete !== false
-    : DOCUMENT_CONFIGS.filter((cfg) => cfg.isHardDoc && !uploadedTypes.has(cfg.type)).length === 0;
+    : DOCUMENT_CONFIGS.filter(
+        (cfg) => cfg.isHardDoc && !uploadedTypes.has(cfg.type)
+      ).length === 0;
 
   const isDeletable =
     car?.status && DELETABLE_STATUSES.includes(car.status.toLowerCase());
@@ -63,43 +70,53 @@ export function IntakeShell({ carId }: { carId: string }) {
 
   if (isError || !car) {
     return (
-      <div className="rounded-xl border border-line bg-card p-8 text-center max-w-md mx-auto my-6">
-        <p className="text-sm font-semibold text-danger font-sans">
-          Car not found.
+      <div className="mx-auto my-8 max-w-md space-y-3 rounded-2xl border border-line bg-canvas p-8 text-center">
+        <p className="font-heading text-base font-bold text-ink">
+          Car not found
         </p>
-        <p className="mt-1 text-xs text-ink-subtle font-sans">
-          The requested system asset payload could not be loaded cleanly.
+        <p className="text-xs text-ink-muted">
+          This car record couldn&apos;t be loaded or may have been removed.
         </p>
         <Link
           href="/owner/inventory"
-          className="mt-4 inline-flex items-center justify-center rounded-lg bg-accent px-4 py-2 text-xs font-bold text-inverse shadow-sm transition-all hover:bg-accent-hover active:scale-[0.98]"
+          className="mt-2 inline-flex items-center justify-center rounded-full bg-cta px-4 py-2 text-xs font-semibold text-cta-ink shadow-bento transition-all hover:bg-cta-hover"
         >
-          Back to Inventory
+          Back to inventory
         </Link>
       </div>
     );
   }
 
-  const isPurchasing = car.status.toLowerCase() === "purchasing";
+  const normalizedStatus = car.status.toLowerCase();
+  const statusPillClass =
+    normalizedStatus === "in_stock"
+      ? "bg-success-light text-success"
+      : normalizedStatus === "booked"
+        ? "bg-highlight-light text-ink"
+        : normalizedStatus === "purchasing" || normalizedStatus === "in_refurbishment"
+          ? "bg-warning-light text-warning"
+          : "bg-accent-light text-accent";
 
   const handleTabClick = (targetTab: (typeof TABS)[number]["key"]) => {
     if (targetTab === "refurbishment" && !isDocsComplete) {
-      toast.error("Please upload mandatory documents before accessing Refurbishment.");
+      toast.error(
+        "Please upload mandatory documents before opening Refurbishment."
+      );
       return;
     }
     setTab(targetTab);
   };
 
   return (
-    <div className="space-y-6 select-none font-sans">
-      {/* Back Link & Header Action Section */}
-      <div className="flex items-center justify-between gap-4 mb-4">
+    <div className="space-y-5 font-sans select-none">
+      {/* Top Row: Back Link & Delete Action */}
+      <div className="flex items-center justify-between gap-4">
         <Link
           href="/owner/inventory"
-          className="inline-flex items-center gap-1.5 text-xs font-bold tracking-tight text-ink-subtle hover:text-ink transition-colors cursor-pointer"
+          className="group inline-flex items-center gap-1.5 rounded-lg text-xs font-semibold text-ink-muted transition-colors hover:text-ink"
         >
-          <ArrowLeft className="h-3.5 w-3.5 stroke-[2.25px]" />
-          <span>Back to Inventory</span>
+          <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
+          <span>Back to inventory</span>
         </Link>
 
         {isDeletable && (
@@ -107,125 +124,111 @@ export function IntakeShell({ carId }: { carId: string }) {
             type="button"
             onClick={() => setShowDeleteConfirm(true)}
             disabled={deleteCarMutation.isPending}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-rose-500/20 bg-rose-500/10 text-rose-700 hover:bg-rose-600 hover:text-white transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50 shadow-xs"
-            title="Remove Car"
+            className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-danger-light text-danger transition-colors hover:bg-danger hover:text-inverse disabled:opacity-50"
+            title="Remove car"
+            aria-label="Remove car"
           >
-            <Trash2 className="h-4 w-4 stroke-[2px]" />
+            <Trash2 className="size-4" strokeWidth={1.75} />
           </button>
         )}
       </div>
 
-      {/* Car Profile Header Block */}
-      <div className="rounded-xl border border-line bg-card p-5">
-        <div className="flex items-start justify-between gap-4">
-          <div className="space-y-1">
-            <h1 className="font-heading text-lg font-semibold text-ink">
-              {car.make} {car.model}
+      {/* Car Profile Header Card */}
+      <div className="rounded-2xl border border-line bg-canvas p-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 space-y-1.5">
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-subtle">
+              {car.make}
+            </p>
+            <h1 className="font-heading text-xl font-extrabold tracking-[-0.025em] text-ink sm:text-2xl">
+              {car.model}
             </h1>
 
-            <div className="flex items-center gap-2 text-xs font-medium text-ink-subtle font-sans">
-              <span className="font-mono bg-inset border border-line px-1.5 py-0.5 rounded text-[10px] text-ink-muted uppercase">
-                {car.reg_number || "NO REG NUMBER"}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-0.5 text-xs text-ink-muted">
+              <span className="rounded-md border border-line bg-card px-2 py-0.5 font-mono text-[11px] font-semibold uppercase text-ink">
+                {car.reg_number || "No reg. no."}
               </span>
-              <span>•</span>
-              <span className="font-mono text-[11px] font-medium text-ink-muted">
-                {car.year}
+              <span aria-hidden="true" className="text-ink-subtle">
+                ·
               </span>
+              <span className="font-mono text-xs tabular-nums">{car.year}</span>
               {car.purchase_amount && (
                 <>
-                  <span>•</span>
-                  <span className="text-ink hidden sm:inline-block">
-                    Purchase: ₹
-                    {Number(car.purchase_amount).toLocaleString("en-IN")}
+                  <span aria-hidden="true" className="text-ink-subtle">
+                    ·
+                  </span>
+                  <span className="font-mono text-xs font-semibold tabular-nums text-ink">
+                    Purchase ₹{Number(car.purchase_amount).toLocaleString("en-IN")}
                   </span>
                 </>
               )}
             </div>
-
-            {/* Mobile Bottom Stacked Purchase Display */}
-            {car.purchase_amount && (
-              <div className="pt-2 sm:hidden flex items-center justify-between border-t border-line/60 mt-2">
-                <span className="text-[10px] font-mono uppercase text-ink-muted font-bold">
-                  Purchase Amount:
-                </span>
-                <span className="text-xs font-bold font-mono text-ink">
-                  ₹{Number(car.purchase_amount).toLocaleString("en-IN")}
-                </span>
-              </div>
-            )}
           </div>
 
-          {/* Desktop Bright Status Badge */}
           <span
-            className={[
-              "hidden sm:inline-block text-[9px] font-mono font-bold uppercase px-2.5 py-1 rounded-md shrink-0 border",
-              isPurchasing
-                ? "bg-warning text-white border-warning"
-                : "bg-accent text-white border-accent",
-            ].join(" ")}
+            className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold capitalize ${statusPillClass}`}
           >
-            {car.status.replace("_", " ")}
+            {car.status.replace(/_/g, " ")}
           </span>
         </div>
       </div>
 
-      {/* Primary Intake Steps Segmented Switch Control */}
-      <div className="grid grid-cols-4 sm:flex h-9 items-center gap-1 rounded-xl bg-inset p-1 border border-line/40 w-full sm:w-fit shrink-0 overflow-x-auto no-scrollbar">
+      {/* Intake Steps Segmented Pill Bar */}
+      <div className="no-scrollbar flex w-full shrink-0 items-center gap-1 overflow-x-auto rounded-full border border-line bg-canvas p-1 sm:w-fit">
         {TABS.map((t) => {
           const isLocked = t.key === "refurbishment" && !isDocsComplete;
+          const isActive = tab === t.key;
 
           return (
             <button
               key={t.key}
+              type="button"
               onClick={() => handleTabClick(t.key)}
               className={[
-                "h-full text-center rounded-lg px-2.5 sm:px-3.5 flex items-center justify-center gap-1.5 text-[11px] sm:text-xs font-bold tracking-tight transition-all duration-200 cursor-pointer whitespace-nowrap",
-                tab === t.key
-                  ? "bg-accent text-inverse shadow-xs font-bold"
+                "flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:flex-initial sm:px-4",
+                isActive
+                  ? "bg-cta text-cta-ink shadow-bento cursor-pointer"
                   : isLocked
-                  ? "text-ink-subtle opacity-60 cursor-not-allowed font-medium"
-                  : "text-ink-muted hover:text-ink hover:bg-card/50 font-medium",
+                    ? "cursor-not-allowed text-ink-subtle opacity-60"
+                    : "cursor-pointer text-ink-muted hover:text-ink",
               ].join(" ")}
             >
-              <div className="flex items-center justify-center gap-1.5">
-                <span>{t.label}</span>
-                {isLocked && <Lock className="h-3 w-3 stroke-[2px] text-amber-600" />}
-                {t.key === "documents" && pendingDocsCount > 0 && (
-                  <span
-                    className={`inline-flex items-center justify-center rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
-                      tab === t.key
-                        ? "bg-inverse text-accent"
-                        : "bg-rose-600 text-white"
-                    }`}
-                  >
-                    {pendingDocsCount}
-                  </span>
-                )}
-                {t.key === "photos" && photos.length > 0 && (
-                  <span
-                    className={`inline-flex items-center justify-center rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
-                      tab === t.key
-                        ? "bg-inverse text-accent"
-                        : "bg-accent/15 text-accent"
-                    }`}
-                  >
-                    {photos.length}
-                  </span>
-                )}
-              </div>
+              <span>{t.label}</span>
+              {isLocked && <Lock className="size-3 text-warning" />}
+              {t.key === "documents" && pendingDocsCount > 0 && (
+                <span
+                  className={[
+                    "inline-flex items-center justify-center rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none tabular-nums",
+                    isActive
+                      ? "bg-cta-ink/15 text-cta-ink"
+                      : "bg-danger-light text-danger",
+                  ].join(" ")}
+                >
+                  {pendingDocsCount}
+                </span>
+              )}
+              {t.key === "photos" && photos.length > 0 && (
+                <span
+                  className={[
+                    "inline-flex items-center justify-center rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none tabular-nums",
+                    isActive
+                      ? "bg-cta-ink/15 text-cta-ink"
+                      : "bg-accent-light text-accent",
+                  ].join(" ")}
+                >
+                  {photos.length}
+                </span>
+              )}
             </button>
           );
         })}
       </div>
 
-      {/* Context-Switched Stage Panels */}
-      <div className="transition-all duration-200">
+      {/* Active Stage Panel */}
+      <div>
         {tab === "vehicle" && <VehicleSellerForm car={car} />}
-
         {tab === "documents" && <DocumentsGrid carId={car.id} />}
-
         {tab === "photos" && <CarPhotoGallery carId={car.id} isOwner={true} />}
-
         {tab === "refurbishment" && <RefurbishmentTab carId={car.id} />}
       </div>
 
@@ -234,14 +237,13 @@ export function IntakeShell({ carId }: { carId: string }) {
         onClose={() => setShowDeleteConfirm(false)}
         onConfirm={() => deleteCarMutation.mutate(car.id)}
         isLoading={deleteCarMutation.isPending}
-        title="Remove Car Record"
-        description={`Are you sure you want to remove ${car.make} ${car.model} (${car.reg_number || "NO-REG"})? This action will delete the vehicle and its associated records.`}
-        confirmText="Remove Car"
+        title="Remove car record"
+        description={`Are you sure you want to remove ${car.make} ${car.model} (${car.reg_number || "No reg. no."})? This will permanently delete the vehicle and its records.`}
+        confirmText="Remove car"
         cancelText="Cancel"
         variant="danger"
-        icon={<Trash2 className="h-5.5 w-5.5 stroke-[2.25px]" />}
+        icon={<Trash2 className="size-5 text-danger" strokeWidth={2} />}
       />
     </div>
   );
 }
-
