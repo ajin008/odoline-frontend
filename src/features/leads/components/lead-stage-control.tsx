@@ -411,43 +411,38 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
   const showroomName = configData?.showroom_name || "Odoline";
 
   return (
-    <div className="font-sans select-none space-y-4">
-      {/* ========================================================================= */}
-      {/* MOBILE APP STAGE CARD (Mobile View ONLY: < 640px)                         */}
-      {/* ========================================================================= */}
-      <div className="flex flex-col gap-3 sm:hidden rounded-2xl border border-line bg-card p-4 shadow-xs">
-        {/* Header Info */}
+    <div className="space-y-4 font-sans select-none">
+      {/* MOBILE STAGE CARD (< 640px) */}
+      <div className="flex flex-col gap-3.5 rounded-2xl border border-line bg-canvas p-4 sm:hidden">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-ink-subtle block">
-              Pipeline Stage
+            <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+              Pipeline stage
             </span>
-            <p className="text-sm font-extrabold text-ink">
+            <p className="mt-0.5 font-heading text-base font-extrabold text-ink">
               {getStageConfig(currentStage).label}
             </p>
           </div>
 
-          <div>
-            {isTerminal ? (
-              <span
-                className={`inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                  currentStage === "won"
-                    ? "bg-emerald-500/10 text-emerald-500"
-                    : "bg-red-500/10 text-red-500"
-                }`}
-              >
-                {currentStage === "won" ? "Won Deal 🎉" : "Lost Lead"}
-              </span>
-            ) : (
-              <span className="inline-flex items-center rounded-lg bg-accent/10 border border-accent/20 px-2.5 py-0.5 text-[11px] font-bold text-accent font-mono">
-                Step {activeIndex + 1} of 5
-              </span>
-            )}
-          </div>
+          {isTerminal ? (
+            <span
+              className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em] ${
+                currentStage === "won"
+                  ? "bg-success-light text-success"
+                  : "bg-danger-light text-danger"
+              }`}
+            >
+              {currentStage === "won" ? "Won deal" : "Lost lead"}
+            </span>
+          ) : (
+            <span className="inline-flex items-center rounded-full bg-accent-light px-2.5 py-0.5 font-mono text-[10px] font-semibold text-accent tabular-nums">
+              Step {activeIndex + 1} of 5
+            </span>
+          )}
         </div>
 
-        {/* 5-Segment Visual Track Indicator */}
-        <div className="grid grid-cols-5 gap-1.5 py-0.5">
+        {/* 5-Segment Track */}
+        <div className="grid grid-cols-5 gap-1.5">
           {ACTIVE_STAGES.map((stg, idx) => {
             const isCurrent = currentStage === stg;
             const isPassed = activeIndex > idx && !isTerminal;
@@ -457,10 +452,10 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
                 key={stg}
                 className={`h-1.5 rounded-full transition-all duration-300 ${
                   isCurrent
-                    ? "bg-accent shadow-xs"
+                    ? "bg-cta"
                     : isPassed
-                    ? "bg-accent/40"
-                    : "bg-inset border border-line/60"
+                      ? "bg-success"
+                      : "bg-inset"
                 }`}
               />
             );
@@ -468,31 +463,31 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
           <div
             className={`h-1.5 rounded-full transition-all duration-300 ${
               currentStage === "won"
-                ? "bg-emerald-500"
+                ? "bg-success"
                 : currentStage === "lost"
-                ? "bg-rose-500"
-                : "bg-inset border border-line/60"
+                  ? "bg-danger"
+                  : "bg-inset"
             }`}
           />
         </div>
 
-        {/* Mobile Action Buttons */}
+        {/* Mobile Actions */}
         {!isTerminal && (
-          <div className="space-y-2 pt-1">
+          <div className="space-y-2 pt-0.5">
             {nextActiveStage && (
               <button
                 type="button"
                 onClick={handleAdvanceStage}
                 disabled={changeStageMutation.isPending}
-                className="flex items-center justify-center gap-2 w-full rounded-xl bg-accent px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer disabled:opacity-50"
+                className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-cta px-4 py-2.5 text-xs font-semibold text-cta-ink shadow-bento transition-all hover:bg-cta-hover active:scale-[0.98] disabled:opacity-50"
               >
                 {changeStageMutation.isPending && (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="size-3.5 animate-spin" />
                 )}
                 <span>
                   Move to {getStageConfig(nextActiveStage).shortLabel}
                 </span>
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className="size-3.5" />
               </button>
             )}
 
@@ -502,9 +497,9 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
                   type="button"
                   onClick={handlePrevStage}
                   disabled={changeStageMutation.isPending}
-                  className="flex-1 flex items-center justify-center gap-1 rounded-lg border border-line bg-surface hover:bg-hover py-2 px-1 text-xs font-semibold text-ink transition-colors cursor-pointer disabled:opacity-50 truncate"
+                  className="flex flex-1 cursor-pointer items-center justify-center gap-1 truncate rounded-full border border-line bg-card px-2 py-2 text-xs font-semibold text-ink-muted transition-colors hover:bg-inset hover:text-ink disabled:opacity-50"
                 >
-                  <ChevronLeft className="h-3.5 w-3.5 shrink-0" />
+                  <ChevronLeft className="size-3.5 shrink-0" />
                   <span className="truncate">
                     {getStageConfig(prevActiveStage).shortLabel}
                   </span>
@@ -515,9 +510,9 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
                 <button
                   type="button"
                   onClick={handleOpenWonModal}
-                  className="flex-1 flex items-center justify-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-1 text-xs font-bold shadow-xs cursor-pointer"
+                  className="flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-full border border-success/30 bg-success-light px-2 py-2 text-xs font-semibold text-success transition-colors hover:bg-success hover:text-inverse"
                 >
-                  <Trophy className="h-3.5 w-3.5 stroke-[2.5px] shrink-0" />
+                  <Trophy className="size-3.5 shrink-0" strokeWidth={2.25} />
                   <span>Won</span>
                 </button>
               )}
@@ -530,9 +525,9 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
                   setCustomReason("");
                   setLostNotes("");
                 }}
-                className="flex-1 flex items-center justify-center gap-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white py-2 px-1 text-xs font-bold shadow-xs cursor-pointer"
+                className="flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-full border border-danger/25 bg-danger-light px-2 py-2 text-xs font-semibold text-danger transition-colors hover:bg-danger hover:text-inverse"
               >
-                <XCircle className="h-3.5 w-3.5 stroke-[2.5px] shrink-0" />
+                <XCircle className="size-3.5 shrink-0" strokeWidth={2.25} />
                 <span>Lost</span>
               </button>
             </div>
@@ -540,45 +535,41 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
         )}
       </div>
 
-      {/* ========================================================================= */}
-      {/* DESKTOP STAGE CONTROL (Desktop View ONLY: >= 640px)                       */}
-      {/* ========================================================================= */}
-      <div className="hidden sm:block rounded-xl border-none bg-card p-5 space-y-4">
-        {/* Header Info & Stage Transition Buttons */}
-        <div className="flex flex-row items-center justify-between gap-3 border-b border-line/40 pb-3">
-          <div>
+      {/* DESKTOP STAGE CONTROL (>= 640px) */}
+      <div className="hidden space-y-4 rounded-2xl border border-line bg-canvas p-5 sm:block">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+          <div className="space-y-0.5">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                Pipeline Stage
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+                Pipeline stage
               </span>
               {isTerminal && (
                 <span
-                  className={`inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                  className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em] ${
                     currentStage === "won"
-                      ? "bg-emerald-500/10 text-emerald-500"
-                      : "bg-red-500/10 text-red-500"
+                      ? "bg-success-light text-success"
+                      : "bg-danger-light text-danger"
                   }`}
                 >
-                  {currentStage === "won" ? "Won Deal" : "Lost Lead"}
+                  {currentStage === "won" ? "Won deal" : "Lost lead"}
                 </span>
               )}
             </div>
-            <p className="text-sm font-bold text-ink font-sans">
+            <p className="font-heading text-base font-extrabold tracking-tight text-ink">
               {getStageConfig(currentStage).label}
             </p>
           </div>
 
-          {/* Transition Action Buttons Row */}
           {!isTerminal && (
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex flex-wrap items-center gap-2">
               {prevActiveStage && (
                 <button
                   type="button"
                   onClick={handlePrevStage}
                   disabled={changeStageMutation.isPending}
-                  className="flex items-center gap-1 rounded-lg border border-line bg-surface hover:bg-hover px-3 py-1.5 text-xs font-semibold text-ink transition-colors cursor-pointer disabled:opacity-50"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:bg-inset hover:text-ink disabled:opacity-50"
                 >
-                  <ChevronLeft className="h-3.5 w-3.5" />
+                  <ChevronLeft className="size-3.5" />
                   <span>{getStageConfig(prevActiveStage).shortLabel}</span>
                 </button>
               )}
@@ -588,15 +579,15 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
                   type="button"
                   onClick={handleAdvanceStage}
                   disabled={changeStageMutation.isPending}
-                  className="flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-1.5 text-xs font-bold text-inverse shadow-xs hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-cta px-4 py-1.5 text-xs font-semibold text-cta-ink shadow-bento transition-all hover:bg-cta-hover active:scale-[0.98] disabled:opacity-50"
                 >
                   {changeStageMutation.isPending && (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                   )}
                   <span>
                     Move to {getStageConfig(nextActiveStage).shortLabel}
                   </span>
-                  <ChevronRight className="h-3.5 w-3.5" />
+                  <ChevronRight className="size-3.5" />
                 </button>
               )}
 
@@ -604,10 +595,10 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
                 <button
                   type="button"
                   onClick={handleOpenWonModal}
-                  className="flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white px-3.5 py-1.5 text-xs font-bold shadow-xs hover:shadow transition-all cursor-pointer"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-success/30 bg-success-light px-3.5 py-1.5 text-xs font-semibold text-success transition-colors hover:bg-success hover:text-inverse"
                 >
-                  <Trophy className="h-3.5 w-3.5 stroke-[2.5px]" />
-                  <span>Mark Won</span>
+                  <Trophy className="size-3.5" strokeWidth={2.25} />
+                  <span>Mark won</span>
                 </button>
               )}
 
@@ -619,17 +610,17 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
                   setCustomReason("");
                   setLostNotes("");
                 }}
-                className="flex items-center gap-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white px-3.5 py-1.5 text-xs font-bold shadow-xs hover:shadow transition-all cursor-pointer"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-danger/25 bg-danger-light px-3.5 py-1.5 text-xs font-semibold text-danger transition-colors hover:bg-danger hover:text-inverse"
               >
-                <XCircle className="h-3.5 w-3.5 stroke-[2.5px]" />
-                <span>Mark Lost</span>
+                <XCircle className="size-3.5" strokeWidth={2.25} />
+                <span>Mark lost</span>
               </button>
             </div>
           )}
         </div>
 
-        {/* Desktop Stepper Pipeline Bar */}
-        <div className="hidden sm:grid grid-cols-5 gap-1.5 sm:gap-2">
+        {/* 5-Step Pipeline Bar */}
+        <div className="grid grid-cols-5 gap-2">
           {ACTIVE_STAGES.map((stg, idx) => {
             const isCurrent = currentStage === stg;
             const isPassed = activeIndex > idx && !isTerminal;
@@ -637,25 +628,32 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
             return (
               <div
                 key={stg}
-                className={`flex flex-col items-center justify-center p-2.5 rounded-xl text-center transition-all ${
+                className={`flex flex-col items-center justify-center rounded-xl border px-3 py-2.5 text-center transition-all ${
                   isCurrent
-                    ? "bg-accent text-white shadow-xs font-bold scale-[1.02]"
+                    ? "border-cta bg-cta text-cta-ink shadow-bento"
                     : isPassed
-                    ? "bg-accent/10 text-accent font-semibold"
-                    : "bg-inset/40 border border-line/60 text-ink-subtle/70 font-normal"
+                      ? "border-success/25 bg-success-light text-success"
+                      : "border-line bg-card text-ink-subtle"
                 }`}
               >
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1.5">
                   {isPassed && (
-                    <Check className="h-3 w-3 text-accent shrink-0 stroke-[2.5px]" />
+                    <Check className="size-3 shrink-0" strokeWidth={2.5} />
                   )}
-                  <span className="text-xs font-bold truncate">
+                  {isCurrent && (
+                    <span className="size-1.5 shrink-0 rounded-full bg-highlight" />
+                  )}
+                  <span className="truncate text-xs font-bold">
                     {getStageConfig(stg).shortLabel}
                   </span>
                 </div>
                 <span
-                  className={`text-[9px] hidden sm:block truncate w-full ${
-                    isCurrent ? "text-white/80" : "text-ink-subtle"
+                  className={`mt-0.5 hidden w-full truncate text-[10px] lg:block ${
+                    isCurrent
+                      ? "text-cta-ink/75"
+                      : isPassed
+                        ? "text-success/80"
+                        : "text-ink-subtle"
                   }`}
                 >
                   {getStageConfig(stg).description}
@@ -664,33 +662,33 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
             );
           })}
 
-          {/* Terminal Stage Column (Won / Lost) */}
+          {/* Terminal Stage Column */}
           <div
-            className={`flex flex-col items-center justify-center p-2.5 rounded-xl text-center transition-all ${
+            className={`flex flex-col items-center justify-center rounded-xl border px-3 py-2.5 text-center transition-all ${
               currentStage === "won"
-                ? "bg-emerald-600 text-white font-bold shadow-xs scale-[1.02]"
+                ? "border-success bg-success text-inverse shadow-bento"
                 : currentStage === "lost"
-                ? "bg-rose-600 text-white font-bold shadow-xs scale-[1.02]"
-                : "bg-inset/40 border border-line/60 text-ink-subtle/70 font-normal"
+                  ? "border-danger bg-danger text-inverse shadow-bento"
+                  : "border-line bg-card text-ink-subtle"
             }`}
           >
-            <span className="text-xs font-bold truncate w-full">
+            <span className="w-full truncate text-xs font-bold">
               {currentStage === "won"
                 ? "Won"
                 : currentStage === "lost"
-                ? "Lost"
-                : "Closed"}
+                  ? "Lost"
+                  : "Closed"}
             </span>
             <span
-              className={`text-[9px] hidden sm:block truncate w-full ${
-                isTerminal ? "text-white/80" : "text-ink-subtle"
+              className={`mt-0.5 hidden w-full truncate text-[10px] lg:block ${
+                isTerminal ? "text-inverse/80" : "text-ink-subtle"
               }`}
             >
               {currentStage === "won"
                 ? "Deal won"
                 : currentStage === "lost"
-                ? "Deal lost"
-                : "Terminal"}
+                  ? "Deal lost"
+                  : "Final outcome"}
             </span>
           </div>
         </div>
@@ -763,25 +761,25 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
 
       {/* Extended Won Modal: Step 1 (Deal Info) -> Step 2 (Advance Sale Agreement) */}
       {isWonOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 pointer-events-auto overflow-y-auto">
-          <div className="w-full max-w-lg my-8 rounded-2xl border border-line bg-card p-5 shadow-xl space-y-4 pointer-events-auto">
-            {/* Modal Header with Stepper */}
-            <div className="flex items-center justify-between border-b border-line pb-3">
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500">
-                  <Trophy className="h-4 w-4" />
-                </div>
+        <div className="pointer-events-auto fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-xs">
+          <div className="pointer-events-auto my-8 w-full max-w-lg space-y-4 rounded-2xl border border-line bg-elevated p-5 shadow-float">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between border-b border-line pb-3.5">
+              <div className="flex items-center gap-3">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-success-light text-success">
+                  <Trophy className="size-4.5" strokeWidth={2.25} />
+                </span>
                 <div>
-                  <h4 className="text-sm font-bold text-ink">
+                  <h4 className="font-heading text-base font-extrabold tracking-tight text-ink">
                     {wonStep === "won"
-                      ? "Close Deal as Won"
-                      : "Advance Sale Agreement"}
+                      ? "Close deal as won"
+                      : "Advance sale agreement"}
                   </h4>
-                  <span className="text-[11px] font-medium text-ink-subtle">
-                    Step {wonStep === "won" ? "1" : "2"} of 2 —{" "}
+                  <span className="text-xs text-ink-muted">
+                    Step {wonStep === "won" ? "1" : "2"} of 2 ·{" "}
                     {wonStep === "won"
-                      ? "Vehicle & Deal Price"
-                      : "Token Advance & Payment"}
+                      ? "Vehicle & deal price"
+                      : "Token advance & payment"}
                   </span>
                 </div>
               </div>
@@ -792,24 +790,22 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
                   setIsWonOpen(false);
                   setWonStep("won");
                 }}
-                className="text-ink-subtle hover:text-ink transition-colors p-1 cursor-pointer rounded-lg hover:bg-hover"
+                className="flex size-8 cursor-pointer items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-inset hover:text-ink"
               >
-                <X className="h-4 w-4" />
+                <X className="size-4" />
               </button>
             </div>
 
-            {/* Step Indicator Bar */}
+            {/* Step Indicator */}
             <div className="grid grid-cols-2 gap-2">
               <div
                 className={`h-1.5 rounded-full transition-all ${
-                  wonStep === "won" ? "bg-emerald-500" : "bg-emerald-500/40"
+                  wonStep === "won" ? "bg-success" : "bg-success/50"
                 }`}
               />
               <div
                 className={`h-1.5 rounded-full transition-all ${
-                  wonStep === "advance"
-                    ? "bg-emerald-500"
-                    : "bg-inset border border-line"
+                  wonStep === "advance" ? "bg-success" : "bg-inset"
                 }`}
               />
             </div>
@@ -817,47 +813,50 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
             {/* STEP 1: WON FIELDS */}
             {wonStep === "won" && (
               <form onSubmit={handleProceedToAdvance} className="space-y-4">
-                {/* Select Car from In-Stock vehicles */}
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-ink-muted">
-                    Select Purchased Car <span className="text-danger">*</span>
+                <div className="space-y-1.5">
+                  <label className="block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                    Select purchased car <span className="text-danger">*</span>
                   </label>
                   {isCarsLoading ? (
-                    <div className="py-2 text-xs text-ink-subtle flex items-center gap-2">
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      Loading available vehicles…
+                    <div className="flex items-center gap-2 py-2 text-xs text-ink-muted">
+                      <Loader2 className="size-3.5 animate-spin text-accent" />
+                      <span>Loading available vehicles…</span>
                     </div>
                   ) : !inStockCars?.data || inStockCars.data.length === 0 ? (
-                    <p className="text-xs text-amber-500 font-medium py-1">
+                    <p className="py-1 text-xs font-medium text-warning">
                       No in-stock vehicles available to link.
                     </p>
                   ) : (
                     <CustomSelect
                       options={inStockCars.data.map((car) => {
-                        const priceNum = Number(car.selling_price || car.landing_price || 0);
-                        const askingPriceStr = priceNum > 0 ? `₹${formatIndianNumber(priceNum)}` : "Price on Request";
+                        const priceNum = Number(
+                          car.selling_price || car.landing_price || 0
+                        );
+                        const askingPriceStr =
+                          priceNum > 0
+                            ? `₹${formatIndianNumber(priceNum)}`
+                            : "Price on request";
                         return {
                           value: car.id,
                           label: `${car.year} ${car.make} ${car.model}`,
-                          description: `Reg: ${car.reg_number || "NO-REG"} • Asking: ${askingPriceStr}`,
-                          icon: <Car className="h-3.5 w-3.5" />,
+                          description: `Reg: ${car.reg_number || "NO-REG"} · Asking: ${askingPriceStr}`,
+                          icon: <Car className="size-3.5" />,
                         };
                       })}
                       value={selectedCarId}
                       onChange={(val) => setSelectedCarId(val)}
-                      placeholder="-- Pick an in-stock car --"
-                      searchPlaceholder="Search by car name, reg no, or price..."
-                      icon={<Car className="h-4 w-4" />}
+                      placeholder="Pick an in-stock car"
+                      searchPlaceholder="Search by car name, reg no, or price…"
+                      icon={<Car className="size-4" />}
                       className="w-full"
-                      buttonClassName="w-full min-h-[44px] bg-inset border border-line text-xs font-semibold text-ink rounded-xl hover:border-accent transition-all px-3"
+                      buttonClassName="w-full min-h-[42px] bg-canvas border border-line text-xs font-semibold text-ink rounded-xl hover:border-ink/30 transition-all px-3"
                     />
                   )}
                 </div>
 
-                {/* Agreed Final Deal Price */}
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-ink-muted">
-                    Agreed Deal Price (₹) <span className="text-danger">*</span>
+                <div className="space-y-1.5">
+                  <label className="block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                    Agreed deal price (₹) <span className="text-danger">*</span>
                   </label>
                   <input
                     type="number"
@@ -865,42 +864,43 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
                     value={wonPrice}
                     onChange={(e) => setWonPrice(e.target.value)}
                     placeholder="e.g. 750000"
-                    className="w-full rounded-xl border border-line bg-inset p-3 text-xs text-ink focus:border-accent focus:outline-none font-mono"
+                    className="h-10 w-full rounded-xl border border-line bg-canvas px-3.5 font-mono text-xs font-semibold text-ink tabular-nums focus:border-ink/30 focus:outline-none"
                   />
                   {wonPrice && Number(wonPrice) < 3000 && (
-                    <p className="text-[11px] text-danger font-medium pt-0.5">
+                    <p className="pt-0.5 text-[11px] font-medium text-danger">
                       Agreed deal price must be at least ₹3,000
                     </p>
                   )}
-                  {wonPrice && Number(wonPrice) >= 3000 && numberToWordsRupees(wonPrice) && (
-                    <p className="text-[11px] text-ink-subtle italic font-sans pt-0.5">
-                      &ldquo;{numberToWordsRupees(wonPrice)}&rdquo;
-                    </p>
-                  )}
+                  {wonPrice &&
+                    Number(wonPrice) >= 3000 &&
+                    numberToWordsRupees(wonPrice) && (
+                      <p className="pt-0.5 text-[11px] italic text-ink-muted">
+                        &ldquo;{numberToWordsRupees(wonPrice)}&rdquo;
+                      </p>
+                    )}
                 </div>
 
-                {/* Optional Notes */}
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-ink-muted">
-                    Closing Notes (Optional)
+                <div className="space-y-1.5">
+                  <label className="block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                    Closing notes (optional)
                   </label>
                   <textarea
                     rows={2}
                     value={wonNotes}
                     onChange={(e) => setWonNotes(e.target.value)}
-                    placeholder="e.g. Customer agreed on cash payment, token today..."
-                    className="w-full rounded-xl border border-line bg-inset p-3 text-xs text-ink focus:border-accent focus:outline-none"
+                    placeholder="e.g. Customer agreed on cash payment, token today…"
+                    className="w-full resize-none rounded-xl border border-line bg-canvas p-3 text-xs text-ink focus:border-ink/30 focus:outline-none"
                   />
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-line">
+                <div className="flex items-center justify-end gap-2.5 border-t border-line pt-4">
                   <button
                     type="button"
                     onClick={() => {
                       setIsWonOpen(false);
                       setWonStep("won");
                     }}
-                    className="rounded-xl border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink hover:bg-hover transition-colors cursor-pointer"
+                    className="cursor-pointer rounded-full border border-line bg-card px-4 py-2 text-xs font-semibold text-ink-muted transition-colors hover:bg-inset hover:text-ink"
                   >
                     Cancel
                   </button>
@@ -909,10 +909,10 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
                     disabled={
                       !selectedCarId || !wonPrice || Number(wonPrice) < 3000
                     }
-                    className="flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 px-4 py-2 text-xs font-bold text-white shadow-xs hover:shadow transition-all disabled:opacity-50 cursor-pointer"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-cta px-4 py-2 text-xs font-semibold text-cta-ink shadow-bento transition-all hover:bg-cta-hover disabled:opacity-50"
                   >
-                    <span>Proceed to Prebooking</span>
-                    <ChevronRight className="h-4 w-4" />
+                    <span>Proceed to prebooking</span>
+                    <ChevronRight className="size-3.5" />
                   </button>
                 </div>
               </form>
@@ -924,65 +924,64 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
                 onSubmit={handleSubmitAdvance(onSubmitAdvance)}
                 className="space-y-4"
               >
-                {/* Read-only Summary Box */}
-                <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3.5 space-y-2 text-xs">
-                  <div className="flex items-center justify-between font-bold text-emerald-600 dark:text-emerald-400">
-                    <span className="flex items-center gap-1">
-                      <FileText className="h-3.5 w-3.5" />
-                      Agreement Summary
+                {/* Agreement Summary */}
+                <div className="space-y-2.5 rounded-xl border border-success/25 bg-success-light p-3.5 text-xs">
+                  <div className="flex items-center justify-between font-bold text-success">
+                    <span className="flex items-center gap-1.5">
+                      <FileText className="size-3.5" />
+                      <span>Agreement summary</span>
                     </span>
                     <button
                       type="button"
                       onClick={() => setWonStep("won")}
-                      className="text-[11px] underline text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 cursor-pointer font-semibold"
+                      className="cursor-pointer text-[11px] font-semibold underline hover:opacity-80"
                     >
-                      Edit Step 1
+                      Edit step 1
                     </button>
                   </div>
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-ink text-[11px] pt-1 border-t border-emerald-500/10">
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-success/15 pt-2 text-[11px] text-ink">
                     <div>
-                      <span className="text-ink-subtle block text-[10px] uppercase font-semibold">
-                        Buyer Name
+                      <span className="block font-mono text-[9px] uppercase tracking-[0.12em] text-ink-subtle">
+                        Buyer
                       </span>
-                      <span className="font-bold">
+                      <span className="font-semibold">
                         {lead.customer?.name || "Customer"}
                       </span>
                     </div>
                     <div>
-                      <span className="text-ink-subtle block text-[10px] uppercase font-semibold">
-                        Showroom / Seller
+                      <span className="block font-mono text-[9px] uppercase tracking-[0.12em] text-ink-subtle">
+                        Showroom
                       </span>
-                      <span className="font-bold">{showroomName}</span>
+                      <span className="font-semibold">{showroomName}</span>
                     </div>
                     <div>
-                      <span className="text-ink-subtle block text-[10px] uppercase font-semibold">
-                        Selected Vehicle
+                      <span className="block font-mono text-[9px] uppercase tracking-[0.12em] text-ink-subtle">
+                        Vehicle
                       </span>
-                      <span className="font-bold truncate block">
+                      <span className="block truncate font-semibold">
                         {selectedCarLabel}
                       </span>
                     </div>
                     <div>
-                      <span className="text-ink-subtle block text-[10px] uppercase font-semibold">
-                        Agreed Price
+                      <span className="block font-mono text-[9px] uppercase tracking-[0.12em] text-ink-subtle">
+                        Agreed price
                       </span>
-                      <span className="font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                      <span className="font-mono font-bold text-success tabular-nums">
                         {formatCurrency(wonPrice)}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                {/* Advance Amount Received */}
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-ink-muted flex items-center justify-between">
+                {/* Advance Amount */}
+                <div className="space-y-1.5">
+                  <label className="flex items-center justify-between font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
                     <span>
-                      Advance Amount Received (₹){" "}
-                      <span className="text-danger">*</span>
+                      Advance received (₹) <span className="text-danger">*</span>
                     </span>
                     {calculatedBalance !== null && (
-                      <span className="text-[11px] font-mono font-bold text-accent">
-                        Balance Due: {formatCurrency(String(calculatedBalance))}
+                      <span className="font-mono text-[11px] font-bold normal-case text-accent tabular-nums">
+                        Balance: {formatCurrency(String(calculatedBalance))}
                       </span>
                     )}
                   </label>
@@ -990,29 +989,33 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
                     type="number"
                     placeholder="e.g. 25000"
                     {...registerAdvance("advance_amount")}
-                    className="w-full rounded-xl border border-line bg-inset p-3 text-xs text-ink focus:border-accent focus:outline-none font-mono"
+                    className="h-10 w-full rounded-xl border border-line bg-canvas px-3.5 font-mono text-xs font-semibold text-ink tabular-nums focus:border-ink/30 focus:outline-none"
                   />
                   {advanceErrors.advance_amount && (
-                    <p className="text-[11px] text-danger font-medium">
+                    <p className="text-[11px] font-medium text-danger">
                       {advanceErrors.advance_amount.message}
                     </p>
                   )}
-                  {!advanceErrors.advance_amount && watchAdvanceAmount && wonPrice && Number(watchAdvanceAmount) > Number(wonPrice) && (
-                    <p className="text-[11px] text-danger font-medium">
-                      Advance amount cannot exceed agreed deal price ({formatCurrency(wonPrice)})
-                    </p>
-                  )}
+                  {!advanceErrors.advance_amount &&
+                    watchAdvanceAmount &&
+                    wonPrice &&
+                    Number(watchAdvanceAmount) > Number(wonPrice) && (
+                      <p className="text-[11px] font-medium text-danger">
+                        Advance amount cannot exceed agreed deal price (
+                        {formatCurrency(wonPrice)})
+                      </p>
+                    )}
                   {amountInWords && (
-                    <p className="text-[11px] text-ink-subtle italic font-sans pt-0.5">
+                    <p className="pt-0.5 text-[11px] italic text-ink-muted">
                       &ldquo;{amountInWords}&rdquo;
                     </p>
                   )}
                 </div>
 
                 {/* Payment Method */}
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-ink-muted">
-                    Payment Method <span className="text-danger">*</span>
+                <div className="space-y-1.5">
+                  <label className="block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                    Payment method <span className="text-danger">*</span>
                   </label>
                   <CustomSelect
                     options={PAYMENT_METHOD_OPTIONS}
@@ -1022,24 +1025,24 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
                         shouldValidate: true,
                       })
                     }
-                    placeholder="Select method..."
+                    placeholder="Select method"
                     className="w-full"
-                    buttonClassName="w-full min-h-[44px] bg-inset border border-line text-xs font-semibold text-ink rounded-xl hover:border-accent transition-all px-3"
+                    buttonClassName="w-full min-h-[42px] bg-canvas border border-line text-xs font-semibold text-ink rounded-xl hover:border-ink/30 transition-all px-3"
                   />
                   {advanceErrors.advance_method && (
-                    <p className="text-[11px] text-danger font-medium">
+                    <p className="text-[11px] font-medium text-danger">
                       {advanceErrors.advance_method.message}
                     </p>
                   )}
                 </div>
 
-                {/* Receipt / Reference Number (Rt No.) */}
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-ink-muted flex items-center justify-between">
-                    <span>Receipt / Reference No. (Rt No.)</span>
+                {/* Reference Number */}
+                <div className="space-y-1.5">
+                  <label className="flex items-center justify-between font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                    <span>Receipt / ref no.</span>
                     {watchMethod !== "cash" && (
-                      <span className="text-[10px] text-amber-500 font-medium">
-                        (Cheque / UTR / Txn ID recommended)
+                      <span className="font-sans text-[10px] font-medium normal-case text-warning">
+                        UTR / Cheque / Txn ID recommended
                       </span>
                     )}
                   </label>
@@ -1051,75 +1054,74 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
                         : "e.g. UTR123456789 / CHQ-00123"
                     }
                     {...registerAdvance("advance_reference")}
-                    className="w-full rounded-xl border border-line bg-inset p-3 text-xs text-ink focus:border-accent focus:outline-none font-mono"
+                    className="h-10 w-full rounded-xl border border-line bg-canvas px-3.5 font-mono text-xs text-ink focus:border-ink/30 focus:outline-none"
                   />
                   {advanceErrors.advance_reference && (
-                    <p className="text-[11px] text-danger font-medium">
+                    <p className="text-[11px] font-medium text-danger">
                       {advanceErrors.advance_reference.message}
                     </p>
                   )}
                 </div>
 
-                {/* Date & Balance Due Days Row */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <label className="text-xs font-medium text-ink-muted">
-                      Receipt Date (dtd)
+                {/* Date & Deadline */}
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <label className="block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                      Receipt date
                     </label>
                     <input
                       type="date"
                       {...registerAdvance("advance_receipt_date")}
-                      className="w-full rounded-xl border border-line bg-inset p-3 text-xs text-ink focus:border-accent focus:outline-none font-mono"
+                      className="h-10 w-full rounded-xl border border-line bg-canvas px-3 font-mono text-xs text-ink focus:border-ink/30 focus:outline-none"
                     />
                     {advanceErrors.advance_receipt_date && (
-                      <p className="text-[11px] text-danger font-medium">
+                      <p className="text-[11px] font-medium text-danger">
                         {advanceErrors.advance_receipt_date.message}
                       </p>
                     )}
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-xs font-medium text-ink-muted">
-                      Balance Deadline (Days)
+                  <div className="space-y-1.5">
+                    <label className="block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                      Balance deadline (days)
                     </label>
                     <input
                       type="number"
                       placeholder="e.g. 10"
                       {...registerAdvance("balance_due_days")}
-                      className="w-full rounded-xl border border-line bg-inset p-3 text-xs text-ink focus:border-accent focus:outline-none font-mono"
+                      className="h-10 w-full rounded-xl border border-line bg-canvas px-3 font-mono text-xs text-ink tabular-nums focus:border-ink/30 focus:outline-none"
                     />
                     {advanceErrors.balance_due_days && (
-                      <p className="text-[11px] text-danger font-medium">
+                      <p className="text-[11px] font-medium text-danger">
                         {advanceErrors.balance_due_days.message}
                       </p>
                     )}
                   </div>
                 </div>
 
-                {/* Step 2 Action Buttons */}
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-line">
+                <div className="flex items-center justify-between gap-2.5 border-t border-line pt-4">
                   <button
                     type="button"
                     onClick={() => setWonStep("won")}
                     disabled={createBookingMutation.isPending}
-                    className="flex items-center gap-1 rounded-xl border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink hover:bg-hover transition-colors cursor-pointer disabled:opacity-50"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-line bg-card px-4 py-2 text-xs font-semibold text-ink-muted transition-colors hover:bg-inset hover:text-ink disabled:opacity-50"
                   >
-                    <ChevronLeft className="h-4 w-4" />
+                    <ChevronLeft className="size-3.5" />
                     <span>Back</span>
                   </button>
 
                   <button
                     type="submit"
                     disabled={createBookingMutation.isPending}
-                    className="flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:shadow transition-all disabled:opacity-50 cursor-pointer"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-cta px-5 py-2 text-xs font-semibold text-cta-ink shadow-bento transition-all hover:bg-cta-hover disabled:opacity-50"
                   >
                     {createBookingMutation.isPending ? (
                       <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        <span>Creating Prebooking…</span>
+                        <Loader2 className="size-3.5 animate-spin" />
+                        <span>Creating prebooking…</span>
                       </>
                     ) : (
-                      <span>Create Agreement</span>
+                      <span>Create agreement</span>
                     )}
                   </button>
                 </div>
@@ -1131,26 +1133,30 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
 
       {/* Modal 2: Mark as Lost */}
       {isLostOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 pointer-events-auto">
-          <div className="w-full max-w-md rounded-2xl border border-line bg-card p-5 shadow-xl space-y-4 font-sans pointer-events-auto">
-            <div className="flex items-center justify-between border-b border-line pb-3">
-              <h4 className="text-sm font-bold text-ink flex items-center gap-2">
-                <XCircle className="h-4 w-4 text-red-500" />
-                Mark Lead as Lost
-              </h4>
+        <div className="pointer-events-auto fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+          <div className="pointer-events-auto w-full max-w-md space-y-4 rounded-2xl border border-line bg-elevated p-5 font-sans shadow-float">
+            <div className="flex items-center justify-between border-b border-line pb-3.5">
+              <div className="flex items-center gap-2.5">
+                <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-danger-light text-danger">
+                  <XCircle className="size-4" strokeWidth={2.25} />
+                </span>
+                <h4 className="font-heading text-base font-extrabold tracking-tight text-ink">
+                  Mark lead as lost
+                </h4>
+              </div>
               <button
                 type="button"
                 onClick={() => setIsLostOpen(false)}
-                className="text-ink-subtle hover:text-ink transition-colors p-1 cursor-pointer"
+                className="flex size-8 cursor-pointer items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-inset hover:text-ink"
               >
-                <X className="h-4 w-4" />
+                <X className="size-4" />
               </button>
             </div>
 
             <form onSubmit={handleLostSubmit} className="space-y-4">
               <div className="space-y-2">
-                <label className="text-xs font-semibold text-ink">
-                  Reason for Loss <span className="text-danger">*</span>
+                <label className="block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                  Reason for loss <span className="text-danger">*</span>
                 </label>
 
                 <div className="grid grid-cols-2 gap-2">
@@ -1164,18 +1170,18 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
                         key={reason}
                         type="button"
                         onClick={() => setSelectedReasonOption(reason)}
-                        className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                        className={`flex cursor-pointer items-center gap-2 rounded-xl border p-2.5 text-left transition-all ${
                           isSelected
-                            ? "bg-red-500/10 border-red-500/50 text-ink ring-1 ring-red-500/30 shadow-xs"
-                            : "bg-inset/40 border-line/60 text-ink-muted hover:border-line hover:text-ink hover:bg-inset"
+                            ? "border-danger/40 bg-danger-light text-ink"
+                            : "border-line bg-canvas text-ink-muted hover:border-ink/25 hover:text-ink"
                         }`}
                       >
-                        <div
-                          className={`flex h-7 w-7 items-center justify-center rounded-lg ${config.colorBg} ${config.colorText} shrink-0`}
-                        >
-                          <Icon className="h-3.5 w-3.5" />
-                        </div>
-                        <span className="text-xs font-medium leading-tight truncate">
+                        <Icon
+                          className={`size-3.5 shrink-0 ${
+                            isSelected ? "text-danger" : "text-ink-subtle"
+                          }`}
+                        />
+                        <span className="truncate text-xs font-medium leading-tight">
                           {reason}
                         </span>
                       </button>
@@ -1185,51 +1191,51 @@ export function LeadStageControl({ lead }: LeadStageControlProps) {
               </div>
 
               {selectedReasonOption === "Other" && (
-                <div className="space-y-1 animate-in fade-in duration-200">
-                  <label className="text-xs font-medium text-ink-muted">
-                    Specify Reason <span className="text-danger">*</span>
+                <div className="space-y-1.5">
+                  <label className="block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                    Specify reason <span className="text-danger">*</span>
                   </label>
                   <input
                     type="text"
                     required
                     value={customReason}
                     onChange={(e) => setCustomReason(e.target.value)}
-                    placeholder="Enter reason..."
-                    className="w-full rounded-xl border border-line bg-inset p-3 text-xs text-ink focus:border-accent focus:outline-none"
+                    placeholder="Enter reason…"
+                    className="h-10 w-full rounded-xl border border-line bg-canvas px-3 text-xs text-ink focus:border-ink/30 focus:outline-none"
                   />
                 </div>
               )}
 
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-ink-muted">
-                  Additional Notes (Optional)
+              <div className="space-y-1.5">
+                <label className="block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                  Additional notes (optional)
                 </label>
                 <textarea
                   rows={2}
                   value={lostNotes}
                   onChange={(e) => setLostNotes(e.target.value)}
-                  placeholder="e.g. Customer decided to buy new car instead..."
-                  className="w-full rounded-xl border border-line bg-inset p-3 text-xs text-ink focus:border-accent focus:outline-none"
+                  placeholder="e.g. Customer decided to buy a new car instead…"
+                  className="w-full resize-none rounded-xl border border-line bg-canvas p-3 text-xs text-ink focus:border-ink/30 focus:outline-none"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2">
+              <div className="flex items-center justify-end gap-2.5 border-t border-line pt-4">
                 <button
                   type="button"
                   onClick={() => setIsLostOpen(false)}
-                  className="rounded-lg border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-ink hover:bg-hover transition-colors cursor-pointer"
+                  className="cursor-pointer rounded-full border border-line bg-card px-4 py-2 text-xs font-semibold text-ink-muted transition-colors hover:bg-inset hover:text-ink"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={changeStageMutation.isPending}
-                  className="flex items-center gap-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 active:bg-rose-800 px-4 py-2 text-xs font-bold text-white shadow-xs hover:shadow transition-all disabled:opacity-50 cursor-pointer"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-danger px-4 py-2 text-xs font-semibold text-inverse transition-opacity hover:opacity-90 disabled:opacity-50"
                 >
                   {changeStageMutation.isPending && (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                   )}
-                  <span>Confirm Lost</span>
+                  <span>Confirm lost</span>
                 </button>
               </div>
             </form>

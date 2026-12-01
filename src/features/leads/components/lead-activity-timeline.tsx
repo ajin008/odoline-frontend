@@ -37,46 +37,46 @@ const TYPE_CONFIG: Record<
   }
 > = {
   call: {
-    label: "Phone Call",
+    label: "Phone call",
     imageSrc: "/icons/phonecall-icon.png",
-    iconBg: "bg-blue-500/10 border-blue-500/20",
-    textClass: "text-blue-500",
+    iconBg: "bg-accent-light border-accent/20",
+    textClass: "text-ink",
   },
   whatsapp: {
     label: "WhatsApp",
     imageSrc: "/icons/whatsappIcon.png",
-    iconBg: "bg-emerald-500/10 border-emerald-500/20",
-    textClass: "text-emerald-500",
+    iconBg: "bg-success-light border-success/20",
+    textClass: "text-success",
   },
   visit: {
-    label: "Showroom Visit",
+    label: "Showroom visit",
     imageSrc: "/icons/location-visit.png",
-    iconBg: "bg-purple-500/10 border-purple-500/20",
-    textClass: "text-purple-500",
+    iconBg: "bg-accent-light border-accent/20",
+    textClass: "text-accent",
   },
   note: {
-    label: "Note Added",
+    label: "Note added",
     imageSrc: "/icons/Note-icon.png",
-    iconBg: "bg-amber-500/10 border-amber-500/20",
-    textClass: "text-amber-500",
+    iconBg: "bg-warning-light border-warning/20",
+    textClass: "text-warning",
   },
   stage_change: {
-    label: "Stage Changed",
+    label: "Stage changed",
     icon: TrendingUp,
-    iconBg: "bg-accent/10 text-accent border-accent/20",
+    iconBg: "bg-accent-light text-accent border-accent/20",
     textClass: "text-accent",
   },
   priority_change: {
-    label: "Priority Updated",
+    label: "Priority updated",
     icon: Flame,
-    iconBg: "bg-red-500/10 text-red-500 border-red-500/20",
-    textClass: "text-red-500",
+    iconBg: "bg-danger-light text-danger border-danger/20",
+    textClass: "text-danger",
   },
   reassigned: {
-    label: "Lead Reassigned",
+    label: "Lead reassigned",
     icon: UserCheck,
-    iconBg: "bg-indigo-500/10 text-indigo-500 border-indigo-500/20",
-    textClass: "text-indigo-500",
+    iconBg: "bg-accent-light text-accent border-accent/20",
+    textClass: "text-accent",
   },
 };
 
@@ -92,6 +92,7 @@ export function LeadActivityTimeline({
   customerPhone,
   readOnly = false,
 }: LeadActivityTimelineProps) {
+  const [nowMs] = useState(() => Date.now());
   const { data: activities, isLoading, isError } = useLeadActivities(leadId);
   const logActivityMutation = useLogActivity(leadId);
 
@@ -142,59 +143,57 @@ export function LeadActivityTimeline({
     );
   };
 
-  // Calculate days since last contact (call, whatsapp, or visit)
   const lastContactActivity = activities?.find((a) =>
     ["call", "whatsapp", "visit"].includes(a.type)
   );
 
-  let lastContactLabel = "No activity recorded yet";
+  let lastContactLabel = "No contact logged yet";
   if (lastContactActivity) {
-    const diffMs =
-      new Date().getTime() - new Date(lastContactActivity.created_at).getTime();
-    const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    const diffMs = nowMs - new Date(lastContactActivity.created_at).getTime();
+    const days = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
     if (days === 0) {
       lastContactLabel = "Last contact: Today";
     } else if (days === 1) {
       lastContactLabel = "Last contact: Yesterday";
     } else {
-      lastContactLabel = `Last contact: ${days} days ago`;
+      lastContactLabel = `Last contact: ${days}d ago`;
     }
   }
 
   return (
-    <div className="rounded-xl border border-line bg-card p-5 space-y-4 font-sans select-none">
-      {/* Title & Last Contact Header - Responsive flex layout */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line/60 pb-3">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted flex items-center gap-2">
-          <History className="h-4 w-4 text-accent shrink-0" />
-          <span>Activity Log &amp; Timeline</span>
+    <section className="space-y-4 rounded-2xl border border-line bg-canvas p-5 font-sans select-none">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3.5">
+        <h3 className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+          <History className="size-3.5 shrink-0 text-ink-muted" />
+          <span>Activity &amp; timeline</span>
         </h3>
 
-        <span className="inline-flex items-center gap-1.5 rounded-lg bg-inset border border-line px-2.5 py-1 text-[11px] font-medium text-ink-subtle shrink-0 self-start sm:self-auto">
-          <Clock className="h-3 w-3 text-accent shrink-0" />
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1 text-[11px] font-medium text-ink-muted">
+          <Clock className="size-3 shrink-0 text-ink-subtle" />
           <span>{lastContactLabel}</span>
         </span>
       </div>
 
-      {/* Quick Fast-Log Actions Bar - 2x2 Grid for Sidebar & All Screen Widths */}
+      {/* Quick Log Actions */}
       {!readOnly && (
-        <div className="space-y-1.5">
-          <span className="text-[11px] font-medium text-ink-subtle uppercase tracking-wider">
-            Quick Actions
+        <div className="space-y-2">
+          <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+            Quick log
           </span>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={handleCall}
               disabled={logActivityMutation.isPending}
-              className="flex items-center justify-center gap-2 rounded-lg border border-blue-500/30 bg-blue-500/10 px-2.5 py-2 text-xs font-semibold text-blue-500 hover:bg-blue-500/20 transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer shadow-xs min-w-0"
+              className="flex min-w-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-card px-3 py-2.5 text-xs font-semibold text-ink transition-all hover:border-ink/25 hover:bg-inset active:scale-[0.98] disabled:opacity-50"
             >
               <Image
                 src="/icons/phonecall-icon.png"
                 alt="Phone Call"
-                width={16}
-                height={16}
-                className="h-4 w-4 object-contain shrink-0"
+                width={15}
+                height={15}
+                className="size-3.5 shrink-0 object-contain"
               />
               <span className="truncate">Call</span>
             </button>
@@ -203,14 +202,14 @@ export function LeadActivityTimeline({
               type="button"
               onClick={handleWhatsApp}
               disabled={logActivityMutation.isPending}
-              className="flex items-center justify-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-2 text-xs font-semibold text-emerald-500 hover:bg-emerald-500/20 transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer shadow-xs min-w-0"
+              className="flex min-w-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-card px-3 py-2.5 text-xs font-semibold text-ink transition-all hover:border-ink/25 hover:bg-inset active:scale-[0.98] disabled:opacity-50"
             >
               <Image
                 src="/icons/whatsappIcon.png"
                 alt="WhatsApp"
-                width={16}
-                height={16}
-                className="h-4 w-4 object-contain shrink-0"
+                width={15}
+                height={15}
+                className="size-3.5 shrink-0 object-contain"
               />
               <span className="truncate">WhatsApp</span>
             </button>
@@ -219,14 +218,14 @@ export function LeadActivityTimeline({
               type="button"
               onClick={() => handleOpenNoteModal("visit")}
               disabled={logActivityMutation.isPending}
-              className="flex items-center justify-center gap-2 rounded-lg border border-purple-500/30 bg-purple-500/10 px-2.5 py-2 text-xs font-semibold text-purple-500 hover:bg-purple-500/20 transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer shadow-xs min-w-0"
+              className="flex min-w-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-card px-3 py-2.5 text-xs font-semibold text-ink transition-all hover:border-ink/25 hover:bg-inset active:scale-[0.98] disabled:opacity-50"
             >
               <Image
                 src="/icons/location-visit.png"
                 alt="Visit"
-                width={16}
-                height={16}
-                className="h-4 w-4 object-contain shrink-0"
+                width={15}
+                height={15}
+                className="size-3.5 shrink-0 object-contain"
               />
               <span className="truncate">Visit</span>
             </button>
@@ -235,14 +234,14 @@ export function LeadActivityTimeline({
               type="button"
               onClick={() => handleOpenNoteModal("note")}
               disabled={logActivityMutation.isPending}
-              className="flex items-center justify-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-2 text-xs font-semibold text-amber-500 hover:bg-amber-500/20 transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer shadow-xs min-w-0"
+              className="flex min-w-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-card px-3 py-2.5 text-xs font-semibold text-ink transition-all hover:border-ink/25 hover:bg-inset active:scale-[0.98] disabled:opacity-50"
             >
               <Image
                 src="/icons/Note-icon.png"
                 alt="Note"
-                width={16}
-                height={16}
-                className="h-4 w-4 object-contain shrink-0"
+                width={15}
+                height={15}
+                className="size-3.5 shrink-0 object-contain"
               />
               <span className="truncate">Note</span>
             </button>
@@ -250,22 +249,22 @@ export function LeadActivityTimeline({
         </div>
       )}
 
-      {/* Timeline List Section */}
+      {/* Timeline List */}
       {isLoading ? (
-        <div className="py-6 flex items-center justify-center gap-2 text-xs text-ink-subtle">
-          <Loader2 className="h-4 w-4 animate-spin text-accent" />
-          Loading activity timeline…
+        <div className="flex items-center justify-center gap-2 py-6 text-xs text-ink-muted">
+          <Loader2 className="size-4 animate-spin text-accent" />
+          <span>Loading timeline…</span>
         </div>
       ) : isError ? (
-        <p className="text-xs text-danger text-center py-4">
+        <p className="py-4 text-center text-xs text-danger">
           Could not load activity log.
         </p>
       ) : !activities || activities.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-line bg-inset/50 p-6 text-center text-xs text-ink-subtle">
-          No activity history yet. Use the buttons above to record a call, message, or note.
+        <div className="rounded-xl border border-dashed border-line bg-card p-6 text-center text-xs text-ink-muted">
+          No activity history yet. Use the quick log actions above to record a call, message, or note.
         </div>
       ) : (
-        <div className="relative border-l border-line/70 pl-4 space-y-4 my-2 ml-2">
+        <div className="relative my-2 ml-2.5 space-y-4 border-l border-line pl-5">
           {activities.map((item) => {
             const config = getTypeConfig(item.type);
             const Icon = config.icon;
@@ -278,43 +277,43 @@ export function LeadActivityTimeline({
             });
 
             return (
-              <div key={item.id} className="relative group">
-                {/* Timeline Dot Icon */}
+              <div key={item.id} className="relative">
+                {/* Timeline Dot */}
                 <div
-                  className={`absolute -left-6.75 top-0 flex h-6 w-6 items-center justify-center rounded-full border ${config.iconBg} bg-card overflow-hidden shrink-0 shadow-xs`}
+                  className={`absolute -left-[33px] top-0.5 flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-card ${config.iconBg}`}
                 >
                   {config.imageSrc ? (
                     <Image
                       src={config.imageSrc}
                       alt={config.label}
-                      width={16}
-                      height={16}
-                      className="h-3.5 w-3.5 object-contain shrink-0"
+                      width={14}
+                      height={14}
+                      className="size-3.5 shrink-0 object-contain"
                     />
                   ) : Icon ? (
-                    <Icon className="h-3 w-3 shrink-0" />
+                    <Icon className="size-3 shrink-0" />
                   ) : null}
                 </div>
 
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className={`font-semibold ${config.textClass}`}>
                       {config.label}
                     </span>
-                    <span className="text-[11px] text-ink-subtle">
+                    <span className="shrink-0 font-mono text-[10px] text-ink-subtle tabular-nums">
                       {dateStr}
                     </span>
                   </div>
 
                   {item.note && (
-                    <p className="text-xs text-ink bg-inset/60 rounded-lg p-2.5 border border-line/40 leading-relaxed">
+                    <p className="rounded-xl border border-line bg-card px-3 py-2 text-xs leading-relaxed text-ink">
                       {item.note}
                     </p>
                   )}
 
                   <p className="text-[11px] text-ink-subtle">
                     By{" "}
-                    <span className="font-medium text-ink">
+                    <span className="font-semibold text-ink-muted">
                       {item.performed_by?.name || "System"}
                     </span>
                   </p>
@@ -325,49 +324,49 @@ export function LeadActivityTimeline({
         </div>
       )}
 
-      {/* Inline Modal for Visit / Note */}
+      {/* Modal for Visit / Note */}
       {activeModalType && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 pointer-events-auto">
-          <div className="w-full max-w-sm rounded-xl border border-line bg-card p-5 shadow-xl space-y-4 pointer-events-auto">
+        <div className="pointer-events-auto fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="pointer-events-auto w-full max-w-sm space-y-4 rounded-2xl border border-line bg-elevated p-5 shadow-float">
             <div className="flex items-center justify-between border-b border-line pb-3">
-              <h4 className="text-sm font-bold text-ink flex items-center gap-2">
+              <h4 className="flex items-center gap-2 font-heading text-sm font-bold text-ink">
                 {activeModalType === "visit" ? (
                   <>
                     <Image
                       src="/icons/location-visit.png"
                       alt="Visit"
-                      width={20}
-                      height={20}
-                      className="h-5 w-5 object-contain shrink-0"
+                      width={18}
+                      height={18}
+                      className="size-4.5 shrink-0 object-contain"
                     />
-                    Log Showroom Visit
+                    <span>Log showroom visit</span>
                   </>
                 ) : (
                   <>
                     <Image
                       src="/icons/Note-icon.png"
                       alt="Note"
-                      width={20}
-                      height={20}
-                      className="h-5 w-5 object-contain shrink-0"
+                      width={18}
+                      height={18}
+                      className="size-4.5 shrink-0 object-contain"
                     />
-                    Add Activity Note
+                    <span>Add activity note</span>
                   </>
                 )}
               </h4>
               <button
                 type="button"
                 onClick={() => setActiveModalType(null)}
-                className="text-ink-subtle hover:text-ink transition-colors p-1 cursor-pointer"
+                className="cursor-pointer rounded-full p-1 text-ink-subtle transition-colors hover:bg-inset hover:text-ink"
               >
-                <X className="h-4 w-4" />
+                <X className="size-4" />
               </button>
             </div>
 
             <form onSubmit={handleSubmitNoteModal} className="space-y-4">
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-ink-muted">
-                  Note / Remarks (Optional)
+              <div className="space-y-1.5">
+                <label className="block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle">
+                  Notes / remarks (optional)
                 </label>
                 <textarea
                   rows={3}
@@ -375,10 +374,10 @@ export function LeadActivityTimeline({
                   onChange={(e) => setNoteInput(e.target.value)}
                   placeholder={
                     activeModalType === "visit"
-                      ? "e.g. Inspected Harrier, discussed exchange value..."
-                      : "e.g. Customer requested price quote over phone..."
+                      ? "e.g. Inspected Harrier, discussed exchange value…"
+                      : "e.g. Customer requested price quote over phone…"
                   }
-                  className="w-full rounded-lg border border-line bg-inset p-3 text-xs text-ink placeholder:text-ink-subtle/60 focus:border-accent focus:outline-none"
+                  className="w-full rounded-xl border border-line bg-canvas p-3 text-xs text-ink placeholder:text-ink-subtle focus:border-ink/30 focus:outline-none"
                 />
               </div>
 
@@ -386,7 +385,7 @@ export function LeadActivityTimeline({
                 <button
                   type="button"
                   onClick={() => setActiveModalType(null)}
-                  className="rounded-lg border border-line px-3.5 py-2 text-xs font-medium text-ink hover:bg-hover transition-colors cursor-pointer"
+                  className="cursor-pointer rounded-full border border-line bg-card px-4 py-2 text-xs font-semibold text-ink-muted transition-colors hover:bg-inset hover:text-ink"
                 >
                   Cancel
                 </button>
@@ -394,20 +393,20 @@ export function LeadActivityTimeline({
                 <button
                   type="submit"
                   disabled={logActivityMutation.isPending}
-                  className="flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-inverse shadow-xs hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-cta px-4 py-2 text-xs font-semibold text-cta-ink shadow-bento transition-all hover:bg-cta-hover disabled:opacity-50"
                 >
                   {logActivityMutation.isPending ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                   ) : (
-                    <Send className="h-3.5 w-3.5" />
+                    <Send className="size-3.5" />
                   )}
-                  <span>Save Activity</span>
+                  <span>Save activity</span>
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }

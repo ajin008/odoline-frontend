@@ -23,7 +23,7 @@ interface EditAgreementModalProps {
 function formatCurrency(amountStr: string | null | undefined): string {
   if (!amountStr) return "₹0";
   const num = Number(amountStr);
-  if (isNaN(num)) return amountStr;
+  if (Number.isNaN(num)) return amountStr;
   return `₹${num.toLocaleString("en-IN")}`;
 }
 
@@ -86,19 +86,25 @@ export function EditAgreementModal({
   const isPending = editAgreementMutation.isPending;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 pointer-events-auto overflow-y-auto">
-      <div className="w-full max-w-md my-8 rounded-2xl border border-line bg-card p-5 shadow-xl space-y-4 pointer-events-auto font-sans select-none animate-in fade-in duration-200">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-line pb-3">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent/10 text-accent">
-              <Edit3 className="h-4 w-4" />
-            </div>
+    <div
+      className="pointer-events-auto fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-xs"
+      onClick={() => !isPending && onClose()}
+    >
+      <div
+        className="pointer-events-auto my-8 w-full max-w-md space-y-4 rounded-2xl border border-line bg-elevated p-5 font-sans shadow-float select-none"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-line pb-3.5">
+          <div className="flex items-center gap-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-light text-accent">
+              <Edit3 className="size-4" strokeWidth={2.25} />
+            </span>
             <div>
-              <h4 className="text-sm font-bold text-ink">
-                Edit Agreement Details
+              <h4 className="font-heading text-base font-extrabold tracking-tight text-ink">
+                Edit agreement details
               </h4>
-              <span className="text-[11px] font-medium text-ink-subtle">
+              <span className="font-mono text-[11px] text-ink-muted">
                 Booking #{booking.booking_number}
               </span>
             </div>
@@ -108,99 +114,95 @@ export function EditAgreementModal({
             type="button"
             onClick={onClose}
             disabled={isPending}
-            className="text-ink-subtle hover:text-ink transition-colors p-1 cursor-pointer rounded-lg hover:bg-hover disabled:opacity-50"
+            className="flex size-8 cursor-pointer items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-inset hover:text-ink disabled:opacity-50"
+            aria-label="Close modal"
           >
-            <X className="h-4 w-4" />
+            <X className="size-4" />
           </button>
         </div>
 
-        {/* Read-only Ledger Notice Box */}
-        <div className="rounded-xl border border-line bg-inset/50 p-3.5 space-y-1.5 text-xs">
+        {/* Read-only Ledger Summary */}
+        <div className="space-y-2 rounded-xl border border-line bg-canvas p-3.5 text-xs">
           <div className="flex items-center justify-between font-medium text-ink">
             <span>
-              Advance Received:{" "}
-              <strong className="font-mono text-emerald-600 dark:text-emerald-400">
+              Advance paid:{" "}
+              <strong className="font-mono text-success tabular-nums">
                 {formatCurrency(booking.amount_paid)}
               </strong>
             </span>
-            <span className="text-[11px] text-ink-subtle font-mono">
+            <span className="font-mono text-[11px] text-ink-muted tabular-nums">
               Agreed: {formatCurrency(booking.agreed_price)}
             </span>
           </div>
-          <div className="flex items-start gap-1.5 text-[11px] text-ink-subtle leading-normal pt-1 border-t border-line/40">
-            <Info className="h-3.5 w-3.5 text-accent shrink-0 mt-0.5" />
+          <div className="flex items-start gap-1.5 border-t border-line pt-2 text-[11px] leading-relaxed text-ink-muted">
+            <Info className="mt-0.5 size-3.5 shrink-0 text-accent" />
             <span>
-              Advance payment amount &amp; method can&apos;t be edited (ledger
-              money).
+              Advance payment amount and method are locked in the ledger and cannot be edited here.
             </span>
           </div>
         </div>
 
-        {/* Edit Form */}
+        {/* Form */}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          {/* Advance Receipt Reference No. */}
-          <div className="space-y-1">
-            <label className="text-xs font-medium text-ink-muted">
-              Advance Receipt No. (Rt No.)
+          <div className="space-y-1.5">
+            <label className="block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+              Advance receipt no.
             </label>
             <input
               type="text"
-              placeholder="e.g. 62382372324234"
+              placeholder="e.g. RT-2026-0041"
               {...register("advance_receipt_no")}
               disabled={isPending}
-              className="w-full rounded-xl border border-line bg-inset p-3 text-xs text-ink focus:border-accent focus:outline-hidden font-mono"
+              className="h-10 w-full rounded-xl border border-line bg-canvas px-3.5 font-mono text-xs text-ink focus:border-ink/30 focus:outline-none"
             />
             {errors.advance_receipt_no && (
-              <p className="text-[11px] text-danger font-medium">
+              <p className="text-[11px] font-medium text-danger">
                 {errors.advance_receipt_no.message}
               </p>
             )}
           </div>
 
-          {/* Receipt Date (dtd) */}
-          <div className="space-y-1">
-            <label className="text-xs font-medium text-ink-muted">
-              Receipt Date (dtd)
+          <div className="space-y-1.5">
+            <label className="block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+              Receipt date
             </label>
             <input
               type="date"
               {...register("advance_receipt_date")}
               disabled={isPending}
-              className="w-full rounded-xl border border-line bg-inset p-3 text-xs text-ink focus:border-accent focus:outline-hidden font-mono"
+              className="h-10 w-full rounded-xl border border-line bg-canvas px-3.5 font-mono text-xs text-ink focus:border-ink/30 focus:outline-none"
             />
             {errors.advance_receipt_date && (
-              <p className="text-[11px] text-danger font-medium">
+              <p className="text-[11px] font-medium text-danger">
                 {errors.advance_receipt_date.message}
               </p>
             )}
           </div>
 
-          {/* Balance Deadline (Working Days) */}
-          <div className="space-y-1">
-            <label className="text-xs font-medium text-ink-muted">
-              Balance Deadline (Working Days)
+          <div className="space-y-1.5">
+            <label className="block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+              Balance deadline (working days)
             </label>
             <input
               type="number"
               placeholder="e.g. 20"
               {...register("balance_due_days")}
               disabled={isPending}
-              className="w-full rounded-xl border border-line bg-inset p-3 text-xs text-ink focus:border-accent focus:outline-hidden font-mono"
+              className="h-10 w-full rounded-xl border border-line bg-canvas px-3.5 font-mono text-xs text-ink tabular-nums focus:border-ink/30 focus:outline-none"
             />
             {errors.balance_due_days && (
-              <p className="text-[11px] text-danger font-medium">
+              <p className="text-[11px] font-medium text-danger">
                 {errors.balance_due_days.message}
               </p>
             )}
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-line">
+          <div className="flex items-center justify-end gap-2.5 border-t border-line pt-4">
             <button
               type="button"
               onClick={onClose}
               disabled={isPending}
-              className="rounded-xl border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink hover:bg-hover transition-colors cursor-pointer disabled:opacity-50"
+              className="cursor-pointer rounded-full border border-line bg-card px-4 py-2 text-xs font-semibold text-ink-muted transition-colors hover:bg-inset hover:text-ink disabled:opacity-50"
             >
               Cancel
             </button>
@@ -208,10 +210,10 @@ export function EditAgreementModal({
             <button
               type="submit"
               disabled={isPending}
-              className="flex items-center gap-1.5 rounded-xl bg-accent text-inverse px-4 py-2 text-xs font-bold shadow-xs hover:opacity-95 transition-opacity cursor-pointer disabled:opacity-50"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-cta px-5 py-2 text-xs font-semibold text-cta-ink shadow-bento transition-all hover:bg-cta-hover disabled:opacity-50"
             >
-              {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              <span>Save Details</span>
+              {isPending && <Loader2 className="size-3.5 animate-spin" />}
+              <span>Save details</span>
             </button>
           </div>
         </form>

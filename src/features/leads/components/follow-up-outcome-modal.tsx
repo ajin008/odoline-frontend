@@ -125,16 +125,11 @@ export function FollowUpOutcomeModal({
 
   const [outcomeChoice, setOutcomeChoice] = useState<OutcomeChoice>("reached");
   const [note, setNote] = useState("");
-
-  // Reschedule / Next Date State
   const [quickPick, setQuickPick] = useState<QuickPickChoice>("tomorrow");
   const [customDate, setCustomDate] = useState(getTodayISTDateString());
   const [customTime, setCustomTime] = useState("10:00");
-
-  // Mark Lost State
   const [selectedLostReason, setSelectedLostReason] = useState(LOST_REASONS[0]);
   const [customLostReason, setCustomLostReason] = useState("");
-
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -162,26 +157,25 @@ export function FollowUpOutcomeModal({
     const fuId = followUp.id;
 
     setIsSubmitting(true);
-
     let stageAutoAdvanced = false;
 
     try {
       if (outcomeChoice === "reached") {
-        // Choice A: Reached customer — set next follow-up
-        const chosenNextISO = getQuickPickISODate(quickPick, customDate, customTime);
+        const chosenNextISO = getQuickPickISODate(
+          quickPick,
+          customDate,
+          customTime
+        );
 
-        // 1. Mark current follow-up as DONE
         await leadApi.updateFollowUp(leadId, fuId, {
           status: "done",
           outcome_note: note.trim() || undefined,
         });
 
-        // 2. Schedule next follow-up
         await leadApi.scheduleFollowUp(leadId, {
           due_at: chosenNextISO,
         });
 
-        // 3. Log activity note (if provided)
         if (note.trim()) {
           await leadApi.logActivity(leadId, {
             type: "note",
@@ -189,9 +183,6 @@ export function FollowUpOutcomeModal({
           });
         }
 
-        // 4. Auto stage change (§8.8 Rule 1):
-        // ONLY IF lead's CURRENT stage === 'new', auto advance to 'contacted'.
-        // IF stage is anything else ('contacted', 'test_drive', 'discussion'), DO NOT change stage!
         let currentStage = followUp.lead?.stage;
         if (!currentStage) {
           try {
@@ -210,15 +201,16 @@ export function FollowUpOutcomeModal({
           stageAutoAdvanced = true;
         }
       } else if (outcomeChoice === "no_answer") {
-        // Choice B: No Answer — reschedule follow-up (NO stage change)
-        const chosenISO = getQuickPickISODate(quickPick, customDate, customTime);
+        const chosenISO = getQuickPickISODate(
+          quickPick,
+          customDate,
+          customTime
+        );
 
-        // 1. Update current follow-up due_at (keep status open)
         await leadApi.updateFollowUp(leadId, fuId, {
           due_at: chosenISO,
         });
 
-        // 2. Log activity call attempt
         const logNote = note.trim()
           ? `No answer: ${note.trim()}`
           : "No answer — rescheduled";
@@ -228,43 +220,38 @@ export function FollowUpOutcomeModal({
           note: logNote,
         });
       } else if (outcomeChoice === "lost") {
-        // Choice C (§8.8 Rule 2): Not Interested / Lost — Mark Lead Lost
         const finalReason =
           selectedLostReason === "Other"
             ? customLostReason.trim()
             : selectedLostReason;
 
         if (!finalReason) {
-          toast.error("Please specify reason for loss");
+          toast.error("Please specify a reason for loss");
           setIsSubmitting(false);
           return;
         }
 
-        // 1. Mark current follow-up as DONE
         await leadApi.updateFollowUp(leadId, fuId, {
           status: "done",
           outcome_note: note.trim() || undefined,
         });
 
-        // 2. Change stage to lost
         await leadApi.changeStage(leadId, {
           to_stage: "lost",
           lost_reason: finalReason,
           notes: note.trim() || undefined,
         });
       } else if (outcomeChoice === "cancelled") {
-        // Choice D: Cancel reminder (NO stage change)
         await leadApi.updateFollowUp(leadId, fuId, {
           status: "cancelled",
         });
       }
 
       const successMsg = stageAutoAdvanced
-        ? "Follow-up recorded & lead auto-advanced to Contacted!"
-        : "Follow-up result recorded successfully";
+        ? "Follow-up recorded & lead moved to Contacted"
+        : "Follow-up result recorded";
       toast.success(successMsg);
 
-      // Invalidate all required caches
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.followUps.all }),
         queryClient.invalidateQueries({
@@ -294,74 +281,82 @@ export function FollowUpOutcomeModal({
 
   return (
     <div
-      className="fixed inset-0 z-110 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 pointer-events-auto"
+      className="pointer-events-auto fixed inset-0 z-110 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-lg rounded-2xl bg-card border border-line shadow-2xl overflow-hidden font-sans max-h-[90vh] flex flex-col pointer-events-auto select-none"
+        className="pointer-events-auto relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-line bg-elevated font-sans shadow-float select-none"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-line px-5 py-4 bg-card shrink-0">
+        {/* Header */}
+        <div className="flex shrink-0 items-center justify-between border-b border-line px-5 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-inverse shrink-0">
-              <ClipboardCheck className="h-4.5 w-4.5 stroke-[2.5px]" />
-            </div>
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-light text-accent">
+              <ClipboardCheck className="size-4.5" strokeWidth={2.25} />
+            </span>
             <div>
-              <h3 className="text-base font-bold text-ink">
-                Record Follow-up Result
+              <h3 className="font-heading text-base font-extrabold tracking-tight text-ink">
+                Record follow-up result
               </h3>
-              <p className="text-xs text-ink-subtle flex items-center gap-1">
-                <User className="h-3 w-3" />
+              <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-muted">
+                <User className="size-3 text-ink-subtle" />
                 <span>{customerName}</span>
                 {customerPhone && (
-                  <span className="font-mono text-[11px]">
-                    ({customerPhone})
+                  <span className="font-mono text-[11px] text-ink-subtle tabular-nums">
+                    · {customerPhone}
                   </span>
                 )}
               </p>
             </div>
           </div>
+
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-subtle hover:bg-hover hover:text-ink transition-colors cursor-pointer"
+            className="flex size-8 cursor-pointer items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-inset hover:text-ink"
+            aria-label="Close modal"
           >
-            <X className="h-4 w-4" />
+            <X className="size-4" />
           </button>
         </div>
 
-        {/* Modal Form */}
+        {/* Form Body */}
         <form
           onSubmit={handleSubmit}
-          className="flex flex-col flex-1 overflow-hidden"
+          className="flex flex-1 flex-col overflow-hidden"
         >
-          <div className="p-5 space-y-4 overflow-y-auto max-h-[calc(90vh-130px)] touch-pan-y overscroll-contain">
-            {/* Step 1: Choice Selector Cards */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-ink uppercase tracking-wider">
-                What happened? (Select Outcome)
+          <div className="max-h-[calc(90vh-132px)] space-y-5 overflow-y-auto overscroll-contain p-5 touch-pan-y">
+            {/* Step 1: Outcome Selection */}
+            <div className="space-y-2">
+              <label className="block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+                What happened?
               </label>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {/* Reached */}
                 <button
                   type="button"
                   onClick={() => setOutcomeChoice("reached")}
-                  className={`flex items-start gap-2.5 p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                  className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-left transition-all ${
                     outcomeChoice === "reached"
-                      ? "bg-emerald-500/10 border-emerald-500/50 text-ink ring-1 ring-emerald-500/30 shadow-xs"
-                      : "bg-inset/40 border-line/60 text-ink-muted hover:border-line hover:text-ink hover:bg-inset"
+                      ? "border-success/40 bg-success-light text-ink"
+                      : "border-line bg-canvas text-ink-muted hover:border-ink/25 hover:text-ink"
                   }`}
                 >
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shrink-0">
-                    <CheckCircle2 className="h-4 w-4" />
-                  </div>
+                  <span
+                    className={`grid size-7 shrink-0 place-items-center rounded-lg ${
+                      outcomeChoice === "reached"
+                        ? "bg-success text-inverse"
+                        : "bg-success-light text-success"
+                    }`}
+                  >
+                    <CheckCircle2 className="size-4" />
+                  </span>
                   <div>
                     <p className="text-xs font-bold text-ink">
-                      Reached Customer
+                      Reached customer
                     </p>
-                    <p className="text-[10px] text-ink-subtle leading-tight mt-0.5">
+                    <p className="mt-0.5 text-[11px] leading-tight text-ink-muted">
                       Connected &amp; set next follow-up
                     </p>
                   </div>
@@ -371,43 +366,55 @@ export function FollowUpOutcomeModal({
                 <button
                   type="button"
                   onClick={() => setOutcomeChoice("no_answer")}
-                  className={`flex items-start gap-2.5 p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                  className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-left transition-all ${
                     outcomeChoice === "no_answer"
-                      ? "bg-amber-500/10 border-amber-500/50 text-ink ring-1 ring-amber-500/30 shadow-xs"
-                      : "bg-inset/40 border-line/60 text-ink-muted hover:border-line hover:text-ink hover:bg-inset"
+                      ? "border-warning/40 bg-warning-light text-ink"
+                      : "border-line bg-canvas text-ink-muted hover:border-ink/25 hover:text-ink"
                   }`}
                 >
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/15 text-amber-500 shrink-0">
-                    <PhoneOff className="h-4 w-4" />
-                  </div>
+                  <span
+                    className={`grid size-7 shrink-0 place-items-center rounded-lg ${
+                      outcomeChoice === "no_answer"
+                        ? "bg-warning text-inverse"
+                        : "bg-warning-light text-warning"
+                    }`}
+                  >
+                    <PhoneOff className="size-4" />
+                  </span>
                   <div>
                     <p className="text-xs font-bold text-ink">
-                      No Answer / Busy
+                      No answer / busy
                     </p>
-                    <p className="text-[10px] text-ink-subtle leading-tight mt-0.5">
+                    <p className="mt-0.5 text-[11px] leading-tight text-ink-muted">
                       Log attempt &amp; reschedule
                     </p>
                   </div>
                 </button>
 
-                {/* Mark Lost */}
+                {/* Lost */}
                 <button
                   type="button"
                   onClick={() => setOutcomeChoice("lost")}
-                  className={`flex items-start gap-2.5 p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                  className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-left transition-all ${
                     outcomeChoice === "lost"
-                      ? "bg-red-500/10 border-red-500/50 text-ink ring-1 ring-red-500/30 shadow-xs"
-                      : "bg-inset/40 border-line/60 text-ink-muted hover:border-line hover:text-ink hover:bg-inset"
+                      ? "border-danger/40 bg-danger-light text-ink"
+                      : "border-line bg-canvas text-ink-muted hover:border-ink/25 hover:text-ink"
                   }`}
                 >
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-red-500/15 text-red-500 shrink-0">
-                    <XCircle className="h-4 w-4" />
-                  </div>
+                  <span
+                    className={`grid size-7 shrink-0 place-items-center rounded-lg ${
+                      outcomeChoice === "lost"
+                        ? "bg-danger text-inverse"
+                        : "bg-danger-light text-danger"
+                    }`}
+                  >
+                    <XCircle className="size-4" />
+                  </span>
                   <div>
                     <p className="text-xs font-bold text-ink">
-                      Not Interested / Lost
+                      Not interested / lost
                     </p>
-                    <p className="text-[10px] text-ink-subtle leading-tight mt-0.5">
+                    <p className="mt-0.5 text-[11px] leading-tight text-ink-muted">
                       Close follow-up &amp; mark lost
                     </p>
                   </div>
@@ -417,20 +424,26 @@ export function FollowUpOutcomeModal({
                 <button
                   type="button"
                   onClick={() => setOutcomeChoice("cancelled")}
-                  className={`flex items-start gap-2.5 p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                  className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-left transition-all ${
                     outcomeChoice === "cancelled"
-                      ? "bg-slate-500/10 border-slate-500/50 text-ink ring-1 ring-slate-500/30 shadow-xs"
-                      : "bg-inset/40 border-line/60 text-ink-muted hover:border-line hover:text-ink hover:bg-inset"
+                      ? "border-ink/30 bg-inset text-ink"
+                      : "border-line bg-canvas text-ink-muted hover:border-ink/25 hover:text-ink"
                   }`}
                 >
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-500/15 text-slate-500 shrink-0">
-                    <Ban className="h-4 w-4" />
-                  </div>
+                  <span
+                    className={`grid size-7 shrink-0 place-items-center rounded-lg ${
+                      outcomeChoice === "cancelled"
+                        ? "bg-cta text-cta-ink"
+                        : "bg-inset text-ink-muted"
+                    }`}
+                  >
+                    <Ban className="size-4" />
+                  </span>
                   <div>
                     <p className="text-xs font-bold text-ink">
-                      Cancel Reminder
+                      Cancel reminder
                     </p>
-                    <p className="text-[10px] text-ink-subtle leading-tight mt-0.5">
+                    <p className="mt-0.5 text-[11px] leading-tight text-ink-muted">
                       No longer needed
                     </p>
                   </div>
@@ -438,47 +451,49 @@ export function FollowUpOutcomeModal({
               </div>
             </div>
 
-            {/* Dynamic Step 2 Fields based on selected choice */}
+            {/* Dynamic Step 2: Reached */}
             {outcomeChoice === "reached" && (
-              <div className="space-y-3 pt-2 border-t border-line/60 animate-in fade-in duration-200">
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-ink">
-                    Outcome / Conversation Note (Optional)
+              <div className="space-y-4 border-t border-line pt-4">
+                <div className="space-y-1.5">
+                  <label className="block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                    Conversation note (optional)
                   </label>
                   <textarea
                     rows={2}
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    placeholder="e.g. Customer interested in Skoda Slavia, asked to call back..."
-                    className="w-full rounded-xl border border-line bg-surface p-3 text-xs text-ink placeholder:text-ink-subtle/60 focus:border-accent focus:outline-none resize-none"
+                    placeholder="e.g. Customer interested in Skoda Slavia, asked to call back…"
+                    className="w-full resize-none rounded-xl border border-line bg-canvas p-3 text-xs text-ink placeholder:text-ink-subtle focus:border-ink/30 focus:outline-none"
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-xs font-semibold text-ink flex items-center justify-between">
-                    <span>Schedule Next Follow-up</span>
-                    <span className="text-[10px] text-accent font-normal">
-                      Default: 10:00 AM
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <label className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                      Schedule next follow-up
+                    </label>
+                    <span className="font-mono text-[10px] text-ink-subtle">
+                      Default 10:00 AM IST
                     </span>
-                  </label>
+                  </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                  <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                     {(
                       [
                         { id: "tomorrow", label: "Tomorrow" },
                         { id: "2days", label: "+2 Days" },
                         { id: "1week", label: "+1 Week" },
-                        { id: "custom", label: "Custom Date" },
+                        { id: "custom", label: "Custom" },
                       ] as const
                     ).map((p) => (
                       <button
                         key={p.id}
                         type="button"
                         onClick={() => setQuickPick(p.id)}
-                        className={`px-2.5 py-2 rounded-lg border text-xs font-semibold transition-all cursor-pointer text-center ${
+                        className={`cursor-pointer rounded-full border px-3 py-1.5 text-center text-xs font-semibold transition-all ${
                           quickPick === p.id
-                            ? "bg-accent/15 border-accent text-accent font-bold shadow-xs"
-                            : "bg-surface border-line text-ink-subtle hover:text-ink"
+                            ? "border-cta bg-cta text-cta-ink shadow-bento"
+                            : "border-line bg-canvas text-ink-muted hover:text-ink"
                         }`}
                       >
                         {p.label}
@@ -487,7 +502,7 @@ export function FollowUpOutcomeModal({
                   </div>
 
                   {quickPick === "custom" ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                    <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
                       <DatePicker
                         value={customDate}
                         onChange={(d) => setCustomDate(d)}
@@ -496,20 +511,24 @@ export function FollowUpOutcomeModal({
                       <input
                         type="time"
                         value={customTime}
-                        onChange={(e) => setCustomTime(e.target.value || "10:00")}
-                        className="w-full h-10 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink focus:border-accent focus:outline-none cursor-pointer font-mono"
+                        onChange={(e) =>
+                          setCustomTime(e.target.value || "10:00")
+                        }
+                        className="h-10 w-full cursor-pointer rounded-xl border border-line bg-canvas px-3 py-2 font-mono text-xs font-semibold text-ink focus:border-ink/30 focus:outline-none"
                       />
                     </div>
                   ) : (
-                    <div className="pt-1 flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-medium text-ink-subtle">
-                        Follow-up Time (IST):
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <span className="text-xs font-medium text-ink-muted">
+                        Follow-up time (IST)
                       </span>
                       <input
                         type="time"
                         value={customTime}
-                        onChange={(e) => setCustomTime(e.target.value || "10:00")}
-                        className="w-36 h-9 rounded-lg border border-line bg-surface px-3 py-1 text-xs font-semibold text-ink focus:border-accent focus:outline-none cursor-pointer font-mono"
+                        onChange={(e) =>
+                          setCustomTime(e.target.value || "10:00")
+                        }
+                        className="h-9 w-36 cursor-pointer rounded-xl border border-line bg-canvas px-3 py-1 font-mono text-xs font-semibold text-ink focus:border-ink/30 focus:outline-none"
                       />
                     </div>
                   )}
@@ -517,33 +536,36 @@ export function FollowUpOutcomeModal({
               </div>
             )}
 
+            {/* Dynamic Step 2: No Answer */}
             {outcomeChoice === "no_answer" && (
-              <div className="space-y-3 pt-2 border-t border-line/60 animate-in fade-in duration-200">
-                <div className="space-y-2">
-                  <label className="text-xs font-semibold text-ink flex items-center justify-between">
-                    <span>Reschedule Follow-up Date</span>
-                    <span className="text-[10px] text-amber-500 font-normal">
+              <div className="space-y-4 border-t border-line pt-4">
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <label className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                      Reschedule follow-up
+                    </label>
+                    <span className="text-[11px] font-medium text-warning">
                       Keeps reminder open
                     </span>
-                  </label>
+                  </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                  <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                     {(
                       [
                         { id: "tomorrow", label: "Tomorrow" },
                         { id: "2days", label: "+2 Days" },
                         { id: "1week", label: "+1 Week" },
-                        { id: "custom", label: "Custom Date" },
+                        { id: "custom", label: "Custom" },
                       ] as const
                     ).map((p) => (
                       <button
                         key={p.id}
                         type="button"
                         onClick={() => setQuickPick(p.id)}
-                        className={`px-2.5 py-2 rounded-lg border text-xs font-semibold transition-all cursor-pointer text-center ${
+                        className={`cursor-pointer rounded-full border px-3 py-1.5 text-center text-xs font-semibold transition-all ${
                           quickPick === p.id
-                            ? "bg-amber-500/15 border-amber-500 text-amber-500 font-bold shadow-xs"
-                            : "bg-surface border-line text-ink-subtle hover:text-ink"
+                            ? "border-cta bg-cta text-cta-ink shadow-bento"
+                            : "border-line bg-canvas text-ink-muted hover:text-ink"
                         }`}
                       >
                         {p.label}
@@ -552,7 +574,7 @@ export function FollowUpOutcomeModal({
                   </div>
 
                   {quickPick === "custom" ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                    <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
                       <DatePicker
                         value={customDate}
                         onChange={(d) => setCustomDate(d)}
@@ -561,45 +583,50 @@ export function FollowUpOutcomeModal({
                       <input
                         type="time"
                         value={customTime}
-                        onChange={(e) => setCustomTime(e.target.value || "10:00")}
-                        className="w-full h-10 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink focus:border-accent focus:outline-none cursor-pointer font-mono"
+                        onChange={(e) =>
+                          setCustomTime(e.target.value || "10:00")
+                        }
+                        className="h-10 w-full cursor-pointer rounded-xl border border-line bg-canvas px-3 py-2 font-mono text-xs font-semibold text-ink focus:border-ink/30 focus:outline-none"
                       />
                     </div>
                   ) : (
-                    <div className="pt-1 flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-medium text-ink-subtle">
-                        Follow-up Time (IST):
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <span className="text-xs font-medium text-ink-muted">
+                        Follow-up time (IST)
                       </span>
                       <input
                         type="time"
                         value={customTime}
-                        onChange={(e) => setCustomTime(e.target.value || "10:00")}
-                        className="w-36 h-9 rounded-lg border border-line bg-surface px-3 py-1 text-xs font-semibold text-ink focus:border-accent focus:outline-none cursor-pointer font-mono"
+                        onChange={(e) =>
+                          setCustomTime(e.target.value || "10:00")
+                        }
+                        className="h-9 w-36 cursor-pointer rounded-xl border border-line bg-canvas px-3 py-1 font-mono text-xs font-semibold text-ink focus:border-ink/30 focus:outline-none"
                       />
                     </div>
                   )}
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-ink">
-                    Attempt Note (Optional)
+                <div className="space-y-1.5">
+                  <label className="block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                    Attempt note (optional)
                   </label>
                   <input
                     type="text"
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    placeholder="e.g. Phone rang out, sent follow-up SMS..."
-                    className="w-full rounded-xl border border-line bg-surface p-2.5 text-xs text-ink outline-none focus:border-accent"
+                    placeholder="e.g. Phone rang out, sent WhatsApp follow-up…"
+                    className="h-10 w-full rounded-xl border border-line bg-canvas px-3 text-xs text-ink outline-none placeholder:text-ink-subtle focus:border-ink/30"
                   />
                 </div>
               </div>
             )}
 
+            {/* Dynamic Step 2: Lost */}
             {outcomeChoice === "lost" && (
-              <div className="space-y-3 pt-2 border-t border-line/60 animate-in fade-in duration-200">
+              <div className="space-y-4 border-t border-line pt-4">
                 <div className="space-y-2">
-                  <label className="text-xs font-semibold text-ink">
-                    Reason for Loss <span className="text-danger">*</span>
+                  <label className="block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                    Reason for loss <span className="text-danger">*</span>
                   </label>
 
                   <div className="grid grid-cols-2 gap-2">
@@ -612,14 +639,18 @@ export function FollowUpOutcomeModal({
                           key={reason}
                           type="button"
                           onClick={() => setSelectedLostReason(reason)}
-                          className={`flex items-center gap-2 p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                          className={`flex cursor-pointer items-center gap-2 rounded-xl border p-2.5 text-left transition-all ${
                             isSelected
-                              ? "bg-red-500/10 border-red-500/50 text-ink ring-1 ring-red-500/30 shadow-xs"
-                              : "bg-inset/40 border-line/60 text-ink-muted hover:border-line hover:text-ink hover:bg-inset"
+                              ? "border-danger/40 bg-danger-light text-ink"
+                              : "border-line bg-canvas text-ink-muted hover:border-ink/25 hover:text-ink"
                           }`}
                         >
-                          <Icon className="h-3.5 w-3.5 text-red-500 shrink-0" />
-                          <span className="text-xs font-medium truncate">
+                          <Icon
+                            className={`size-3.5 shrink-0 ${
+                              isSelected ? "text-danger" : "text-ink-subtle"
+                            }`}
+                          />
+                          <span className="truncate text-xs font-medium">
                             {reason}
                           </span>
                         </button>
@@ -629,57 +660,57 @@ export function FollowUpOutcomeModal({
                 </div>
 
                 {selectedLostReason === "Other" && (
-                  <div className="space-y-1">
-                    <label className="text-xs font-medium text-ink">
-                      Specify Reason <span className="text-danger">*</span>
+                  <div className="space-y-1.5">
+                    <label className="block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                      Specify reason <span className="text-danger">*</span>
                     </label>
                     <input
                       type="text"
                       value={customLostReason}
                       onChange={(e) => setCustomLostReason(e.target.value)}
-                      placeholder="Enter loss details..."
-                      className="w-full rounded-xl border border-line bg-surface p-2.5 text-xs text-ink outline-none focus:border-accent"
+                      placeholder="Enter loss details…"
+                      className="h-10 w-full rounded-xl border border-line bg-canvas px-3 text-xs text-ink outline-none placeholder:text-ink-subtle focus:border-ink/30"
                     />
                   </div>
                 )}
 
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-ink">
-                    Additional Notes (Optional)
+                <div className="space-y-1.5">
+                  <label className="block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                    Additional notes (optional)
                   </label>
                   <textarea
                     rows={2}
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    placeholder="e.g. Bought a Creta from rival showroom..."
-                    className="w-full rounded-xl border border-line bg-surface p-2.5 text-xs text-ink outline-none focus:border-accent resize-none"
+                    placeholder="e.g. Bought a Creta from another showroom…"
+                    className="w-full resize-none rounded-xl border border-line bg-canvas p-3 text-xs text-ink outline-none placeholder:text-ink-subtle focus:border-ink/30"
                   />
                 </div>
               </div>
             )}
 
+            {/* Dynamic Step 2: Cancelled */}
             {outcomeChoice === "cancelled" && (
-              <div className="pt-2 border-t border-line/60 animate-in fade-in duration-200">
-                <div className="rounded-xl border border-slate-500/20 bg-slate-500/10 p-3.5 text-xs text-ink space-y-1">
-                  <p className="font-bold flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
-                    <Ban className="h-4 w-4" />
-                    Cancel Follow-up Reminder
+              <div className="border-t border-line pt-4">
+                <div className="space-y-1 rounded-xl border border-line bg-canvas p-4 text-xs">
+                  <p className="flex items-center gap-1.5 font-semibold text-ink">
+                    <Ban className="size-4 text-ink-muted" />
+                    <span>Cancel follow-up reminder</span>
                   </p>
-                  <p className="text-[11px] text-ink-subtle">
-                    This will cancel this reminder task without modifying the
-                    lead status.
+                  <p className="text-[11px] text-ink-muted">
+                    This cancels the reminder without changing the lead&apos;s current stage.
                   </p>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Modal Footer */}
-          <div className="flex items-center justify-end gap-3 border-t border-line px-5 py-4 bg-card shrink-0">
+          {/* Footer */}
+          <div className="flex shrink-0 items-center justify-end gap-2.5 border-t border-line px-5 py-4">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink hover:bg-hover transition-colors cursor-pointer"
+              className="cursor-pointer rounded-full border border-line bg-card px-4 py-2 text-xs font-semibold text-ink-muted transition-colors hover:bg-inset hover:text-ink"
             >
               Cancel
             </button>
@@ -687,32 +718,28 @@ export function FollowUpOutcomeModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className={`flex items-center gap-1.5 rounded-xl px-5 py-2 text-xs font-semibold text-white shadow-xs transition-opacity disabled:opacity-50 cursor-pointer ${
-                outcomeChoice === "reached"
-                  ? "bg-emerald-500 hover:bg-emerald-600"
-                  : outcomeChoice === "no_answer"
-                  ? "bg-amber-500 hover:bg-amber-600"
-                  : outcomeChoice === "lost"
-                  ? "bg-red-500 hover:bg-red-600"
-                  : "bg-slate-600 hover:bg-slate-700"
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold shadow-bento transition-all active:scale-[0.98] disabled:opacity-50 ${
+                outcomeChoice === "lost"
+                  ? "bg-danger text-inverse hover:opacity-90"
+                  : "bg-cta text-cta-ink hover:bg-cta-hover"
               }`}
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  <span>Logging Outcome...</span>
+                  <Loader2 className="size-3.5 animate-spin" />
+                  <span>Saving…</span>
                 </>
               ) : (
                 <>
-                  <Calendar className="h-3.5 w-3.5" />
+                  <Calendar className="size-3.5" />
                   <span>
                     {outcomeChoice === "reached"
-                      ? "Confirm & Schedule Next"
+                      ? "Confirm & schedule next"
                       : outcomeChoice === "no_answer"
-                      ? "Reschedule Follow-up"
-                      : outcomeChoice === "lost"
-                      ? "Confirm & Mark Lost"
-                      : "Cancel Reminder"}
+                        ? "Reschedule follow-up"
+                        : outcomeChoice === "lost"
+                          ? "Confirm & mark lost"
+                          : "Cancel reminder"}
                   </span>
                 </>
               )}

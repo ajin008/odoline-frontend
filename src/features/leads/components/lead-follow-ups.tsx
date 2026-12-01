@@ -33,31 +33,31 @@ interface LeadFollowUpsProps {
 
 const DUE_STATE_CONFIG: Record<
   FollowUpDueState,
-  { label: string; bgClass: string; textClass: string; borderClass: string }
+  { label: string; cardClass: string; badgeClass: string; iconClass: string }
 > = {
   overdue: {
     label: "Overdue",
-    bgClass: "bg-red-500/10",
-    textClass: "text-red-500",
-    borderClass: "border-red-500/20",
+    cardClass: "border-danger/25 bg-danger-light",
+    badgeClass: "bg-danger text-inverse",
+    iconClass: "text-danger",
   },
   due_today: {
-    label: "Due Today",
-    bgClass: "bg-amber-500/10",
-    textClass: "text-amber-500",
-    borderClass: "border-amber-500/20",
+    label: "Due today",
+    cardClass: "border-warning/25 bg-warning-light",
+    badgeClass: "bg-highlight text-ink",
+    iconClass: "text-warning",
   },
   upcoming: {
     label: "Upcoming",
-    bgClass: "bg-blue-500/10",
-    textClass: "text-blue-500",
-    borderClass: "border-blue-500/20",
+    cardClass: "border-accent/25 bg-accent-light",
+    badgeClass: "bg-accent text-inverse",
+    iconClass: "text-accent",
   },
   none: {
-    label: "No Reminder",
-    bgClass: "bg-inset",
-    textClass: "text-ink-subtle",
-    borderClass: "border-line",
+    label: "No reminder",
+    cardClass: "border-line bg-card",
+    badgeClass: "bg-inset text-ink-subtle",
+    iconClass: "text-ink-subtle",
   },
 };
 
@@ -79,17 +79,19 @@ export function LeadFollowUps({
   const { data: followUps, isLoading, isError } = useLeadFollowUps(leadId);
   const scheduleMutation = useScheduleFollowUp(leadId);
 
-  // Modals state
   const [isScheduleOpen, setIsScheduleOpen] = useState(false);
   const [scheduleDate, setScheduleDate] = useState(getTodayISTDateString());
   const [scheduleTime, setScheduleTime] = useState("10:00");
-
-  // Outcome Modal State
-  const [selectedOutcomeFu, setSelectedOutcomeFu] = useState<FollowUp | null>(null);
+  const [selectedOutcomeFu, setSelectedOutcomeFu] = useState<FollowUp | null>(
+    null
+  );
 
   const handleScheduleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const isoDateTime = parseISTDateTimeToUTC(scheduleDate, scheduleTime || "10:00");
+    const isoDateTime = parseISTDateTimeToUTC(
+      scheduleDate,
+      scheduleTime || "10:00"
+    );
 
     scheduleMutation.mutate(
       { due_at: isoDateTime },
@@ -103,57 +105,60 @@ export function LeadFollowUps({
   };
 
   const openFollowUps = followUps?.filter((f) => f.status === "open") || [];
-  const activeNextFollowUp = openFollowUps[0];
+  const activeNextFollowUp = openFollowUps[0] ?? null;
+  const otherFollowUps =
+    followUps?.filter((f) => f.id !== activeNextFollowUp?.id) || [];
+
   const dueStateConfig =
     DUE_STATE_CONFIG[nextFollowUp?.due_state || "none"] ||
     DUE_STATE_CONFIG.none;
 
   if (isLoading) {
     return (
-      <div className="rounded-xl border border-line bg-card p-5 space-y-3 font-sans select-none">
-        <div className="h-4 w-32 animate-pulse rounded bg-inset" />
-        <div className="h-16 animate-pulse rounded-lg bg-inset" />
+      <div className="animate-pulse space-y-3 rounded-2xl border border-line bg-canvas p-5 font-sans select-none">
+        <div className="h-4 w-36 rounded bg-inset" />
+        <div className="h-20 rounded-xl bg-inset" />
       </div>
     );
   }
 
   if (isError) {
     return (
-      <div className="rounded-xl border border-danger/20 bg-state-danger-light p-4 text-xs font-medium text-danger font-sans select-none">
+      <div className="rounded-2xl border border-danger/25 bg-danger-light p-4 font-sans text-xs font-medium text-danger select-none">
         Failed to load follow-up reminders.
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl border border-line bg-card p-5 space-y-4 font-sans select-none">
-      {/* Header & Schedule Button */}
-      <div className="flex items-center justify-between gap-2 border-b border-line/60 pb-3">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted flex items-center gap-2">
-          <CalendarCheck className="h-4 w-4 text-accent" />
-          Follow-up Reminders
+    <section className="space-y-4 rounded-2xl border border-line bg-canvas p-5 font-sans select-none">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-2 border-b border-line pb-3.5">
+        <h3 className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+          <CalendarCheck className="size-3.5 text-ink-muted" />
+          <span>Follow-up reminders</span>
         </h3>
 
         {!readOnly && (
           <button
             type="button"
             onClick={() => setIsScheduleOpen(true)}
-            className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-inverse shadow-xs hover:opacity-90 transition-opacity cursor-pointer"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-inset"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus className="size-3.5" />
             <span>Schedule</span>
           </button>
         )}
       </div>
 
-      {/* Prominent Next Follow-up Banner */}
+      {/* Active Next Follow-up Card */}
       {nextFollowUp && activeNextFollowUp ? (
         <div
-          className={`rounded-lg border p-4 space-y-3 ${dueStateConfig.bgClass} ${dueStateConfig.borderClass}`}
+          className={`space-y-3 rounded-xl border p-4 ${dueStateConfig.cardClass}`}
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span
-              className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${dueStateConfig.bgClass} ${dueStateConfig.textClass} ${dueStateConfig.borderClass}`}
+              className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em] ${dueStateConfig.badgeClass}`}
             >
               {dueStateConfig.label}
             </span>
@@ -162,61 +167,49 @@ export function LeadFollowUps({
               <button
                 type="button"
                 onClick={() => setSelectedOutcomeFu(activeNextFollowUp)}
-                className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-inverse shadow-xs hover:opacity-90 transition-opacity cursor-pointer"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-cta px-3.5 py-1.5 text-xs font-semibold text-cta-ink shadow-bento transition-all hover:bg-cta-hover active:scale-[0.98]"
               >
-                <ClipboardCheck className="h-3.5 w-3.5" />
-                <span>Record Result</span>
+                <ClipboardCheck className="size-3.5" />
+                <span>Record result</span>
               </button>
             )}
           </div>
 
-          <div className="flex items-center gap-2 text-xs font-semibold text-ink">
-            <Calendar className="h-4 w-4 text-accent shrink-0" />
-            <span>
-              Due: {formatISTDateTime(nextFollowUp.due_at)}
-            </span>
+          <div className="flex items-center gap-2 text-xs font-semibold text-ink tabular-nums">
+            <Calendar className={`size-4 shrink-0 ${dueStateConfig.iconClass}`} />
+            <span>Due {formatISTDateTime(nextFollowUp.due_at)}</span>
           </div>
         </div>
       ) : (
-        <div className="rounded-lg border border-dashed border-line bg-inset/40 p-4 text-center text-xs text-ink-subtle space-y-1">
-          <p className="font-semibold text-ink">No Open Follow-up</p>
-          <p className="text-[11px]">
-            Schedule a reminder date to keep this lead active and tracked.
+        <div className="space-y-1 rounded-xl border border-dashed border-line bg-card p-5 text-center">
+          <p className="text-xs font-semibold text-ink">No open follow-up</p>
+          <p className="text-[11px] text-ink-muted">
+            Schedule a reminder date to keep this lead on track.
           </p>
         </div>
       )}
 
-      {/* History & Closed Follow-ups */}
-      {isLoading ? (
-        <div className="py-4 flex items-center justify-center gap-2 text-xs text-ink-subtle">
-          <Loader2 className="h-4 w-4 animate-spin text-accent" />
-          Loading follow-ups…
-        </div>
-      ) : isError ? (
-        <p className="text-xs text-danger text-center py-2">
-          Could not load follow-up list.
-        </p>
-      ) : followUps && followUps.length > 0 ? (
-        <div className="space-y-2 pt-2 border-t border-line/50">
-          <span className="text-[11px] font-semibold text-ink-subtle uppercase tracking-wider">
-            All Reminders ({followUps.length})
+      {/* Past / Other Reminders (no duplicate of the active reminder above) */}
+      {otherFollowUps.length > 0 && (
+        <div className="space-y-2 border-t border-line pt-3.5">
+          <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+            History ({otherFollowUps.length})
           </span>
 
-          <div className="space-y-2 max-h-[220px] overflow-y-auto pr-1">
-            {followUps.map((fu) => {
+          <div className="max-h-[220px] space-y-2 overflow-y-auto pr-1">
+            {otherFollowUps.map((fu) => {
               const dueStr = formatISTDateTime(fu.due_at);
 
               if (fu.status === "open") {
                 return (
                   <div
                     key={fu.id}
-                    className="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-line bg-inset/40 text-xs"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-line bg-card p-3 text-xs"
                   >
-                    <div className="flex items-center gap-2">
-                      <Clock className="h-3.5 w-3.5 text-accent shrink-0" />
-                      <span className="font-medium text-ink">{dueStr}</span>
-                      <span className="text-[10px] font-bold text-amber-500 uppercase">
-                        (Open)
+                    <div className="flex min-w-0 items-center gap-2">
+                      <Clock className="size-3.5 shrink-0 text-warning" />
+                      <span className="truncate font-medium text-ink tabular-nums">
+                        {dueStr}
                       </span>
                     </div>
 
@@ -224,14 +217,14 @@ export function LeadFollowUps({
                       <button
                         type="button"
                         onClick={() => setSelectedOutcomeFu(fu)}
-                        className="flex items-center gap-1 rounded-md bg-accent hover:opacity-90 text-inverse px-2.5 py-1 text-xs font-bold shadow-xs transition-all cursor-pointer shrink-0"
+                        className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-cta px-3 py-1 text-[11px] font-semibold text-cta-ink transition-colors hover:bg-cta-hover"
                       >
-                        <ClipboardCheck className="h-3 w-3" />
-                        <span>Record Result</span>
+                        <ClipboardCheck className="size-3" />
+                        <span>Record</span>
                       </button>
                     ) : (
-                      <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded shrink-0 uppercase tracking-wider">
-                        Pending Rep Action
+                      <span className="shrink-0 rounded-full bg-warning-light px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-warning">
+                        Pending
                       </span>
                     )}
                   </div>
@@ -241,24 +234,24 @@ export function LeadFollowUps({
               return (
                 <div
                   key={fu.id}
-                  className="space-y-1 p-2.5 rounded-lg border border-line/50 bg-card text-xs opacity-75"
+                  className="space-y-1 rounded-xl border border-line bg-card p-3 text-xs"
                 >
-                  <div className="flex items-center justify-between text-ink-subtle">
-                    <span className="flex items-center gap-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5 text-ink tabular-nums">
                       {fu.status === "done" ? (
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                        <CheckCircle2 className="size-3.5 shrink-0 text-success" />
                       ) : (
-                        <XCircle className="h-3.5 w-3.5 text-danger shrink-0" />
+                        <XCircle className="size-3.5 shrink-0 text-danger" />
                       )}
-                      <span className="font-medium text-ink">{dueStr}</span>
+                      <span className="font-medium">{dueStr}</span>
                     </span>
-                    <span className="text-[10px] uppercase font-bold tracking-wider">
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-subtle">
                       {fu.status}
                     </span>
                   </div>
 
                   {fu.outcome_note && (
-                    <p className="text-[11px] text-ink italic pl-5">
+                    <p className="pl-5 text-[11px] italic text-ink-muted">
                       &ldquo;{fu.outcome_note}&rdquo;
                     </p>
                   )}
@@ -267,32 +260,32 @@ export function LeadFollowUps({
             })}
           </div>
         </div>
-      ) : null}
+      )}
 
-      {/* Modal 1: Schedule New Follow-up */}
+      {/* Schedule Modal */}
       {isScheduleOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="w-full max-w-sm rounded-xl border border-line bg-card p-5 shadow-xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-sm space-y-4 rounded-2xl border border-line bg-elevated p-5 shadow-float">
             <div className="flex items-center justify-between border-b border-line pb-3">
-              <h4 className="text-sm font-bold text-ink flex items-center gap-2">
-                <CalendarCheck className="h-4 w-4 text-accent" />
-                Schedule Follow-up
+              <h4 className="flex items-center gap-2 font-heading text-sm font-bold text-ink">
+                <CalendarCheck className="size-4 text-accent" />
+                <span>Schedule follow-up</span>
               </h4>
               <button
                 type="button"
                 onClick={() => setIsScheduleOpen(false)}
-                className="text-ink-subtle hover:text-ink transition-colors p-1 cursor-pointer"
+                className="cursor-pointer rounded-full p-1 text-ink-subtle transition-colors hover:bg-inset hover:text-ink"
               >
-                <X className="h-4 w-4" />
+                <X className="size-4" />
               </button>
             </div>
 
             <form onSubmit={handleScheduleSubmit} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-ink-muted flex items-center justify-between">
-                  <span>Follow-up Date &amp; Time (IST)</span>
+                <label className="block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle">
+                  Date &amp; time (IST)
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <DatePicker
                     value={scheduleDate}
                     onChange={(d) => setScheduleDate(d)}
@@ -302,7 +295,7 @@ export function LeadFollowUps({
                     type="time"
                     value={scheduleTime}
                     onChange={(e) => setScheduleTime(e.target.value || "10:00")}
-                    className="w-full h-10 rounded-xl border border-line bg-inset px-3 py-2 text-xs font-semibold text-ink focus:border-accent focus:outline-none cursor-pointer font-mono"
+                    className="h-10 w-full cursor-pointer rounded-xl border border-line bg-canvas px-3 py-2 font-mono text-xs font-semibold text-ink focus:border-ink/30 focus:outline-none"
                   />
                 </div>
               </div>
@@ -311,19 +304,19 @@ export function LeadFollowUps({
                 <button
                   type="button"
                   onClick={() => setIsScheduleOpen(false)}
-                  className="rounded-lg border border-line px-3.5 py-2 text-xs font-medium text-ink hover:bg-hover transition-colors cursor-pointer"
+                  className="cursor-pointer rounded-full border border-line bg-card px-4 py-2 text-xs font-semibold text-ink-muted transition-colors hover:bg-inset hover:text-ink"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={scheduleMutation.isPending}
-                  className="flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-inverse shadow-xs hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-cta px-4 py-2 text-xs font-semibold text-cta-ink shadow-bento transition-all hover:bg-cta-hover disabled:opacity-50"
                 >
                   {scheduleMutation.isPending && (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                   )}
-                  <span>Save Follow-up</span>
+                  <span>Save reminder</span>
                 </button>
               </div>
             </form>
@@ -337,6 +330,6 @@ export function LeadFollowUps({
         onClose={() => setSelectedOutcomeFu(null)}
         followUp={selectedOutcomeFu}
       />
-    </div>
+    </section>
   );
 }

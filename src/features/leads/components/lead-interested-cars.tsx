@@ -23,9 +23,9 @@ interface LeadInterestedCarsProps {
 }
 
 function formatAskingPrice(amountStr?: string | null): string {
-  if (!amountStr) return "N/A";
+  if (!amountStr) return "—";
   const num = Number(amountStr);
-  if (isNaN(num)) return amountStr;
+  if (Number.isNaN(num)) return amountStr;
   if (num >= 100000) {
     return `₹${(num / 100000).toFixed(1)}L`;
   }
@@ -40,13 +40,11 @@ export function LeadInterestedCars({
   const linkMutation = useLinkCar(leadId);
   const unlinkMutation = useUnlinkCar(leadId);
 
-  // Modal & selection state
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [selectedCarId, setSelectedCarId] = useState("");
   const [pickerSearch, setPickerSearch] = useState("");
   const [confirmUnlinkCar, setConfirmUnlinkCar] = useState<Car | null>(null);
 
-  // In-stock cars query for picker modal
   const { data: inStockCarsPage, isLoading: isLoadingCars } = useQuery({
     queryKey: ["cars", "in-stock-list"],
     queryFn: () => carsApi.getList({ statuses: ["in_stock"] }),
@@ -56,7 +54,6 @@ export function LeadInterestedCars({
   const inStockCars = inStockCarsPage?.data || [];
   const linkedCars = interestedCars || [];
 
-  // Filter out cars that are already linked
   const unlinkedInStockCars = inStockCars.filter(
     (c) => !linkedCars.some((lc) => lc.id === c.id)
   );
@@ -99,16 +96,16 @@ export function LeadInterestedCars({
   };
 
   return (
-    <div className="rounded-2xl border border-line bg-card p-5 space-y-4 font-sans select-none">
-      {/* Header & Add Button */}
-      <div className="flex items-center justify-between gap-2 border-b border-line/60 pb-3">
+    <section className="space-y-4 rounded-2xl border border-line bg-canvas p-5 font-sans select-none">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-2 border-b border-line pb-3.5">
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted flex items-center gap-2">
-            <CarIcon className="h-4 w-4 text-accent" />
-            Interested Vehicles ({linkedCars.length})
+          <h3 className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">
+            <CarIcon className="size-3.5 text-ink-muted" />
+            <span>Interested vehicles ({linkedCars.length})</span>
           </h3>
-          <p className="text-[11px] text-ink-subtle mt-0.5">
-            Inventory vehicles this buyer is actively considering.
+          <p className="mt-0.5 text-xs text-ink-muted">
+            Inventory cars this buyer is considering.
           </p>
         </div>
 
@@ -120,22 +117,22 @@ export function LeadInterestedCars({
               setSelectedCarId("");
               setPickerSearch("");
             }}
-            className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-inverse shadow-sm hover:opacity-90 transition-opacity cursor-pointer shrink-0"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-inset"
           >
-            <Plus className="h-3.5 w-3.5" />
-            <span>Add Vehicle</span>
+            <Plus className="size-3.5" />
+            <span>Add vehicle</span>
           </button>
         )}
       </div>
 
-      {/* Linked Vehicles Grid / List */}
+      {/* Linked Vehicles */}
       {linkedCars.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-line bg-inset/40 p-6 text-center text-xs text-ink-subtle space-y-1">
-          <p className="font-semibold text-ink">No Vehicles Linked Yet</p>
-          <p className="text-[11px]">
+        <div className="space-y-1 rounded-xl border border-dashed border-line bg-card p-6 text-center">
+          <p className="text-xs font-semibold text-ink">No vehicles linked yet</p>
+          <p className="text-[11px] text-ink-muted">
             {readOnly
               ? "No inventory cars linked to this lead."
-              : "Link inventory cars this customer is eyeing to track interest."}
+              : "Link in-stock cars this customer is considering."}
           </p>
         </div>
       ) : (
@@ -149,62 +146,59 @@ export function LeadInterestedCars({
             return (
               <div
                 key={car.id}
-                className="group relative flex items-start gap-3 rounded-xl border border-line bg-inset/30 p-3 transition-all hover:border-accent/40 hover:bg-inset/60"
+                className="group relative flex items-start gap-3 rounded-xl border border-line bg-card p-3 transition-colors hover:border-ink/25"
               >
-                {/* Thumbnail Photo (if photo exists) */}
                 {photoUrl && (
-                  <div className="h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-inset border border-line relative">
+                  <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-lg border border-line bg-inset">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={photoUrl}
                       alt={`${car.make} ${car.model}`}
-                      className="h-full w-full object-cover"
+                      className="size-full object-cover"
                     />
                   </div>
                 )}
 
-                {/* Car Details & Asking Price ONLY */}
                 <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex items-start justify-between gap-1 pr-6">
+                  <div className="pr-6">
                     <Link
                       href={stockHref}
-                      className="text-xs font-bold text-ink hover:text-accent truncate block"
+                      className="block truncate font-heading text-xs font-bold text-ink transition-colors hover:text-accent"
                     >
                       {car.year} {car.make} {car.model}
                     </Link>
                   </div>
 
-                  <p className="text-[11px] font-mono text-ink-subtle truncate">
-                    {car.reg_number} • {car.fuel_type || "Petrol"}
+                  <p className="truncate font-mono text-[11px] text-ink-subtle tabular-nums">
+                    {car.reg_number} · {car.fuel_type || "Petrol"}
                     {car.km_driven
-                      ? ` • ${car.km_driven.toLocaleString("en-IN")} km`
+                      ? ` · ${car.km_driven.toLocaleString("en-IN")} km`
                       : ""}
                   </p>
 
                   <div className="flex items-center justify-between gap-2 pt-0.5">
-                    <span className="inline-flex items-center gap-0.5 text-xs font-bold font-mono text-accent">
-                      Asking: {formatAskingPrice(car.selling_price)}
+                    <span className="font-mono text-xs font-bold text-ink tabular-nums">
+                      {formatAskingPrice(car.selling_price)}
                     </span>
 
                     <Link
                       href={stockHref}
-                      className="text-[10px] font-semibold text-ink-subtle hover:text-ink flex items-center gap-0.5"
+                      className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-ink-muted transition-colors hover:text-ink"
                     >
-                      <span>Stock</span>
-                      <ExternalLink className="h-3 w-3" />
+                      <span>View</span>
+                      <ExternalLink className="size-3" />
                     </Link>
                   </div>
                 </div>
 
-                {/* Remove Action Button */}
                 {!readOnly && (
                   <button
                     type="button"
                     onClick={() => setConfirmUnlinkCar(car)}
-                    className="absolute top-2.5 right-2.5 p-1 rounded-lg text-ink-subtle hover:text-danger hover:bg-card transition-colors cursor-pointer"
+                    className="absolute right-2.5 top-2.5 cursor-pointer rounded-full p-1 text-ink-subtle transition-colors hover:bg-danger-light hover:text-danger"
                     title="Remove from lead"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="size-3.5" />
                   </button>
                 )}
               </div>
@@ -213,100 +207,98 @@ export function LeadInterestedCars({
         </div>
       )}
 
-      {/* Modal 1: Add Interested Car Picker (Custom UI/UX) */}
+      {/* Modal 1: Add Interested Car Picker */}
       {isAddOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-2xl border border-line bg-card p-5 shadow-xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md space-y-4 rounded-2xl border border-line bg-elevated p-5 shadow-float">
             <div className="flex items-center justify-between border-b border-line pb-3">
-              <h4 className="text-sm font-bold text-ink flex items-center gap-2">
-                <CarIcon className="h-4 w-4 text-accent" />
-                Link Interested Vehicle
+              <h4 className="flex items-center gap-2 font-heading text-sm font-bold text-ink">
+                <CarIcon className="size-4 text-accent" />
+                <span>Link interested vehicle</span>
               </h4>
               <button
                 type="button"
                 onClick={() => setIsAddOpen(false)}
-                className="text-ink-subtle hover:text-ink transition-colors p-1"
+                className="cursor-pointer rounded-full p-1 text-ink-subtle transition-colors hover:bg-inset hover:text-ink"
               >
-                <X className="h-4 w-4" />
+                <X className="size-4" />
               </button>
             </div>
 
             <form onSubmit={handleLinkSubmit} className="space-y-4">
               <div className="space-y-2">
-                <label className="text-xs font-medium text-ink-muted">
-                  Select In-Stock Vehicle *
+                <label className="block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle">
+                  Select in-stock vehicle
                 </label>
 
-                {/* Quick Search Input */}
                 <div className="relative">
-                  <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-ink-subtle" />
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 size-3.5 -translate-y-1/2 text-ink-subtle" />
                   <input
                     type="text"
                     placeholder="Search make, model, or reg no…"
                     value={pickerSearch}
                     onChange={(e) => setPickerSearch(e.target.value)}
-                    className="w-full rounded-lg border border-line bg-inset py-2 pl-8 pr-3 text-xs text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none"
+                    className="h-9 w-full rounded-full border border-line bg-canvas pl-9 pr-3 text-xs text-ink placeholder:text-ink-subtle focus:border-ink/30 focus:outline-none"
                   />
                 </div>
 
                 {isLoadingCars ? (
-                  <div className="py-8 text-center text-xs text-ink-subtle flex items-center justify-center gap-2">
-                    <Loader2 className="h-4 w-4 animate-spin text-accent" />
-                    Loading in-stock cars…
+                  <div className="flex items-center justify-center gap-2 py-8 text-xs text-ink-muted">
+                    <Loader2 className="size-4 animate-spin text-accent" />
+                    <span>Loading in-stock cars…</span>
                   </div>
                 ) : unlinkedInStockCars.length === 0 ? (
-                  <p className="text-xs text-amber-500 py-4 text-center border border-dashed border-amber-500/30 rounded-lg bg-amber-500/5">
+                  <p className="rounded-xl border border-dashed border-warning/30 bg-warning-light py-4 text-center text-xs text-warning">
                     No unlinked in-stock vehicles available.
                   </p>
                 ) : filteredInStockCars.length === 0 ? (
-                  <p className="text-xs text-ink-subtle py-4 text-center border border-dashed border-line rounded-lg bg-inset/40">
+                  <p className="rounded-xl border border-dashed border-line bg-canvas py-4 text-center text-xs text-ink-muted">
                     No vehicles match &quot;{pickerSearch}&quot;.
                   </p>
                 ) : (
-                  /* Custom Scrollable Card Selector */
-                  <div className="max-h-60 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
+                  <div className="max-h-60 space-y-2 overflow-y-auto pr-1">
                     {filteredInStockCars.map((car) => {
                       const isSelected = selectedCarId === car.id;
                       return (
                         <div
                           key={car.id}
                           onClick={() => setSelectedCarId(car.id)}
-                          className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-all ${
+                          className={`flex cursor-pointer items-center justify-between rounded-xl border p-3 transition-all ${
                             isSelected
-                              ? "border-accent bg-accent/10 text-ink shadow-xs"
-                              : "border-line bg-inset/40 hover:bg-inset hover:border-line/80 text-ink"
+                              ? "border-accent bg-accent-light text-ink"
+                              : "border-line bg-canvas text-ink hover:border-ink/25"
                           }`}
                         >
-                          <div className="space-y-0.5 min-w-0 pr-2">
+                          <div className="min-w-0 space-y-0.5 pr-2">
                             <div className="flex items-center gap-2">
-                              <span className="text-xs font-bold text-ink truncate">
+                              <span className="truncate text-xs font-bold text-ink">
                                 {car.year} {car.make} {car.model}
                               </span>
-                              <span className="inline-flex items-center rounded-md bg-surface border border-line px-1.5 py-0.5 text-[10px] font-mono text-ink-subtle">
+                              <span className="inline-flex shrink-0 items-center rounded-full border border-line bg-card px-2 py-0.5 font-mono text-[10px] text-ink-subtle">
                                 {car.reg_number}
                               </span>
                             </div>
-                            <p className="text-[11px] text-ink-subtle font-mono truncate">
+                            <p className="truncate font-mono text-[11px] text-ink-subtle tabular-nums">
                               {car.fuel_type || "Petrol"}
                               {car.km_driven
-                                ? ` • ${car.km_driven.toLocaleString("en-IN")} km`
+                                ? ` · ${car.km_driven.toLocaleString("en-IN")} km`
                                 : ""}
                             </p>
                           </div>
 
-                          <div className="flex items-center gap-2 shrink-0">
-                            <span className="text-xs font-bold text-accent font-mono">
+                          <div className="flex shrink-0 items-center gap-2">
+                            <span className="font-mono text-xs font-bold text-ink tabular-nums">
                               {formatAskingPrice(car.selling_price)}
                             </span>
                             <div
-                              className={`flex h-4 w-4 items-center justify-center rounded-full border transition-colors ${
+                              className={`flex size-4 items-center justify-center rounded-full border transition-colors ${
                                 isSelected
-                                  ? "border-accent bg-accent text-white"
-                                  : "border-line/80 bg-card"
+                                  ? "border-accent bg-accent text-inverse"
+                                  : "border-line bg-card"
                               }`}
                             >
                               {isSelected && (
-                                <CheckCircle2 className="h-3 w-3 stroke-[3]" />
+                                <CheckCircle2 className="size-3" strokeWidth={3} />
                               )}
                             </div>
                           </div>
@@ -321,19 +313,19 @@ export function LeadInterestedCars({
                 <button
                   type="button"
                   onClick={() => setIsAddOpen(false)}
-                  className="rounded-lg border border-line px-3.5 py-2 text-xs font-medium text-ink hover:bg-hover transition-colors cursor-pointer"
+                  className="cursor-pointer rounded-full border border-line bg-card px-4 py-2 text-xs font-semibold text-ink-muted transition-colors hover:bg-inset hover:text-ink"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={linkMutation.isPending || !selectedCarId}
-                  className="flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-inverse shadow-sm hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-cta px-4 py-2 text-xs font-semibold text-cta-ink shadow-bento transition-all hover:bg-cta-hover disabled:opacity-50"
                 >
                   {linkMutation.isPending && (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                   )}
-                  <span>Link Vehicle</span>
+                  <span>Link vehicle</span>
                 </button>
               </div>
             </form>
@@ -343,25 +335,25 @@ export function LeadInterestedCars({
 
       {/* Modal 2: Unlink Confirmation */}
       {confirmUnlinkCar && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-line bg-card p-5 shadow-xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-sm space-y-4 rounded-2xl border border-line bg-elevated p-5 shadow-float">
             <div className="flex items-center justify-between border-b border-line pb-3">
-              <h4 className="text-sm font-bold text-ink flex items-center gap-2">
-                <Trash2 className="h-4 w-4 text-danger" />
-                Unlink Interested Vehicle
+              <h4 className="flex items-center gap-2 font-heading text-sm font-bold text-ink">
+                <Trash2 className="size-4 text-danger" />
+                <span>Remove vehicle</span>
               </h4>
               <button
                 type="button"
                 onClick={() => setConfirmUnlinkCar(null)}
-                className="text-ink-subtle hover:text-ink transition-colors p-1"
+                className="cursor-pointer rounded-full p-1 text-ink-subtle transition-colors hover:bg-inset hover:text-ink"
               >
-                <X className="h-4 w-4" />
+                <X className="size-4" />
               </button>
             </div>
 
-            <p className="text-xs text-ink leading-relaxed">
-              Are you sure you want to remove{" "}
-              <span className="font-bold text-ink">
+            <p className="text-xs leading-relaxed text-ink-muted">
+              Remove{" "}
+              <span className="font-semibold text-ink">
                 {confirmUnlinkCar.year} {confirmUnlinkCar.make}{" "}
                 {confirmUnlinkCar.model}
               </span>{" "}
@@ -372,7 +364,7 @@ export function LeadInterestedCars({
               <button
                 type="button"
                 onClick={() => setConfirmUnlinkCar(null)}
-                className="rounded-lg border border-line px-3.5 py-2 text-xs font-medium text-ink hover:bg-hover transition-colors cursor-pointer"
+                className="cursor-pointer rounded-full border border-line bg-card px-4 py-2 text-xs font-semibold text-ink-muted transition-colors hover:bg-inset hover:text-ink"
               >
                 Cancel
               </button>
@@ -380,10 +372,10 @@ export function LeadInterestedCars({
                 type="button"
                 onClick={handleUnlinkConfirm}
                 disabled={unlinkMutation.isPending}
-                className="flex items-center gap-1.5 rounded-lg bg-danger px-4 py-2 text-xs font-semibold text-white shadow-sm hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-danger px-4 py-2 text-xs font-semibold text-inverse transition-opacity hover:opacity-90 disabled:opacity-50"
               >
                 {unlinkMutation.isPending && (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="size-3.5 animate-spin" />
                 )}
                 <span>Remove</span>
               </button>
@@ -391,6 +383,6 @@ export function LeadInterestedCars({
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }
